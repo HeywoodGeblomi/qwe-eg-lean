@@ -560,3 +560,12 @@ open QWEEG
 #print axioms QWEEG.QFT.regev_qft_recover_det
 #print axioms QWEEG.QFT.regev_qft_recover_det_union
 #print axioms QWEEG.QFT.regev_qft_recover_det_real
+-- Discharge 1: canonical representatives of ℤⁿ/range(Bᵀ) via Quotient.out.
+#print axioms QWEEG.finite_dualQuot
+#print axioms QWEEG.canonN_eq_absDet
+#print axioms QWEEG.canonReps_spec
+#print axioms QWEEG.DualCosetModel.canonIsReps
+#print axioms QWEEG.regev_prob_recover_canon
+#print axioms QWEEG.regev_prob_recover_union_canon
+#print axioms QWEEG.regev_qft_recover_det_canon
+#print axioms QWEEG.regev_qft_recover_det_union_canon

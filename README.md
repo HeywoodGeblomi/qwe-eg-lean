@@ -864,3 +864,17 @@ these theorems fit a choice of `D` made with knowledge of `|det B|`, e.g. a mult
 `ord(g)`-type quantities. They do not cover an arbitrary `D`, such as a power of 2 as in real
 Regev. Removing the coupling needs the modulated general-`B` Poisson proof **without** `hD`,
 which is not done: `PoissonFor B` handles only an unmodulated real shift.
+
+## Discharging side hypotheses (`Discharge.lean`)
+
+**1. Canonical representatives (`reps`/`IsReps` no longer supplied by the caller).**
+- `DualQuot hB = ℤⁿ ⧸ range(Bᵀ)` is `Finite`, because its `Nat.card` equals `|det B| > 0`
+  (`card_dual_quot`, `absDet_pos`).
+- `canonN hB = Nat.card (DualQuot hB)`, and `canonN_eq_absDet : (canonN hB : ℝ) = absDet B`.
+- `canonEquiv : Fin (canonN hB) ≃ DualQuot hB` comes from `Finite.equivFin`.
+- `canonReps hB j = Quotient.out (canonEquiv hB j)`.
+- `canonReps_spec : ∀ w, ∃! j, w − canonReps hB j ∈ range(Bᵀ)`, which is
+  `M.canonIsReps hB : M.IsReps hB (canonReps hB)`.
+- `regev_prob_recover_canon`, `regev_prob_recover_union_canon`, `regev_qft_recover_det_canon` and
+  `regev_qft_recover_det_union_canon` take an oracle over the canonical system. There is no
+  `reps`/`IsReps` input. The originals are unchanged.
