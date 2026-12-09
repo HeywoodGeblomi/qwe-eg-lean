@@ -878,3 +878,14 @@ which is not done: `PoissonFor B` handles only an unmodulated real shift.
 - `regev_prob_recover_canon`, `regev_prob_recover_union_canon`, `regev_qft_recover_det_canon` and
   `regev_qft_recover_det_union_canon` take an oracle over the canonical system. There is no
   `reps`/`IsReps` input. The originals are unchanged.
+
+**2. Mod-`ℤⁿ`-invariant oracle (`hinv` derived).**
+- `InvProbReductionOracle … extends ProbReductionOracle …` adds one field,
+  `reduce_inv : ∀ v z, reduce (fun k => v k + intVec (z k)) = reduce v`.
+- `InvProbReductionOracle.hinv` is the derived premise, and `ofInv` packages an existing oracle
+  together with an invariance proof.
+- `regev_qft_recover_det_inv` and `regev_qft_recover_det_union_inv` have no `hinv` premise.
+  `ProbReductionOracle` and its theorems are unchanged.
+- Honest note: invariance is now part of the oracle's contract rather than derived from `spec`.
+  A reduction that reads samples only mod `ℤⁿ` satisfies it, e.g. one that first maps each
+  sample to its centered representative.

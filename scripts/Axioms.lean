@@ -569,3 +569,8 @@ open QWEEG
 #print axioms QWEEG.regev_prob_recover_union_canon
 #print axioms QWEEG.regev_qft_recover_det_canon
 #print axioms QWEEG.regev_qft_recover_det_union_canon
+-- Discharge 2: mod-ℤⁿ-invariant oracle, hinv derived.
+#print axioms QWEEG.InvProbReductionOracle.hinv
+#print axioms QWEEG.InvProbReductionOracle.ofInv
+#print axioms QWEEG.regev_qft_recover_det_inv
+#print axioms QWEEG.regev_qft_recover_det_union_inv
