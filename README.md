@@ -919,7 +919,7 @@ which is not done: `PoissonFor B` handles only an unmodulated real shift.
   `dftN Ψ_per^{L+v₀}(u) = (tⁿ/|det B|)·∑_w e^{−2πi⟨B^{-T}w, v₀⟩}·ρ_{1/t}(B^{-T}w − ũ/D)`.
   This is the same right-hand side as `dftN_cosetPer_Lstar`, minus its `hD`/`hreps` premises.
 
-**Item 4: what is still missing for an `hD`-free final theorem (honest).** Piece A gives the
+**Item 4: what was missing for an `hD`-free final theorem (as of `e6270f1`; all four items are now closed under Option A, see below).** Piece A gives the
 exact `L*` form for arbitrary `D`. The final recovery theorem still needs `hD`/`|det B| ∣ D`,
 because the steps below are not formalized:
 1. **`v₀`-averaging on the `L*` side for arbitrary `D`.** Character orthogonality on the finite
@@ -1009,3 +1009,49 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
     `mismatchQFT`.
   - Slack, stated honestly: the second-moment step bounds `∑_box ρ_{t/√2}` below by `1`, so
     `mismatchQFT` scales like `n·t^{3/2}/D` rather than the sharp `√n·t/D`.
+
+**A4. Part 3: grid-mismatch transfer and the `hD`-free recovery theorems (`RecoverG.lean`).**
+- `regMapG` is the model readout `round(D·B^{-T}w) + z (mod D)`.
+  - `modVec_round_class`: the readout's shift `ξ_j = round(D·B^{-T}reps_j) mod D` depends only on
+    the class in `L*/ℤⁿ`.
+  - `regImageG_eq`: the model register law is `regLawG = ∑_j classProb_j·pRef t(· − ξ_j)`.
+- `lift_regMapG_close`: this is where the margin is used. For a typical perturbation, the
+  centered lift of the readout is within `r + √n/(2D)` of `B^{-T}w + ℤⁿ`. The rounding error is
+  `‖δ/D‖ ≤ √n/(2D)` (`norm_offErr_le`).
+- `measAvgL_eq_mix` + `tvDist_regLawG_measAvgL`: `TV(regLawG, measAvgL B Ψ_trunc) ≤ deltaMargin`,
+  where `deltaMargin n D t ε = deltaQFT n D t + mismatchQFT n D t + ε/(1−ε)`. It combines the
+  class-uniformity term (`tvDist_regLawG_mix`), mixture contraction (`tvDist_mixG_le`) and the
+  uniform off-grid bound (`tvDist_offState_ref`).
+- `regev_qft_recover_margin` (product form) and `regev_qft_recover_margin_union` (union form).
+  - They take `O : MarginProbReductionOracle M hB (canonReps hB) (M.canonIsReps hB) a x g K D`,
+    `hsol`, `hε`, `hsm`, `ht`, `hε' : gridEps (m+2) D t < 1`, `hp` (product form only), `hP`,
+    `hc`, `hs`.
+  - They conclude
+    `((1−ε)/(1+ε))^K·p_red·(1 − 2^{−(m+2)}(1+ε')/(1−ε'))^K − K·deltaMargin (m+2) D t ε ≤ ∑_{u∈qftEventM O} ∏_k measAvgL M.B (psiTrunc t) (u k)`
+    (union form: `((1−ε)/(1+ε))^K·p_red − K·2^{−(m+2)}(1+ε')/(1−ε') − K·deltaMargin`).
+  - They have no `hdet`, no `hD`, no `DualDiv` and no `hinv`: `D` is arbitrary, e.g. a power of 2.
+
+**Remaining gaps and weakenings after Option A (honest).**
+1. **The margin contract is assumed.** `MarginProbReductionOracle.spec` asks the classical
+   post-processing to succeed for every input within `r + √n/(2D)` of `L* + ℤⁿ` whose latent
+   classes lie in `S`. That is a noise-tolerance assumption on the lattice step, not proved here.
+   It is a different contract from `ProbReductionOracle.spec`, and neither implies the other.
+2. **`mismatchQFT` is not sharp.** `second_moment_le` lower-bounds `∑_box ρ_{t/√2}` by 1. The bound
+   therefore scales like `n·t^{3/2}/D` instead of `≈ √n·t/D`.
+   - It is a valid explicit bound, small exactly when `t ≪ D` (up to the `t^{1/2}` slack).
+   - The cross terms vanish by `x ↦ −x` symmetry, but this is not used; using it would give `n`
+     instead of `n²` under the root.
+3. **The off-grid cross-term and truncation bounds are not re-derived per offset.** The off-grid
+   law is compared to the on-grid one (`tvDist_offState_le`), and the existing `deltaQFT` is
+   reused. There is no direct bound with a real center offset in `tvDist_cross_1d` /
+   `tvDist_trunc_per_explicit`. The route is valid and uniform in `δ ∈ [−1/2,1/2]ⁿ`.
+4. **Numeric side conditions stay explicit.** These are `hsm` (`ℤⁿ`-smoothing at `σ`),
+   `gridEps < 1`, the product-form `hp`, and the smallness of `deltaMargin`. None is evaluated
+   for concrete parameters.
+5. **Modelling scope.**
+   - `measAvgL` is the label-averaged law of the truncated Gaussian on the signed-integer
+     register, with the oracle label `x̃ + L`. Gate-level state preparation is out of scope.
+   - The `K` runs are i.i.d. (product law).
+   - There is no bound for a single fixed label `v₀` (only the label-averaged law).
+   - The consistency `measAvgL = measAvg (latEnum …)` when `D·L* ⊆ ℤⁿ` is not formalized; the
+     two routes are proved separately.
