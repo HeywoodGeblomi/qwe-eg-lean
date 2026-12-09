@@ -150,3 +150,10 @@ open QWEEG
 #print axioms QWEEG.banaszczyk_BZn
 #print axioms QWEEG.mass_coset_le_BZn
 #print axioms QWEEG.massDoubling_BZn
+
+-- Shifted Gaussian Poisson identity on Z^n.
+#print axioms QWEEG.tsum_pi_prod
+#print axioms QWEEG.summable_shift_1d
+#print axioms QWEEG.summable_dual_1d
+#print axioms QWEEG.poisson_shift_1d
+#print axioms QWEEG.poisson_shift_Zn
