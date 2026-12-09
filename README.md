@@ -538,3 +538,47 @@ This ties the dual-coset geometry to the DLP relation lattice and makes the cose
 **Not a weakening.** We report "returns a valid discrete log `k₀` with `x = g^{k₀}`" rather than
 `k₀ = k`. A discrete log is only defined modulo `ord g` — `g^k = g^{k'}` iff `k ≡ k' (mod ord g)` —
 so recovering `k` up to that ambiguity is exactly correct, not a loss (same convention as T1).
+
+## Probabilistic reduction oracle (`ProbOracle.lean`)
+
+The multi-sample contract above demands success on *every* good tuple. Item 2 relaxes it to a
+**density** contract and carries the class envelope `((1−ε)/(1+ε))` through the end-to-end bound,
+keeping the two smoothing parameters separate: `ε` for the `ℤ^{m+2}`-smoothing that governs the
+coset-class envelope, and `ε'` for the grid smoothing that governs perturbation closeness. Write
+`p = 2^{-(m+2)}·(1+ε')/(1−ε')`.
+
+- **Representatives.** `M.classIdx hreps w : Fin N` is the coset class of `w` in `L*/ℤ^{m+2}`,
+  with `N = |det B|` classes (`card_reps_eq_det`). We assume a representative family
+  `reps : Fin N → ℤ^{m+2}` with `IsReps` (one representative per class); *constructing* it (e.g. via
+  `Quotient.out`) is out of scope.
+- **`ProbReductionOracle M hB reps hreps a x g K`.** Fields: a success set
+  `S : Finset (Fin K → Fin N)` of class-tuples; a density `p_red ≥ 0` with
+  `density : p_red · |det B|^K ≤ |S|`; the post-processing `reduce`; and
+  `spec`: *if* the `K` latent classes `(fun k => classIdx (ω k).1)` land in `S` **and** every
+  sample is `CloseMod` within `√(m+2)·s`, *then* `reduce` returns `some (w_{k₀})` with
+  `w_{k₀} ∈ relationLattice a x g`. The old `ReductionOracle` and its theorems are untouched.
+- **Class-tuple bound (consumes `classProb_uniform`).** `classTuple_prob_ge`:
+  `Pr[the K draws' classes land in S] ≥ ((1−ε)/(1+ε))^K · p_red`. Proof: a discrete Fubini identity
+  (`jointProb_tuple_eq`) writes the joint law as `∑_{t∈S} ∏_k classProb(reps(t_k))·cosetProb(T)`;
+  each class probability is `≥ (1−ε)/(1+ε)·1/|det B|` (`classProb_uniform`,
+  `card_reps_eq_det`), so each tuple contributes `≥ ((1−ε)/(1+ε)·1/|det B|)^K` and the
+  `|det B|^K` cancels against the density, leaving `((1−ε)/(1+ε))^K · p_red`.
+- **End to end (`regev_prob_recover`, product form).**
+  `Pr[recover = valid dlog] ≥ ((1−ε)/(1+ε))^K · p_red · (1−p)^K`, given `p ≤ 1`. The class event
+  (depends only on each sample's `w`-part) and the closeness event (depends only on the grid part)
+  combine in the same `∑_{t∈S} ∏_k` computation, so no separate factorisation lemma is needed:
+  `cosetProb((farIdx)ᶜ) ≥ 1−p` (`cosetProb_typ_smooth`) supplies the `(1−p)^K` factor.
+- **End to end (`regev_prob_recover_union`, union form).**
+  `Pr[recover = valid dlog] ≥ ((1−ε)/(1+ε))^K · p_red − K·p`, with no `p ≤ 1` needed. Proof via
+  `jointProb_inter_ge` (`Pr[A∩B] ≥ Pr[A]+Pr[B]−1`), the class-tuple bound for `A`, and
+  `joint_all_ge_union` (closeness) for `B`.
+
+**Remaining hypotheses and weakenings (honest).**
+- **The probabilistic contract is still assumed.** We do not prove any concrete algorithm meets
+  `spec`; we only relax "every tuple" to "every tuple whose classes lie in a set `S` of density
+  `≥ p_red`". `p_red` is an input, not derived from a reduction analysis.
+- **Representative-set construction is out of scope.** `IsReps` is assumed; we do not build `reps`
+  from the quotient, and we do not construct an explicit `RelBasis` for a concrete DLP instance.
+- **No quantum circuit / QFT amplitudes.** Samples remain i.i.d. draws from `DualCosetModel`
+  (product measure); the QFT amplitude layer (item 3) is not modelled here.
+- `p ≤ 1` is needed only for the product form; the union form is unconditional in `p`.

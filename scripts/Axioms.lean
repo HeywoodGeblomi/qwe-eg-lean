@@ -443,3 +443,10 @@ open QWEEG
 #print axioms QWEEG.RelBasis.model_uniform
 #print axioms QWEEG.RelBasis.model_closeMod
 #print axioms QWEEG.RelBasis.regev_dual_multi_recover
+
+-- Item 2: probabilistic reduction oracle.
+#print axioms QWEEG.DualCosetModel.classTuple_prob_ge
+#print axioms QWEEG.DualCosetModel.jointProb_inter_ge
+#print axioms QWEEG.ProbReductionOracle.trigger_sub_dlog
+#print axioms QWEEG.regev_prob_recover
+#print axioms QWEEG.regev_prob_recover_union
