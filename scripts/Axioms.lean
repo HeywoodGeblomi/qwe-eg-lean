@@ -430,3 +430,16 @@ open QWEEG
 #print axioms QWEEG.IsIntegral.rangeEquiv
 #print axioms QWEEG.IsIntegral.subtype_comp_rangeEquiv
 #print axioms QWEEG.IsIntegral.card_dual_quot
+
+-- Relation-lattice basis and finite coset uniformity (|L*/ℤⁿ| = |det B|).
+#print axioms QWEEG.DualCosetModel.IsReps
+#print axioms QWEEG.DualCosetModel.classProb_sum
+#print axioms QWEEG.card_reps_eq_det
+#print axioms QWEEG.DualCosetModel.classProb_uniform
+#print axioms QWEEG.RelBasis
+#print axioms QWEEG.RelBasis.isIntegral
+#print axioms QWEEG.RelBasis.hZ
+#print axioms QWEEG.RelBasis.model
+#print axioms QWEEG.RelBasis.model_uniform
+#print axioms QWEEG.RelBasis.model_closeMod
+#print axioms QWEEG.RelBasis.regev_dual_multi_recover
