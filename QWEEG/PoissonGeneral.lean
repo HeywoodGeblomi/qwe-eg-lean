@@ -272,4 +272,62 @@ theorem perB_zero (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) :
   congr 1; funext z
   rw [hfun_shift, WithLp.toLp_zero, map_zero, zero_add]
 
+/-! ## Descending to the torus -/
+
+open UnitAddTorus Topology
+
+/-- The quotient map `ℝⁿ → (ℝ/ℤ)ⁿ`. -/
+def qT (n : ℕ) (x : Fin n → ℝ) : UnitAddTorus (Fin n) := fun i => (x i : UnitAddCircle)
+
+theorem isQuotientMap_qT (n : ℕ) : IsQuotientMap (qT n) :=
+  (IsOpenQuotientMap.piMap fun _ => QuotientAddGroup.isOpenQuotientMap_mk).isQuotientMap
+
+theorem qT_eq {a b : Fin n → ℝ} (h : qT n a = qT n b) : ∃ y : Fin n → ℤ, b = a + intR y := by
+  have hi : ∀ i, ∃ k : ℤ, (k : ℝ) = -a i + b i := by
+    intro i
+    have := congrFun h i
+    simp only [qT] at this
+    obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (QuotientAddGroup.eq.1 this)
+    exact ⟨k, by simpa using hk⟩
+  choose y hy using hi
+  exact ⟨y, funext fun i => by simp only [Pi.add_apply, intR, hy i]; ring⟩
+
+/-- `qT` as a continuous map. -/
+def qTC (n : ℕ) : C(Fin n → ℝ, UnitAddTorus (Fin n)) := ⟨qT n, (isQuotientMap_qT n).continuous⟩
+
+theorem isQuotientMap_qTC (n : ℕ) : IsQuotientMap (qTC n) := isQuotientMap_qT n
+
+/-- The periodization as a continuous complex function on `ℝⁿ`. -/
+noncomputable def perC (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n) :
+    C(Fin n → ℝ, ℂ) :=
+  ⟨fun x => (perB B s c x : ℂ), Complex.continuous_ofReal.comp (continuous_perB B hs c)⟩
+
+theorem perC_factors (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n) :
+    Function.FactorsThrough (perC B hs c) (qTC n) := fun a b h => by
+  obtain ⟨y, rfl⟩ := qT_eq h
+  simp [perC, perB_add_intR]
+
+/-- The periodization descended to `UnitAddTorus (Fin n)`. -/
+noncomputable def perT (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n) :
+    C(UnitAddTorus (Fin n), ℂ) :=
+  (isQuotientMap_qTC n).lift (perC B hs c) (perC_factors B hs c)
+
+theorem perT_qT (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n) (x : Fin n → ℝ) :
+    perT B hs c (qT n x) = (perB B s c x : ℂ) :=
+  DFunLike.congr_fun ((isQuotientMap_qTC n).lift_comp (perC B hs c) (perC_factors B hs c)) x
+
+/-- Exponential monomials pulled back to `ℝⁿ`. -/
+theorem mFourier_qT (k : Fin n → ℤ) (x : Fin n → ℝ) :
+    mFourier k (qT n x) =
+      Complex.exp (2 * π * I * (inner ℝ (intVec k) (WithLp.toLp 2 x : Euc n) : ℂ)) := by
+  simp only [mFourier, ContinuousMap.coe_mk, qT, fourier_coe_apply]
+  rw [← Complex.exp_sum]
+  congr 1
+  rw [PiLp.inner_apply, Complex.ofReal_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp [intVec]; ring
+
+theorem mFourier_qT_zero (k : Fin n → ℤ) : mFourier k (qT n 0) = 1 := by
+  rw [mFourier_qT, WithLp.toLp_zero, inner_zero_right]; simp
+
 end QWEEG

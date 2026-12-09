@@ -315,3 +315,16 @@ open QWEEG
 #print axioms QWEEG.continuous_perB
 #print axioms QWEEG.perB_add_intR
 #print axioms QWEEG.perB_zero
+
+-- General-B Poisson: descent to the torus.
+#print axioms QWEEG.qT
+#print axioms QWEEG.isQuotientMap_qT
+#print axioms QWEEG.qT_eq
+#print axioms QWEEG.qTC
+#print axioms QWEEG.isQuotientMap_qTC
+#print axioms QWEEG.perC
+#print axioms QWEEG.perC_factors
+#print axioms QWEEG.perT
+#print axioms QWEEG.perT_qT
+#print axioms QWEEG.mFourier_qT
+#print axioms QWEEG.mFourier_qT_zero
