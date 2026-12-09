@@ -185,3 +185,27 @@ open QWEEG
 #print axioms QWEEG.LatticeSamplingModel.ofEquiv
 #print axioms QWEEG.gaussProb_eq_cosetProb
 #print axioms QWEEG.farSet_eucl_eq
+
+-- Real-valued bounded-distance decoder and end-to-end recovery.
+#print axioms QWEEG.bddDecode
+#print axioms QWEEG.bddDecode_some
+#print axioms QWEEG.bddDecode_spec
+#print axioms QWEEG.bddDecode_eq_of_close
+#print axioms QWEEG.recoverReal_of_decode
+#print axioms QWEEG.LatticeSamplingModel.norm_sample_sub_center
+#print axioms QWEEG.LatticeSamplingModel.prob_ge_of_subset
+#print axioms QWEEG.LatticeSamplingModel.prob_ge_of_subset_of_shift_mem
+#print axioms QWEEG.LatticeSamplingModel.prob_ge_of_subset_of_mass_ge
+#print axioms QWEEG.LatticeSamplingModel.decode_sample
+#print axioms QWEEG.LatticeSamplingModel.decode_prob_ge
+#print axioms QWEEG.LatticeSamplingModel.recover_prob_ge
+#print axioms QWEEG.LatticeSamplingModel.recover_prob_ge_of_shift_mem
+#print axioms QWEEG.LatticeSamplingModel.recover_prob_ge_of_mass_ge
+#print axioms QWEEG.LatticeSamplingModel.proxy_prob_ge_real
+#print axioms QWEEG.readRound_intVec
+#print axioms QWEEG.intVec_sub
+#print axioms QWEEG.one_le_norm_intVec_sub
+#print axioms QWEEG.intVec_injective
+#print axioms QWEEG.intVec_image_sep
+#print axioms QWEEG.LatticeSamplingModel.recover_prob_ge_int
+#print axioms QWEEG.LatticeSamplingModel.recover_prob_ge_int_of_shift_mem

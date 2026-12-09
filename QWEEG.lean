@@ -15,6 +15,7 @@ public import QWEEG.Banaszczyk
 public import QWEEG.LatticeGaussian
 public import QWEEG.PoissonZn
 public import QWEEG.LatticeSampling
+public import QWEEG.RealDecoder
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track
@@ -30,7 +31,8 @@ inequalities) + M3 (**T1**, recovery correctness relative to the oracle)
   Gaussian-error model; general lattices reduce to the named `MassDoubling` inequality)
 + general lattices (**`ρ_s(L+c) ≤ ρ_s(L)`, `ρ_{2s}(L) ≤ 2ⁿρ_s(L)` and Banaszczyk proved for every `L = B·ℤⁿ`**)
 + shifted Poisson on ℤⁿ (**`ρ_s(ℤⁿ+c) = sⁿ Σ_w e^{2πi⟨w,c⟩} ρ_{1/s}(w)`**)
-+ lattice sampling (**probability layer over `D_{L+c,s}` for every `L = B·ℤⁿ`**; ℤⁿ layer is a specialization).
++ lattice sampling (**probability layer over `D_{L+c,s}` for every `L = B·ℤⁿ`**; ℤⁿ layer is a specialization)
++ real-valued decoding (**bounded-distance decoder, correctness under `2·√n·s < λ`, end-to-end recovery bound**).
 See `README.md` for scope and non-claims, and `../qwe-eg-lean-scope/SCOPING.md`
 for the full plan. This is a *verification* track for the classical half of the
 pipeline; it is NOT a classical DLP solver and does NOT model quantum execution.
