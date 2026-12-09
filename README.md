@@ -1057,17 +1057,18 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
    - There is no bound for a single fixed label `v₀` (only the label-averaged law).
    - The consistency `measAvgL = measAvg (latEnum …)` when `D·L* ⊆ ℤⁿ` is not formalized; the
      two routes are proved separately.
-6. **The relation basis is constructed only when every `aᵢ` lies in `⟨g⟩` (A6).**
-   `relBasisOfZpowers` needs `aᵢ ∈ ⟨g⟩` for all `i`, `x ∈ ⟨g⟩` (`hsol`, already a hypothesis of
-   every recovery theorem) and `IsOfFinOrder g`. It is noncomputable: the exponents, including the
-   discrete log `β`, are chosen. This is harmless for the theorem, because `B` only appears in
-   the statement. The algorithm and the oracle never compute it.
-   - **Not covered:** instances where some `aᵢ ∉ ⟨g⟩`, e.g. Regev-style small primes in a group
-     that `g` does not generate.
-   - There `L` is still a full-rank sublattice of `ℤ^{m+2}` when `G` is finite, so a basis exists
-     (a submodule of `ℤ^{m+2}` is free).
-   - That existence is not formalized, and `det B` would be the index `[ℤ^{m+2} : L]` rather than
-     `ord(g)`.
+6. **The relation basis: closed for all finite-order instances (A6, A7).**
+   - `relBasisGeneral` (A7) needs only `aᵢ`, `x` and `g` to have finite order. The `_general`
+     recovery corollaries take `aᵢ` and `g` of finite order plus `hsol`, which gives `x`
+     finite order.
+   - `relBasisOfZpowers` (A6) is the cyclic special case.
+   - Both bases are noncomputable, analysis-only witnesses. The PID basis and the chosen
+     exponents, including `β`, appear only in the theorem statement. Neither the algorithm nor
+     the oracle computes them.
+   - **Still open:** groups with an element of infinite order, where `L` is not of full rank.
+     That case is outside the finite-group setting of the DLP.
+   - **Not proved:** basis-independence of `|det B|` for an arbitrary `R : RelBasis`. It is
+     only computed for the two constructed bases.
 
 **A5. Tightened grid mismatch `O(√n·t/D)` (`MismatchTight.lean`).**
 - **Equal norms (no factor 2).** `tvDist_measPn_le_of_l2_eq`: `‖Ψ‖₂ = ‖Φ‖₂ ⇒ TV(measPn Ψ, measPn Φ) ≤
@@ -1131,3 +1132,28 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
     `regev_qft_recover_margin'` / `_union'` for `measAvgL (relBasisOfZpowers ha hsol hg).B`.
   - Their remaining hypotheses are the margin oracle `O` on `dlpModel`, `hε`, `hsm`
     (`ℤ^{m+2}`-smoothing at `σ`), `gridEps < 1` and, in product form only, `hp`.
+
+**A7. A general-index `RelBasis`: `L = ker φ` (`RelBasisGeneral.lean`).**
+- **The lattice.** `evalHom a x g : ℤ^{m+2} →+ Additive G` with `φ(z) = ∏ⱼ baseⱼ^{zⱼ}` and
+  `relSub a x g = ker φ`. `mem_relSub : z ∈ relSub a x g ↔ z ∈ relationLattice a x g`.
+  `imCard a x g = Nat.card (Set.range (eval (base a x g)))` is `|im φ|`.
+- **Full rank.** Assume `ha : ∀ i, IsOfFinOrder (a i)`, `hx : IsOfFinOrder x` and
+  `hg : IsOfFinOrder g`.
+  - `range_eval_finite` (reduce each exponent mod its order) and
+    `card_quot_relSub : Nat.card (ℤ^{m+2} ⧸ L) = imCard`, by the first isomorphism theorem.
+  - `finite_quot_relSub` and `finrank_relSub : finrank L = m + 2` (`Submodule.finiteQuotient_iff`).
+- **Basis.** `relSubBasis` is the `Submodule.basisOfPid` basis of `L`, reindexed to `Fin (m+2)`.
+  `relMat` is the integer matrix whose columns are those basis vectors.
+  - `natAbs_det_relMat : |det relMat| = imCard`, via `Submodule.natAbs_det_basis_change`, so
+    `|det| = [ℤ^{m+2} : L] = |im φ|`.
+- **`relBasisGeneral ha hx hg : RelBasis a x g`** has `B = matEquiv relMat` (`v ↦ A·v` on `ℝ^{m+2}`).
+  - `absDet_relBasisGeneral : absDet B = imCard a x g`.
+  - `canonN_relBasisGeneral : (canonN _ : ℝ) = imCard a x g`.
+- **Cyclic case.** `range_eval_eq_zpowers` (`im φ = ⟨g⟩` when `aᵢ, x ∈ ⟨g⟩`),
+  `imCard_eq_orderOf : imCard a x g = orderOf g` and `canonN_relBasisOfZpowers_eq_imCard`.
+  `relBasisOfZpowers` therefore gives the same class count as the general basis.
+- **Recovery.** `regev_qft_recover_margin'_general` and `regev_qft_recover_margin_union'_general`
+  take `(ha : ∀ i, IsOfFinOrder (a i)) (hsol : ∃ k, x = g ^ k) (hg : IsOfFinOrder g)` and use
+  the basis `relBasisGeneral ha (isOfFinOrder_of_sol hsol hg) hg`.
+  - The other hypotheses are as in `_explicit`: `hσ`, `ht`, the margin oracle `O` on
+    `dlpModel`, `hε`, `hsm`, `gridEps < 1`, and `hp` (product form only).
