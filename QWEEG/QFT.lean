@@ -19,7 +19,8 @@ Proved here (fully, axioms ⊆ {propext, Classical.choice, Quot.sound}):
   giving the explicit normaliser `Z = N·∑‖Φ‖²`.
 * `gaussAmp`/`measP_gauss`: the Gaussian state `amp(v) = ρ_{t}(v)` and its measurement law in
   explicit QFT char-sum (Poisson) form.
-* `sigmaOf`/`gridWidthOf`: the **intended circuit-parameter dictionary** `σ = 1/s₀`, `s = 1/D`.
+* `gaussianWeight_sq`/`sqrt_gaussianWeight`/`fourier_gaussianWeight` and the corrected,
+  **proved** circuit-parameter dictionary (`dualWidthRho`, `dualWidthSqrtRho`, `gridWidthOf`).
 * `tvDist` and `prob_ge_of_tvDist`: a fully general total-variation transfer tool, the honest
   mechanism by which an ε-close identity (the *flagged* remaining gap) would carry the
   `ProbOracle` end-to-end bounds to the QFT law.
@@ -171,17 +172,86 @@ theorem measP_gauss (t : ℝ) (u : ZMod N) :
   rw [measP_eq_parseval, ZMod.dft_apply]
   simp [smul_eq_mul]
 
-/-! ## The circuit-parameter dictionary `σ, s ↔ D, s₀` (intended identification) -/
+/-! ## Amplitude convention and the corrected circuit-parameter dictionary
 
-/-- Intended envelope width of the dual Gaussian: `σ = 1/s₀`. (Poisson: the QFT of `ρ_{s₀}` is a
-Gaussian of reciprocal width; the exact constant/identity is the flagged analytic gap.) -/
-noncomputable def sigmaOf (s₀ : ℝ) : ℝ := s₀⁻¹
+**Amplitude convention, fixed explicitly** (`ρ_R(x) = gaussianWeight R x = exp(-π x²/R²)`):
 
-/-- Intended grid width of the fine perturbation on `(1/D)ℤ`: `s = 1/D`. -/
+* With amplitude `ρ_R` the position-domain state is `ψ = ρ_R`; its (continuous) Fourier transform
+  `ψ̂` carries `ρ_{1/R}` (`fourier_gaussianWeight`, dual width `1/R`), so the measured
+  `|ψ̂|²` carries `ρ_{1/R}² = ρ_{1/(√2·R)}` — dual **Gaussian** width `1/(√2·R)` on the `(1/D)ℤⁿ`
+  grid (`ampRho_dual_sq`, `dualWidthRho`).
+* With amplitude `√ρ_R = ρ_{√2·R}` (`sqrt_gaussianWeight`), `ψ̂` carries `ρ_{1/(√2·R)}`, so
+  `|ψ̂|²` carries `ρ_{1/(√2·R)}² = ρ_{1/(2·R)}` — dual width `1/(2·R)` (`ampSqrtRho_dual_sq`,
+  `dualWidthSqrtRho`).
+
+The **grid spacing** (`P = (1/D)·I`, i.e. `gridWidthOf D = 1/D`) is kept separate from the
+**Gaussian width** (set by `1/R`), as required for matching `DualCosetModel`.
+
+*What changed from the previous dictionary.* The earlier `sigmaOf s₀ := 1/s₀` is removed: it
+omitted the `√2` from squaring the dual amplitude and conflated the amplitude convention with the
+measured width. The corrected widths are `dualWidthRho R = 1/(√2·R)` (amplitude `ρ_R`) and
+`dualWidthSqrtRho R = 1/(2·R)` (amplitude `√ρ_R`), now backed by the proved identities below. -/
+
+/-- `ρ_R(x)² = ρ_{R/√2}(x)`: squaring a Gaussian divides its width by `√2`. -/
+theorem gaussianWeight_sq (R x : ℝ) (hR : R ≠ 0) :
+    (gaussianWeight R x) ^ 2 = gaussianWeight (R / Real.sqrt 2) x := by
+  rw [sq, gaussianWeight, gaussianWeight, ← Real.exp_add]
+  congr 1
+  have h2 : (R / Real.sqrt 2) ^ 2 = R ^ 2 / 2 := by
+    rw [div_pow, Real.sq_sqrt (by norm_num)]
+  rw [h2]; field_simp; ring
+
+/-- `√(ρ_R(x)) = ρ_{√2·R}(x)`: the Regev `√ρ` amplitude is a Gaussian of width `√2·R`. -/
+theorem sqrt_gaussianWeight (R x : ℝ) (hR : R ≠ 0) :
+    Real.sqrt (gaussianWeight R x) = gaussianWeight (Real.sqrt 2 * R) x := by
+  rw [gaussianWeight, gaussianWeight, ← Real.exp_half]
+  congr 1
+  have h2 : (Real.sqrt 2 * R) ^ 2 = 2 * R ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (by norm_num)]
+  rw [h2]; field_simp
+
+open Complex in
+/-- **Continuous dual width `1/R` (the honest link to the Fourier/Poisson machinery).** The Fourier
+transform of the Gaussian amplitude `ρ_R` is `Rⁿ·ρ_{1/R}` (instantiation of `fourier_gaussian_std`),
+so `ψ̂ ∝ ρ_{1/R}`. -/
+theorem fourier_gaussianWeight {n : ℕ} {R : ℝ} (hR : 0 < R) (η : Euc n) :
+    ∫ y : Euc n, (gaussianWeight R ‖y‖ : ℂ) * Complex.exp (-(2 * π * Complex.I * (inner ℝ η y : ℂ)))
+      = ((R ^ n : ℝ) : ℂ) * (gaussianWeight (1 / R) ‖η‖ : ℂ) := by
+  have hintegrand : ∀ y : Euc n,
+      (gaussianWeight R ‖y‖ : ℂ) * Complex.exp (-(2 * π * Complex.I * (inner ℝ η y : ℂ)))
+        = Complex.exp (-((π / R ^ 2 : ℝ) : ℂ) * (‖y‖ : ℂ) ^ 2
+            + (-(2 * π * Complex.I)) * (inner ℝ η y : ℂ)) := by
+    intro y
+    rw [gaussianWeight, Complex.ofReal_exp, ← Complex.exp_add]
+    congr 1
+    push_cast; ring
+  simp_rw [hintegrand]
+  rw [fourier_gaussian_std hR η, gaussianWeight_inv R ‖η‖ hR.ne']
+  push_cast; ring
+
+/-- Dual (measurement-domain) Gaussian width for amplitude `ρ_R`: `1/(√2·R)`. -/
+noncomputable def dualWidthRho (R : ℝ) : ℝ := 1 / (Real.sqrt 2 * R)
+/-- Dual (measurement-domain) Gaussian width for amplitude `√ρ_R = ρ_{√2·R}`: `1/(2·R)`. -/
+noncomputable def dualWidthSqrtRho (R : ℝ) : ℝ := 1 / (2 * R)
+/-- Grid width of the fine perturbation on `(1/D)ℤⁿ`: `s = 1/D` (separate from the Gaussian width). -/
 noncomputable def gridWidthOf (D : ℕ) : ℝ := (D : ℝ)⁻¹
 
-theorem sigmaOf_mul (s₀ : ℝ) (hs₀ : s₀ ≠ 0) : sigmaOf s₀ * s₀ = 1 := by
-  rw [sigmaOf, inv_mul_cancel₀ hs₀]
+/-- **Proved width relation, amplitude `ρ_R`:** `|ψ̂|² = ρ_{1/R}² = ρ_{dualWidthRho R}`. -/
+theorem ampRho_dual_sq (R x : ℝ) (hR : R ≠ 0) :
+    (gaussianWeight (1 / R) x) ^ 2 = gaussianWeight (dualWidthRho R) x := by
+  rw [gaussianWeight_sq (1 / R) x (one_div_ne_zero hR), dualWidthRho]
+  congr 1
+  rw [one_div, one_div, div_eq_mul_inv, mul_inv, mul_comm]
+
+/-- **Proved width relation, amplitude `√ρ_R`:** `|ψ̂|² = ρ_{1/(√2R)}² = ρ_{dualWidthSqrtRho R}`. -/
+theorem ampSqrtRho_dual_sq (R x : ℝ) (hR : R ≠ 0) :
+    (gaussianWeight (1 / (Real.sqrt 2 * R)) x) ^ 2 = gaussianWeight (dualWidthSqrtRho R) x := by
+  rw [gaussianWeight_sq (1 / (Real.sqrt 2 * R)) x (one_div_ne_zero (by positivity)),
+    dualWidthSqrtRho]
+  congr 1
+  rw [div_div]
+  congr 1
+  rw [mul_assoc, mul_comm R, ← mul_assoc, Real.mul_self_sqrt (by norm_num)]
 
 theorem gridWidthOf_mul {D : ℕ} (hD : D ≠ 0) : gridWidthOf D * (D : ℝ) = 1 := by
   rw [gridWidthOf, inv_mul_cancel₀ (by exact_mod_cast hD)]

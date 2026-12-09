@@ -607,25 +607,36 @@ We model the output register as `ZMod N` (`N = D`, the QFT modulus) and reuse Ma
 - **Gaussian state (`gaussAmp`, `measP_gauss`).** `gaussAmp t v = ρ_t(v) = exp(-π v²/t²)` (reuses
   `gaussianWeight`), and the measurement law in explicit QFT char-sum (Poisson) form:
   `measP(amp)(u) = |∑ᵥ ρ_t(v)·stdAddChar(-(v·u))|² / (N·∑ᵥ ρ_t(v)²)`.
-- **Circuit-parameter dictionary (`sigmaOf`, `gridWidthOf`).** The *intended* identification
-  `σ = 1/s₀` (dual-Gaussian envelope width; Poisson reciprocity of the QFT of a Gaussian) and
-  `s = 1/D` (the fine grid is `(1/D)ℤ`). These are recorded as definitions with `sigmaOf_mul`,
-  `gridWidthOf_mul`; proving they are the *correct* constants is part of the analytic gap below.
+- **Amplitude convention + corrected, proved dictionary (step 2).** The convention is fixed
+  explicitly with `ρ_R(x) = gaussianWeight R x`. Proved algebra: `gaussianWeight_sq`
+  (`ρ_R² = ρ_{R/√2}`) and `sqrt_gaussianWeight` (`√ρ_R = ρ_{√2·R}`). Proved dual width via the
+  Fourier/Poisson machinery: `fourier_gaussianWeight` shows the continuous FT of `ρ_R` is
+  `Rⁿ·ρ_{1/R}` (`ψ̂ ∝ ρ_{1/R}`, dual width `1/R`). Hence the measured `|ψ̂|²` widths:
+  `ampRho_dual_sq` (amplitude `ρ_R` ⟹ `ρ_{1/R}² = ρ_{dualWidthRho R}`, `dualWidthRho R = 1/(√2·R)`)
+  and `ampSqrtRho_dual_sq` (amplitude `√ρ_R` ⟹ `ρ_{1/(√2R)}² = ρ_{dualWidthSqrtRho R}`,
+  `dualWidthSqrtRho R = 1/(2·R)`). The grid spacing `gridWidthOf D = 1/D` (`P = (1/D)·I`) is kept
+  separate from the Gaussian width (`1/R`). **What changed:** the earlier `sigmaOf s₀ := 1/s₀` is
+  removed — it omitted the `√2` from squaring the dual amplitude and conflated the amplitude
+  convention with the measured width; the corrected widths above are now backed by proofs.
 - **Transfer tool (`tvDist`, `prob_ge_of_tvDist`).** The fully general total-variation transfer:
   for two distributions summing to `1`, `∑_{E} q ≥ ∑_{E} p − tvDist(p,q)`. This is the exact
   mechanism by which an ε-close identity would carry `regev_prob_recover`/`_union` from the
   `DualCosetModel` law `p` to the QFT law `q`, with loss `tvDist`.
 
 **Remaining gaps (honest — flagged, not hidden behind hypotheses).**
-- **Finite-theta / Poisson transformation not proved.** We do not prove "QFT of a Gaussian is a
-  periodic Gaussian concentrated near `L*/ℤⁿ`". `measP_gauss` is the exact char-sum formula, but it
-  is *not* yet rewritten as a Gaussian in `u/D`. The Gauss-sum reciprocity needed for this is the
-  main missing analytic step.
+- **Finite-register aliasing identity not proved.** The *continuous* dual-width is proved
+  (`fourier_gaussianWeight`: FT of `ρ_R` is `Rⁿ·ρ_{1/R}`), and the convention/width algebra is
+  proved. What is *not* proved is the exact rewrite of the **finite**-register `measP_gauss`
+  char-sum into a periodic Gaussian in `u/D` near `L*/ℤⁿ`: the state `gaussAmp t v = ρ_t(v.val)`
+  is a truncation to `{0,…,D−1}`, not a genuinely periodic function, so finite Poisson summation
+  holds only up to the Gaussian tail/wrap-around mass beyond the fundamental domain. Bounding that
+  aliasing error is the missing analytic step.
 - **No fusion with `DualCosetModel`.** We do not prove an exact or `(1±ε)`/total-variation identity
   between the finite register law `measP` and the continuous `DualCosetModel` law on `ℤⁿ×ℤⁿ`. Hence
   the end-to-end transport is available only *conditionally*, via `prob_ge_of_tvDist` once the TV
-  bound is supplied. The constants `σ = 1/s₀`, `s = 1/D` are the intended, not yet verified, outcome
-  of that identity.
+  bound is supplied. The dual-Gaussian widths (`dualWidthRho`/`dualWidthSqrtRho`) and grid spacing
+  (`gridWidthOf D = 1/D`) are the proved position/dual-domain dictionary; what remains for a full
+  fusion is the finite→continuous aliasing bound above plus the register-to-`ℤⁿ×ℤⁿ` coupling.
 - **n-dimensional register (`NDim` section).** `dftN`/`qftN`/`measPn`/`measPn_gauss` lift the
   single-coordinate transform to the product register `Fin n → ZMod D` via the tensor-product DFT
   (product characters `∏ᵢ stdAddChar(·)`). `prod_ortho` is product-character orthogonality

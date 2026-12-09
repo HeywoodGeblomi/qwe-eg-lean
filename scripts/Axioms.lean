@@ -464,3 +464,10 @@ open QWEEG
 #print axioms QWEEG.QFT.qftN_unitary
 #print axioms QWEEG.QFT.measPn_sum_one
 #print axioms QWEEG.QFT.measPn_gauss
+
+-- Item 3 step 2: amplitude convention and corrected dictionary.
+#print axioms QWEEG.QFT.gaussianWeight_sq
+#print axioms QWEEG.QFT.sqrt_gaussianWeight
+#print axioms QWEEG.QFT.fourier_gaussianWeight
+#print axioms QWEEG.QFT.ampRho_dual_sq
+#print axioms QWEEG.QFT.ampSqrtRho_dual_sq
