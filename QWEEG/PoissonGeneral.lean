@@ -110,4 +110,166 @@ theorem fourier_gaussian_B (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : 0 < s) (c
   push_cast
   ring
 
+/-! ## Tiling `ℝⁿ` by integer translates of the unit cube -/
+
+/-- Integer vector as a point of `Fin n → ℝ`. -/
+def intR (z : Fin n → ℤ) : Fin n → ℝ := fun i => (z i : ℝ)
+
+/-- The unit cube `(0,1]ⁿ`. -/
+def cube (n : ℕ) : Set (Fin n → ℝ) := {x | ∀ i, x i ∈ Set.Ioc (0 : ℝ) 1}
+
+/-- Its translate `z + (0,1]ⁿ`. -/
+def tile (z : Fin n → ℤ) : Set (Fin n → ℝ) := {y | ∀ i, y i ∈ Set.Ioc (z i : ℝ) (z i + 1)}
+
+theorem measurableSet_tile (z : Fin n → ℤ) : MeasurableSet (tile z) := by
+  have : tile z = Set.pi Set.univ (fun i => Set.Ioc (z i : ℝ) (z i + 1)) := by
+    ext y; simp [tile]
+  rw [this]; exact MeasurableSet.univ_pi fun _ => measurableSet_Ioc
+
+theorem measurableSet_cube (n : ℕ) : MeasurableSet (cube n) := by
+  have : cube n = Set.pi Set.univ (fun _ => Set.Ioc (0 : ℝ) 1) := by ext y; simp [cube]
+  rw [this]; exact MeasurableSet.univ_pi fun _ => measurableSet_Ioc
+
+theorem mem_tile_iff {z : Fin n → ℤ} {y : Fin n → ℝ} : y ∈ tile z ↔ ∀ i, ⌈y i⌉ = z i + 1 := by
+  simp only [tile, Set.mem_ofPred_eq, Set.mem_Ioc]
+  refine forall_congr' fun i => ?_
+  rw [Int.ceil_eq_iff]; push_cast
+  constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, h2⟩
+
+theorem iUnion_tile : (⋃ z : Fin n → ℤ, tile z) = Set.univ := by
+  refine Set.eq_univ_of_forall fun y => Set.mem_iUnion.2 ⟨fun i => ⌈y i⌉ - 1, ?_⟩
+  rw [mem_tile_iff]; intro i; ring
+
+theorem tile_disjoint : Pairwise (Function.onFun Disjoint (tile (n := n))) := by
+  intro z z' hne
+  refine Set.disjoint_left.2 fun y hy hy' => hne ?_
+  rw [mem_tile_iff] at hy hy'
+  funext i; have := (hy i).symm.trans (hy' i); linarith
+
+theorem preimage_tile (z : Fin n → ℤ) : (fun x => x + intR z) ⁻¹' tile z = cube n := by
+  ext x; simp only [Set.mem_preimage, tile, cube, Set.mem_ofPred_eq, Set.mem_Ioc, Pi.add_apply,
+    intR]
+  refine forall_congr' fun i => ?_
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+theorem setIntegral_tile {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (φ : (Fin n → ℝ) → E) (z : Fin n → ℤ) :
+    ∫ y in tile z, φ y = ∫ x in cube n, φ (x + intR z) := by
+  rw [← preimage_tile z]
+  exact ((measurePreserving_add_right volume (intR z)).setIntegral_preimage_emb
+    (measurableEmbedding_addRight _) φ (tile z)).symm
+
+theorem setLIntegral_tile (φ : (Fin n → ℝ) → ENNReal) (z : Fin n → ℤ) :
+    ∫⁻ y in tile z, φ y = ∫⁻ x in cube n, φ (x + intR z) := by
+  rw [← preimage_tile z]
+  exact ((measurePreserving_add_right volume (intR z)).setLIntegral_comp_preimage_emb
+    (measurableEmbedding_addRight _) φ (tile z)).symm
+
+/-- **Unfolding (lintegral).** `∫⁻ φ = ∑_z ∫⁻_{cube} φ(x + z)`. -/
+theorem lintegral_unfold (φ : (Fin n → ℝ) → ENNReal) :
+    ∫⁻ y, φ y = ∑' z, ∫⁻ x in cube n, φ (x + intR z) := by
+  rw [← setLIntegral_univ, ← iUnion_tile, lintegral_iUnion measurableSet_tile tile_disjoint]
+  exact tsum_congr fun z => setLIntegral_tile φ z
+
+/-- **Unfolding (integral).** For integrable `φ`, `∫ φ = ∑_z ∫_{cube} φ(x + z)`. -/
+theorem integral_unfold {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (φ : (Fin n → ℝ) → E) (hφ : Integrable φ) :
+    ∫ y, φ y = ∑' z, ∫ x in cube n, φ (x + intR z) := by
+  rw [← setIntegral_univ, ← iUnion_tile,
+    integral_iUnion measurableSet_tile tile_disjoint hφ.integrableOn]
+  exact tsum_congr fun z => setIntegral_tile φ z
+
+theorem volume_cube (n : ℕ) : volume (cube n) = 1 := by
+  have : cube n = Set.pi Set.univ (fun _ => Set.Ioc (0 : ℝ) 1) := by ext y; simp [cube]
+  rw [this, volume_pi_pi]; simp
+
+/-! ## Periodization of `x ↦ ρ_s(Bx + c)` -/
+
+/-- `x ↦ ρ_s(B x + c)` on `Fin n → ℝ`. -/
+noncomputable def hfun (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (x : Fin n → ℝ) : ℝ :=
+  gaussianWeight s ‖B (WithLp.toLp 2 x) + c‖
+
+theorem continuous_hfun (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) : Continuous (hfun B s c) := by
+  unfold hfun gaussianWeight
+  have : Continuous (fun x : Fin n → ℝ => WithLp.toLp 2 x) := PiLp.continuous_toLp 2 _
+  fun_prop
+
+theorem toLp_add_intR (x : Fin n → ℝ) (z : Fin n → ℤ) :
+    WithLp.toLp 2 (x + intR z) = WithLp.toLp 2 x + intVec z := by
+  rw [WithLp.toLp_add]; rfl
+
+theorem hfun_shift (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (x : Fin n → ℝ) (z : Fin n → ℤ) :
+    hfun B s c (x + intR z) =
+      gaussianWeight s ‖(GLattice.ofEquiv B).φ z + (B (WithLp.toLp 2 x) + c)‖ := by
+  unfold hfun
+  rw [toLp_add_intR, map_add]
+  congr 2
+  show B (WithLp.toLp 2 x) + B (intVec z) + c = B (intVec z) + (B (WithLp.toLp 2 x) + c)
+  abel
+
+/-- Uniform Gaussian domination of the translates on `‖x‖ ≤ R`. -/
+theorem hfun_shift_le (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n) {R : ℝ}
+    {x : Fin n → ℝ} (hx : ‖(WithLp.toLp 2 x : Euc n)‖ ≤ R) (z : Fin n → ℤ) :
+    hfun B s c (x + intR z) ≤
+      Real.exp (π * (‖(B : Euc n →L[ℝ] Euc n)‖ * R + ‖c‖) ^ 2 / s ^ 2) *
+        thetaTerm (1 / (2 * s ^ 2 * (GLattice.ofEquiv B).K)) z := by
+  rw [hfun_shift]
+  refine (gaussianWeight_shift_le (GLattice.ofEquiv B).K_pos
+    (GLattice.ofEquiv B).coercive hs (B (WithLp.toLp 2 x) + c) z).trans ?_
+  have h1 : ‖B (WithLp.toLp 2 x) + c‖ ≤ ‖(B : Euc n →L[ℝ] Euc n)‖ * R + ‖c‖ :=
+    (norm_add_le _ _).trans (add_le_add
+      (((B : Euc n →L[ℝ] Euc n).le_opNorm _).trans
+        (mul_le_mul_of_nonneg_left hx (norm_nonneg _))) le_rfl)
+  have h2 : ‖B (WithLp.toLp 2 x) + c‖ ^ 2 ≤
+      (‖(B : Euc n →L[ℝ] Euc n)‖ * R + ‖c‖) ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) h1 2
+  have hs2 : 0 < s ^ 2 := by positivity
+  have ht : 0 ≤ π / s ^ 2 := div_nonneg Real.pi_pos.le hs2.le
+  have : π * ‖B (WithLp.toLp 2 x) + c‖ ^ 2 / s ^ 2 ≤
+      π * (‖(B : Euc n →L[ℝ] Euc n)‖ * R + ‖c‖) ^ 2 / s ^ 2 := by
+    rw [div_le_div_iff_of_pos_right hs2]; nlinarith [Real.pi_pos]
+  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 this)
+    (by unfold thetaTerm; exact (Real.exp_pos _).le)
+
+theorem summable_theta_B (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) :
+    Summable (thetaTerm (n := n) (1 / (2 * s ^ 2 * (GLattice.ofEquiv B).K))) :=
+  (thetaN_spec (by have := (GLattice.ofEquiv B).K_pos; positivity) n).1
+
+/-- The periodization `P(x) = ∑_{z∈ℤⁿ} ρ_s(B(x+z) + c)`. -/
+noncomputable def perB (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (x : Fin n → ℝ) : ℝ :=
+  ∑' z, hfun B s c (x + intR z)
+
+theorem continuous_perB (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n) :
+    Continuous (perB B s c) := by
+  rw [continuous_iff_continuousAt]
+  intro x0
+  set R := ‖(WithLp.toLp 2 x0 : Euc n)‖ + 1
+  set U : Set (Fin n → ℝ) := {x | ‖(WithLp.toLp 2 x : Euc n)‖ < R}
+  have hU : IsOpen U := isOpen_lt (by fun_prop) continuous_const
+  have hx0 : x0 ∈ U := by show _ < _; linarith
+  have hon : ContinuousOn (perB B s c) U := by
+    refine continuousOn_tsum (fun z => ((continuous_hfun B s c).comp
+      (continuous_id.add continuous_const)).continuousOn)
+      ((summable_theta_B B hs).mul_left
+        (Real.exp (π * (‖(B : Euc n →L[ℝ] Euc n)‖ * R + ‖c‖) ^ 2 / s ^ 2)))
+      fun z x hx => ?_
+    rw [Real.norm_eq_abs, abs_of_pos (by unfold hfun; exact gaussianWeight_pos _ _)]
+    exact hfun_shift_le B hs c (le_of_lt hx) z
+  exact hon.continuousAt (hU.mem_nhds hx0)
+
+theorem perB_add_intR (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (x : Fin n → ℝ)
+    (y : Fin n → ℤ) : perB B s c (x + intR y) = perB B s c x := by
+  unfold perB
+  conv_rhs => rw [← (Equiv.addLeft y).tsum_eq]
+  congr 1; funext z
+  congr 1
+  simp only [Equiv.coe_addLeft]
+  funext i; simp only [Pi.add_apply, intR, Int.cast_add]; ring
+
+theorem perB_zero (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) :
+    perB B s c 0 = (GLattice.ofEquiv B).mass s c := by
+  unfold perB GLattice.mass
+  congr 1; funext z
+  rw [hfun_shift, WithLp.toLp_zero, map_zero, zero_add]
+
 end QWEEG

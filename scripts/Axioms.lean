@@ -289,3 +289,29 @@ open QWEEG
 #print axioms QWEEG.inner_dualMap
 #print axioms QWEEG.gaussianWeight_inv
 #print axioms QWEEG.fourier_gaussian_B
+
+-- General-B Poisson: tiling of ℝⁿ and the periodization.
+#print axioms QWEEG.intR
+#print axioms QWEEG.cube
+#print axioms QWEEG.tile
+#print axioms QWEEG.measurableSet_tile
+#print axioms QWEEG.measurableSet_cube
+#print axioms QWEEG.mem_tile_iff
+#print axioms QWEEG.iUnion_tile
+#print axioms QWEEG.tile_disjoint
+#print axioms QWEEG.preimage_tile
+#print axioms QWEEG.setIntegral_tile
+#print axioms QWEEG.setLIntegral_tile
+#print axioms QWEEG.lintegral_unfold
+#print axioms QWEEG.integral_unfold
+#print axioms QWEEG.volume_cube
+#print axioms QWEEG.hfun
+#print axioms QWEEG.continuous_hfun
+#print axioms QWEEG.toLp_add_intR
+#print axioms QWEEG.hfun_shift
+#print axioms QWEEG.hfun_shift_le
+#print axioms QWEEG.summable_theta_B
+#print axioms QWEEG.perB
+#print axioms QWEEG.continuous_perB
+#print axioms QWEEG.perB_add_intR
+#print axioms QWEEG.perB_zero
