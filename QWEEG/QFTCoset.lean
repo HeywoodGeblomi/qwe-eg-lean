@@ -1024,4 +1024,127 @@ theorem regev_qft_recover_coset_union (O : ProbReductionOracle M hB reps hreps a
 
 end RecoverB
 
+/-! ## Deriving `DualDiv B D` from `|det B| ∣ D` (Cramer / adjugate) -/
+
+section DetDiv
+
+open Real
+
+variable {n : ℕ} {B : Euc n ≃L[ℝ] Euc n} (hB : IsIntegral B)
+
+/-- The integer determinant of the integral basis (`det Bᵀ = det B`). -/
+theorem det_dualIdx_eq : LinearMap.det hB.dualIdx = hB.matT.det := by
+  rw [IsIntegral.dualIdx, LinearMap.det_toLin']
+
+/-- **`|det B|` as a natural number:** `(natAbs (det Bᵀ) : ℝ) = absDet B`. -/
+theorem natAbs_det_eq_absDet :
+    ((Int.natAbs (LinearMap.det hB.dualIdx) : ℕ) : ℝ) = absDet B := by
+  rw [Nat.cast_natAbs, Int.cast_abs, hB.det_dualIdx, absDet]
+
+/-- **Adjugate integrality (Cramer):** if `|det B| ∣ D` then `D·ℤⁿ ⊆ Bᵀℤⁿ`, i.e.
+`D·w = Bᵀ z` with `z = ±(D/|det|)·adj(Bᵀ)·w` integral. -/
+theorem smul_mem_range_dualIdx {D : ℕ} (hdet : Int.natAbs (LinearMap.det hB.dualIdx) ∣ D)
+    (w : Fin n → ℤ) : (D : ℤ) • w ∈ LinearMap.range hB.dualIdx := by
+  obtain ⟨k, hk⟩ := hdet
+  set d := hB.matT.det with hd
+  rw [det_dualIdx_eq hB] at hk
+  refine ⟨((Int.sign d * (k : ℤ)) • (hB.matT.adjugate.mulVec w)), ?_⟩
+  rw [IsIntegral.dualIdx, Matrix.toLin'_apply, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
+    Matrix.mul_adjugate, ← hd, Matrix.smul_mulVec, Matrix.one_mulVec, hk]
+  have h : Int.sign d * d = (Int.natAbs d : ℤ) := by
+    rcases lt_trichotomy d 0 with h0 | h0 | h0
+    · rw [Int.sign_eq_neg_one_of_neg h0, Int.ofNat_natAbs_of_nonpos h0.le]; ring
+    · rw [h0]; simp
+    · rw [Int.sign_eq_one_of_pos h0, Int.natAbs_of_nonneg h0.le]; ring
+  rw [smul_smul]
+  congr 1
+  rw [← hd]
+  push_cast at h ⊢
+  linear_combination (k : ℤ) * h
+
+/-- **`DualDiv B D` from `|det B| ∣ D`.** For an integral basis, `D·B^{-T}ℤⁿ ⊆ ℤⁿ` whenever the
+integer determinant divides `D`. -/
+theorem dualDiv_of_dvd {D : ℕ} (hdet : Int.natAbs (LinearMap.det hB.dualIdx) ∣ D) :
+    DualDiv B D := by
+  intro w
+  obtain ⟨z, hz⟩ := smul_mem_range_dualIdx hB hdet w
+  refine ⟨z, ?_⟩
+  have h1 := hB.dualVec_dualIdx z
+  rw [hz, dualVec, intVec_zsmul, map_smul] at h1
+  rw [← h1]
+  simp [dualVec]
+
+/-- **Convenience form:** `|det B| ∣ D` (as integers) gives `D = k·absDet B` over `ℝ`. -/
+theorem exists_nat_mul_absDet {D : ℕ} (hdet : Int.natAbs (LinearMap.det hB.dualIdx) ∣ D) :
+    ∃ k : ℕ, (D : ℝ) = k * absDet B := by
+  obtain ⟨k, hk⟩ := hdet
+  exact ⟨k, by rw [hk, Nat.cast_mul, ← natAbs_det_eq_absDet hB, mul_comm]⟩
+
+/-- Converse of the convenience form (`absDet B` is a natural number for an integral `B`). -/
+theorem dvd_of_exists_nat_mul_absDet {D : ℕ} (h : ∃ k : ℕ, (D : ℝ) = k * absDet B) :
+    Int.natAbs (LinearMap.det hB.dualIdx) ∣ D := by
+  obtain ⟨k, hk⟩ := h
+  refine ⟨k, ?_⟩
+  rw [← natAbs_det_eq_absDet hB, mul_comm] at hk
+  exact_mod_cast hk
+
+end DetDiv
+
+section RecoverDet
+
+variable {D : ℕ} [NeZero D] {G : Type*} [CommGroup G] {m : ℕ} {M : DualCosetModel (m + 2)}
+  {hB : IsIntegral M.B} {N : ℕ} {reps : Fin N → (Fin (m + 2) → ℤ)} {hreps : M.IsReps hB reps}
+  {a : Fin m → G} {x g : G} {K : ℕ}
+
+/-- **Recovery with `|det B| ∣ D` in place of `DualDiv`** (product form). The register law is the
+`v₀`-averaged QFT law of the coset state, with `Ξ_L` built from `dualDiv_of_dvd`. -/
+theorem regev_qft_recover_det (O : ProbReductionOracle M hB reps hreps a x g K)
+    (hsol : ∃ k : ℤ, x = g ^ k)
+    {ε : ℝ} (hε : ε < 1) (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc (m + 2))) ε M.σ)
+    {ε' : ℝ} (hε' : ε' < 1) (hgrid : IsSmooth M.P ε' M.s)
+    (hp : (1 / 2) ^ (m + 2) * ((1 + ε') / (1 - ε')) ≤ 1)
+    {t : ℝ} (ht : 0 < t) (hdet : Int.natAbs (LinearMap.det hB.dualIdx) ∣ D)
+    (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) (hc : M.c = 0) (hs : M.s = dualWidthRho t)
+    (hinv : ∀ (v : Fin K → Euc (m + 2)) (z : Fin K → Fin (m + 2) → ℤ),
+      O.reduce (fun k => v k + intVec (z k)) = O.reduce v) :
+    ((1 - ε) / (1 + ε)) ^ K * O.p_red * (1 - (1 / 2) ^ (m + 2) * ((1 + ε') / (1 - ε'))) ^ K
+        - K * deltaCoset (m + 2) D t ε
+      ≤ ∑ u ∈ qftEvent (D := D) O,
+          ∏ k, (latEnum (dualDiv_of_dvd hB hdet) hB hreps).measAvg (psiTrunc t) (u k) :=
+  regev_qft_recover_coset O hsol hε hsm hε' hgrid hp ht (dualDiv_of_dvd hB hdet) hP hc hs hinv
+
+/-- **Recovery with `|det B| ∣ D` (union-bound form).** -/
+theorem regev_qft_recover_det_union (O : ProbReductionOracle M hB reps hreps a x g K)
+    (hsol : ∃ k : ℤ, x = g ^ k)
+    {ε : ℝ} (hε : ε < 1) (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc (m + 2))) ε M.σ)
+    {ε' : ℝ} (hε' : ε' < 1) (hgrid : IsSmooth M.P ε' M.s)
+    {t : ℝ} (ht : 0 < t) (hdet : Int.natAbs (LinearMap.det hB.dualIdx) ∣ D)
+    (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) (hc : M.c = 0) (hs : M.s = dualWidthRho t)
+    (hinv : ∀ (v : Fin K → Euc (m + 2)) (z : Fin K → Fin (m + 2) → ℤ),
+      O.reduce (fun k => v k + intVec (z k)) = O.reduce v) :
+    ((1 - ε) / (1 + ε)) ^ K * O.p_red - K * ((1 / 2) ^ (m + 2) * ((1 + ε') / (1 - ε')))
+        - K * deltaCoset (m + 2) D t ε
+      ≤ ∑ u ∈ qftEvent (D := D) O,
+          ∏ k, (latEnum (dualDiv_of_dvd hB hdet) hB hreps).measAvg (psiTrunc t) (u k) :=
+  regev_qft_recover_coset_union O hsol hε hsm hε' hgrid ht (dualDiv_of_dvd hB hdet) hP hc hs hinv
+
+/-- The same with the divisibility phrased as `D = k·|det B|` over `ℝ`. -/
+theorem regev_qft_recover_det_real (O : ProbReductionOracle M hB reps hreps a x g K)
+    (hsol : ∃ k : ℤ, x = g ^ k)
+    {ε : ℝ} (hε : ε < 1) (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc (m + 2))) ε M.σ)
+    {ε' : ℝ} (hε' : ε' < 1) (hgrid : IsSmooth M.P ε' M.s)
+    (hp : (1 / 2) ^ (m + 2) * ((1 + ε') / (1 - ε')) ≤ 1)
+    {t : ℝ} (ht : 0 < t) (hk : ∃ k : ℕ, (D : ℝ) = k * absDet M.B)
+    (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) (hc : M.c = 0) (hs : M.s = dualWidthRho t)
+    (hinv : ∀ (v : Fin K → Euc (m + 2)) (z : Fin K → Fin (m + 2) → ℤ),
+      O.reduce (fun k => v k + intVec (z k)) = O.reduce v) :
+    ((1 - ε) / (1 + ε)) ^ K * O.p_red * (1 - (1 / 2) ^ (m + 2) * ((1 + ε') / (1 - ε'))) ^ K
+        - K * deltaCoset (m + 2) D t ε
+      ≤ ∑ u ∈ qftEvent (D := D) O,
+          ∏ k, (latEnum (dualDiv_of_dvd hB (dvd_of_exists_nat_mul_absDet hB hk)) hB hreps).measAvg
+            (psiTrunc t) (u k) :=
+  regev_qft_recover_det O hsol hε hsm hε' hgrid hp ht (dvd_of_exists_nat_mul_absDet hB hk) hP hc hs hinv
+
+end RecoverDet
+
 end QWEEG.QFT

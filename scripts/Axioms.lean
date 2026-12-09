@@ -550,3 +550,13 @@ open QWEEG
 #print axioms QWEEG.QFT.dualVec_coord
 #print axioms QWEEG.QFT.classEquivZ
 #print axioms QWEEG.QFT.dftN_cosetPer_Lstar
+-- DualDiv from |det B| ∣ D (adjugate / Cramer) and the wired det-divisibility recovery theorems.
+#print axioms QWEEG.QFT.det_dualIdx_eq
+#print axioms QWEEG.QFT.natAbs_det_eq_absDet
+#print axioms QWEEG.QFT.smul_mem_range_dualIdx
+#print axioms QWEEG.QFT.dualDiv_of_dvd
+#print axioms QWEEG.QFT.exists_nat_mul_absDet
+#print axioms QWEEG.QFT.dvd_of_exists_nat_mul_absDet
+#print axioms QWEEG.QFT.regev_qft_recover_det
+#print axioms QWEEG.QFT.regev_qft_recover_det_union
+#print axioms QWEEG.QFT.regev_qft_recover_det_real

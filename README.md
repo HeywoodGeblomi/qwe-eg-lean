@@ -827,10 +827,10 @@ Generalizes the QFT transfer from `L* = ℤⁿ` to an integral lattice `L = Bℤ
   - The old `regev_qft_recover`/`_union` are unchanged.
 
 **Remaining gaps (honest).**
-- **`D·L* ⊆ ℤⁿ` (`DualDiv B D`, equivalently `Dℤⁿ ⊆ L`) is an explicit hypothesis.** For the
-  DLP relation lattice it holds when `D` is a multiple of the exponent of `ℤⁿ/L`, e.g. a
-  multiple of `|det B|`. Without it, the model samples `B^{-T}w + z/D` are not register-liftable,
-  and the finite-Fourier route over `Ξ` breaks down.
+- **`D·L* ⊆ ℤⁿ` (`DualDiv B D`, equivalently `Dℤⁿ ⊆ L`) is a hypothesis of the `_coset` theorems.**
+  It is now *derived* from `|det B| ∣ D` (see the next subsection), but that divisibility is still
+  a restriction on `D`. Without `DualDiv`, the model samples `B^{-T}w + z/D` are not
+  register-liftable, and the finite-Fourier route over `Ξ` breaks down.
   - The collapse lemma `dftN_cosetPer` itself needs no `DualDiv`.
   - A **`DualDiv`-free** modulated general-`B` Poisson formula is not derived. The repo's
     `PoissonFor B` covers only a real shift without modulation. The `L*` form
@@ -842,3 +842,25 @@ Generalizes the QFT transfer from `L* = ℤⁿ` to an integral lattice `L = Bℤ
   window.
 - `hinv` and `hgrid` remain explicit, as before.
 - Gate-level state preparation is still out of scope.
+
+### Deriving `DualDiv B D` from `|det B| ∣ D` (`QFTCoset.lean`, Cramer / adjugate)
+
+- `smul_mem_range_dualIdx`: for an integral `B` with `natAbs (det Bᵀ) ∣ D`, `(D:ℤ)•w ∈ range Bᵀ`
+  for every `w ∈ ℤⁿ`. Proof: with `D = |d|·k` and `d = det Bᵀ`, take
+  `z = (sign d · k)·adj(Bᵀ)·w`. Then `Bᵀ z = (sign d·d·k)·w = D·w`, using
+  `Bᵀ·adj(Bᵀ) = d·I` (`Matrix.mul_adjugate`).
+- `dualDiv_of_dvd : natAbs (LinearMap.det hB.dualIdx) ∣ D → DualDiv B D`.
+- `natAbs_det_eq_absDet : (natAbs (det hB.dualIdx) : ℝ) = absDet B`, via `det_dualIdx`.
+  `exists_nat_mul_absDet` gives `∃ k : ℕ, (D:ℝ) = k * absDet B` from the divisibility, and
+  `dvd_of_exists_nat_mul_absDet` is its converse.
+- **Wired theorems:** `regev_qft_recover_det`, `regev_qft_recover_det_union`, and
+  `regev_qft_recover_det_real`, which takes `∃ k : ℕ, (D:ℝ) = k * absDet M.B`. They are the
+  `_coset` theorems with `hD` replaced by the divisibility. The register law is `measAvg`
+  for `latEnum (dualDiv_of_dvd hB hdet) hB hreps`.
+
+**Coupling caveat.** Taking `|det B| ∣ D` ties the register modulus `D` to the determinant of
+the relation lattice `L`, which is the *unknown* group-order data (it depends on `ord(g)`). So
+these theorems fit a choice of `D` made with knowledge of `|det B|`, e.g. a multiple of
+`ord(g)`-type quantities. They do not cover an arbitrary `D`, such as a power of 2 as in real
+Regev. Removing the coupling needs the modulated general-`B` Poisson proof **without** `hD`,
+which is not done: `PoissonFor B` handles only an unmodulated real shift.
