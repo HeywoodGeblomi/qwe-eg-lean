@@ -1,0 +1,229 @@
+module
+
+public import QWEEG.DualCoset
+
+/-!
+# QWEEG.QFT — finite QFT measurement law and its unitarity (Item 3, honest core)
+
+We model the circuit's output register as `ZMod N` (`N = D`, the QFT modulus), the measured
+distribution as `|amp(u)|²` normalised, and relate it to the quantum Fourier transform
+`ZMod.dft` over `ZMod N`.
+
+Proved here (fully, axioms ⊆ {propext, Classical.choice, Quot.sound}):
+
+* `parseval_C` / `parseval`: **Plancherel/Parseval for the finite QFT**:
+  `∑ₖ ‖𝓕 Φ k‖² = N · ∑ⱼ ‖Φ j‖²` (via `AddChar.sum_mulShift` orthogonality of `stdAddChar`).
+* `qft` (the `1/√N`-normalised QFT) and `qft_unitary`: `∑ᵤ ‖qft Φ u‖² = ∑ⱼ ‖Φ j‖²`.
+* `measP`: the **measurement distribution** `|𝓕 Φ u|² / Z`, with `measP_nonneg` and
+  `measP_sum_one` (it is a genuine probability distribution), and `measP_eq_parseval`
+  giving the explicit normaliser `Z = N·∑‖Φ‖²`.
+* `gaussAmp`/`measP_gauss`: the Gaussian state `amp(v) = ρ_{t}(v)` and its measurement law in
+  explicit QFT char-sum (Poisson) form.
+* `sigmaOf`/`gridWidthOf`: the **intended circuit-parameter dictionary** `σ = 1/s₀`, `s = 1/D`.
+* `tvDist` and `prob_ge_of_tvDist`: a fully general total-variation transfer tool, the honest
+  mechanism by which an ε-close identity (the *flagged* remaining gap) would carry the
+  `ProbOracle` end-to-end bounds to the QFT law.
+
+**Honest scope.** We do *not* prove the finite-theta/Poisson transformation "QFT of a Gaussian is a
+periodic Gaussian", nor the exact/ε-close identity between this finite register law and the
+continuous `DualCosetModel` law on `ℤⁿ×ℤⁿ`, nor the `n`-dimensional product register. Those are
+the flagged gaps; see the README.
+
+No `axiom`, no `sorry`, no `native_decide`.
+-/
+
+@[expose] public section
+
+namespace QWEEG.QFT
+
+open ZMod AddChar ComplexConjugate Finset Real
+open scoped BigOperators
+
+variable {N : ℕ} [NeZero N]
+
+/-! ## Plancherel / Parseval for the finite QFT -/
+
+set_option maxHeartbeats 2000000 in
+/-- The complex Plancherel identity `∑ₖ conj(𝓕Φ k)·𝓕Φ k = N·∑ⱼ conj(Φ j)·Φ j`. -/
+theorem parseval_C (Φ : ZMod N → ℂ) :
+    ∑ k : ZMod N, conj ((𝓕 Φ) k) * (𝓕 Φ) k = (N : ℂ) * ∑ j : ZMod N, conj (Φ j) * Φ j := by
+  have hdft : ∀ k, (𝓕 Φ) k = ∑ j : ZMod N, ZMod.stdAddChar (-(j * k)) * Φ j := by
+    intro k; rw [ZMod.dft_apply]; simp [smul_eq_mul]
+  calc ∑ k : ZMod N, conj ((𝓕 Φ) k) * (𝓕 Φ) k
+      = ∑ k : ZMod N, (∑ i : ZMod N, ZMod.stdAddChar (i * k) * conj (Φ i))
+          * (∑ j : ZMod N, ZMod.stdAddChar (-(j * k)) * Φ j) := by
+        refine Finset.sum_congr rfl (fun k _ => ?_)
+        rw [hdft k, map_sum]
+        congr 1
+        refine Finset.sum_congr rfl (fun i _ => ?_)
+        rw [map_mul, ← AddChar.map_neg_eq_conj, neg_neg, mul_comm]
+    _ = ∑ k : ZMod N, ∑ i : ZMod N, ∑ j : ZMod N,
+          (ZMod.stdAddChar (i * k) * ZMod.stdAddChar (-(j * k))) * (conj (Φ i) * Φ j) := by
+        refine Finset.sum_congr rfl (fun k _ => ?_)
+        rw [Finset.sum_mul_sum]
+        refine Finset.sum_congr rfl (fun i _ => ?_)
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        ring
+    _ = ∑ i : ZMod N, ∑ j : ZMod N, (∑ k : ZMod N,
+          ZMod.stdAddChar (i * k) * ZMod.stdAddChar (-(j * k))) * (conj (Φ i) * Φ j) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun i _ => ?_)
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        rw [Finset.sum_mul]
+    _ = ∑ i : ZMod N, ∑ j : ZMod N, (if i = j then (N : ℂ) else 0) * (conj (Φ i) * Φ j) := by
+        refine Finset.sum_congr rfl (fun i _ => ?_)
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        congr 1
+        have hthis : ∀ k : ZMod N, ZMod.stdAddChar (i * k) * ZMod.stdAddChar (-(j * k))
+            = ZMod.stdAddChar (k * (i - j)) := by
+          intro k; rw [← AddChar.map_add_eq_mul]; congr 1; ring
+        simp_rw [hthis]
+        have hb := AddChar.sum_mulShift (i - j) (ZMod.isPrimitive_stdAddChar N)
+        rw [hb]
+        simp only [sub_eq_zero]
+        split_ifs <;> simp [ZMod.card N]
+    _ = (N : ℂ) * ∑ j : ZMod N, conj (Φ j) * Φ j := by
+        rw [Finset.mul_sum, Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        rw [Finset.sum_eq_single j]
+        · simp
+        · intro i _ hij; simp [hij]
+        · intro h; simp at h
+
+set_option maxHeartbeats 2000000 in
+/-- **Parseval for the finite QFT:** `∑ₖ ‖𝓕 Φ k‖² = N · ∑ⱼ ‖Φ j‖²`. -/
+theorem parseval (Φ : ZMod N → ℂ) :
+    ∑ k : ZMod N, ‖(𝓕 Φ) k‖ ^ 2 = (N : ℝ) * ∑ j : ZMod N, ‖Φ j‖ ^ 2 := by
+  have e : ∀ z : ℂ, conj z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
+    intro z; rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  have h := parseval_C Φ
+  simp_rw [e] at h
+  exact_mod_cast h
+
+/-! ## The normalised QFT is unitary -/
+
+/-- The `1/√N`-normalised quantum Fourier transform on the register `ZMod N`. -/
+noncomputable def qft (Φ : ZMod N → ℂ) : ZMod N → ℂ := fun u => ((Real.sqrt N : ℝ) : ℂ)⁻¹ * (𝓕 Φ) u
+
+theorem qft_apply (Φ : ZMod N → ℂ) (u : ZMod N) :
+    qft Φ u = ((Real.sqrt N : ℝ) : ℂ)⁻¹ * (𝓕 Φ) u := rfl
+
+/-- **Unitarity of the QFT:** it preserves the `ℓ²` norm, `∑ᵤ ‖qft Φ u‖² = ∑ⱼ ‖Φ j‖²`. -/
+theorem qft_unitary (Φ : ZMod N → ℂ) :
+    ∑ u : ZMod N, ‖qft Φ u‖ ^ 2 = ∑ j : ZMod N, ‖Φ j‖ ^ 2 := by
+  have hN : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
+  have hsqrt : Real.sqrt N ≠ 0 := by positivity
+  have hone : ∀ u : ZMod N, ‖qft Φ u‖ ^ 2 = (N : ℝ)⁻¹ * ‖(𝓕 Φ) u‖ ^ 2 := by
+    intro u
+    rw [qft_apply, norm_mul, mul_pow, norm_inv, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.sqrt_pos.mpr hN), inv_pow, Real.sq_sqrt hN.le]
+  simp_rw [hone, ← Finset.mul_sum, parseval, ← mul_assoc]
+  rw [inv_mul_cancel₀ (by positivity), one_mul]
+
+/-! ## The measurement distribution -/
+
+/-- The **measurement distribution** of the state `Φ`: `|𝓕 Φ u|²` normalised by its total. -/
+noncomputable def measP (Φ : ZMod N → ℂ) (u : ZMod N) : ℝ :=
+    ‖(𝓕 Φ) u‖ ^ 2 / ∑ k : ZMod N, ‖(𝓕 Φ) k‖ ^ 2
+
+/-- The normaliser in closed form: `Z = N · ∑ⱼ ‖Φ j‖²`. -/
+theorem measP_eq_parseval (Φ : ZMod N → ℂ) (u : ZMod N) :
+    measP Φ u = ‖(𝓕 Φ) u‖ ^ 2 / ((N : ℝ) * ∑ j : ZMod N, ‖Φ j‖ ^ 2) := by
+  rw [measP, parseval]
+
+theorem measP_nonneg (Φ : ZMod N → ℂ) (u : ZMod N) : 0 ≤ measP Φ u :=
+  div_nonneg (by positivity) (Finset.sum_nonneg (fun _ _ => by positivity))
+
+/-- The measurement law is a genuine probability distribution (sums to `1`), whenever the state is
+nonzero. -/
+theorem measP_sum_one (Φ : ZMod N → ℂ) (hΦ : ∃ j, Φ j ≠ 0) :
+    ∑ u : ZMod N, measP Φ u = 1 := by
+  have hpos : 0 < ∑ j : ZMod N, ‖Φ j‖ ^ 2 := by
+    obtain ⟨j, hj⟩ := hΦ
+    refine Finset.sum_pos' (fun i _ => by positivity) ⟨j, Finset.mem_univ j, ?_⟩
+    have : (0 : ℝ) < ‖Φ j‖ := by simpa using hj
+    positivity
+  have hN : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
+  have hZ : (0 : ℝ) < ∑ k : ZMod N, ‖(𝓕 Φ) k‖ ^ 2 := by rw [parseval]; positivity
+  simp_rw [measP, ← Finset.sum_div]
+  rw [div_self hZ.ne']
+
+/-! ## The Gaussian state and its measurement law -/
+
+/-- The Gaussian amplitude on the register: `amp(v) = ρ_t(v) = exp(-π v²/t²)` (reusing
+`gaussianWeight`). With `t = s₀` this is the probability amplitude `∝ ρ`; the `√ρ` convention of
+Regev uses `t = s₀·√2`. -/
+noncomputable def gaussAmp (t : ℝ) (v : ZMod N) : ℂ := (gaussianWeight t (v.val : ℝ) : ℝ)
+
+omit [NeZero N] in
+theorem gaussAmp_ne_zero (t : ℝ) : ∃ v : ZMod N, gaussAmp t v ≠ 0 := by
+  refine ⟨0, ?_⟩
+  simp only [gaussAmp, ne_eq, Complex.ofReal_eq_zero]
+  exact (gaussianWeight_pos t _).ne'
+
+/-- **Measurement law of the Gaussian state**, in explicit QFT char-sum (Poisson) form:
+`measP(amp)(u) = |∑ᵥ ρ_t(v)·stdAddChar(-(v·u))|² / (N·∑ᵥ ρ_t(v)²)`. -/
+theorem measP_gauss (t : ℝ) (u : ZMod N) :
+    measP (gaussAmp t) u =
+      ‖∑ v : ZMod N, ZMod.stdAddChar (-(v * u)) * gaussAmp t v‖ ^ 2
+        / ((N : ℝ) * ∑ v : ZMod N, ‖gaussAmp t v‖ ^ 2) := by
+  rw [measP_eq_parseval, ZMod.dft_apply]
+  simp [smul_eq_mul]
+
+/-! ## The circuit-parameter dictionary `σ, s ↔ D, s₀` (intended identification) -/
+
+/-- Intended envelope width of the dual Gaussian: `σ = 1/s₀`. (Poisson: the QFT of `ρ_{s₀}` is a
+Gaussian of reciprocal width; the exact constant/identity is the flagged analytic gap.) -/
+noncomputable def sigmaOf (s₀ : ℝ) : ℝ := s₀⁻¹
+
+/-- Intended grid width of the fine perturbation on `(1/D)ℤ`: `s = 1/D`. -/
+noncomputable def gridWidthOf (D : ℕ) : ℝ := (D : ℝ)⁻¹
+
+theorem sigmaOf_mul (s₀ : ℝ) (hs₀ : s₀ ≠ 0) : sigmaOf s₀ * s₀ = 1 := by
+  rw [sigmaOf, inv_mul_cancel₀ hs₀]
+
+theorem gridWidthOf_mul {D : ℕ} (hD : D ≠ 0) : gridWidthOf D * (D : ℝ) = 1 := by
+  rw [gridWidthOf, inv_mul_cancel₀ (by exact_mod_cast hD)]
+
+/-! ## A total-variation transfer tool
+
+The honest mechanism to carry the `ProbOracle` end-to-end bounds (`regev_prob_recover`,
+`regev_prob_recover_union`) to the QFT measurement law: once an ε-close identity between the two
+laws is established (the flagged gap), the loss in any event probability is at most the
+total-variation distance. -/
+
+/-- Total-variation (`½ · ℓ¹`) distance between two real distributions on a `Fintype`. -/
+noncomputable def tvDist {α : Type*} [Fintype α] (p q : α → ℝ) : ℝ :=
+    (∑ a, |p a - q a|) / 2
+
+theorem tvDist_nonneg {α : Type*} [Fintype α] (p q : α → ℝ) : 0 ≤ tvDist p q :=
+  div_nonneg (Finset.sum_nonneg (fun _ _ => abs_nonneg _)) (by norm_num)
+
+/-- **TV transfer:** for distributions `p, q` summing to `1`, every event probability under `q`
+is within `tvDist p q` of its probability under `p`. This is the generic step that would transport
+a lower bound on a recovery event from `p` (the `DualCosetModel` law) to `q` (the QFT law). -/
+theorem prob_ge_of_tvDist {α : Type*} [Fintype α] [DecidableEq α] (p q : α → ℝ)
+    (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) (E : Finset α) :
+    ∑ a ∈ E, q a ≥ (∑ a ∈ E, p a) - tvDist p q := by
+  have key : (∑ a ∈ E, p a) - (∑ a ∈ E, q a) ≤ tvDist p q := by
+    have hd : (∑ a ∈ E, p a) - (∑ a ∈ E, q a) = ∑ a ∈ E, (p a - q a) := by
+      rw [Finset.sum_sub_distrib]
+    have hEq : (∑ a ∈ E, (p a - q a)) = ∑ a ∈ Eᶜ, (q a - p a) := by
+      have hc : (∑ a ∈ E, (p a - q a)) + ∑ a ∈ Eᶜ, (p a - q a) = 0 := by
+        rw [Finset.sum_add_sum_compl E (fun a => p a - q a), Finset.sum_sub_distrib, hp, hq]; ring
+      have hz : (∑ a ∈ Eᶜ, (q a - p a)) + ∑ a ∈ Eᶜ, (p a - q a) = 0 := by
+        rw [← Finset.sum_add_distrib]; exact Finset.sum_eq_zero (fun a _ => by ring)
+      linarith
+    have b1 : (∑ a ∈ E, (p a - q a)) ≤ ∑ a ∈ E, |p a - q a| :=
+      Finset.sum_le_sum (fun a _ => le_abs_self _)
+    have b2 : (∑ a ∈ Eᶜ, (q a - p a)) ≤ ∑ a ∈ Eᶜ, |p a - q a| := by
+      refine (Finset.sum_le_sum (fun a _ => le_abs_self _)).trans (le_of_eq ?_)
+      exact Finset.sum_congr rfl (fun a _ => abs_sub_comm _ _)
+    have htot : (∑ a ∈ E, |p a - q a|) + ∑ a ∈ Eᶜ, |p a - q a| = ∑ a, |p a - q a| :=
+      Finset.sum_add_sum_compl E (fun a => |p a - q a|)
+    rw [hd, tvDist]
+    linarith [b1, b2, htot, hEq]
+  linarith [key]
+
+end QWEEG.QFT

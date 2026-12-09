@@ -450,3 +450,10 @@ open QWEEG
 #print axioms QWEEG.ProbReductionOracle.trigger_sub_dlog
 #print axioms QWEEG.regev_prob_recover
 #print axioms QWEEG.regev_prob_recover_union
+
+-- Item 3: finite QFT measurement law.
+#print axioms QWEEG.QFT.parseval
+#print axioms QWEEG.QFT.qft_unitary
+#print axioms QWEEG.QFT.measP_sum_one
+#print axioms QWEEG.QFT.measP_gauss
+#print axioms QWEEG.QFT.prob_ge_of_tvDist

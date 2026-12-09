@@ -582,3 +582,52 @@ coset-class envelope, and `ε'` for the grid smoothing that governs perturbation
 - **No quantum circuit / QFT amplitudes.** Samples remain i.i.d. draws from `DualCosetModel`
   (product measure); the QFT amplitude layer (item 3) is not modelled here.
 - `p ≤ 1` is needed only for the product form; the union form is unconditional in `p`.
+
+## Finite QFT measurement law (`QFT.lean`, Item 3)
+
+Item 3 asks to *derive* the `y + e` law from QFT amplitudes. We formalise the honest core — the
+finite quantum Fourier transform, its unitarity, and the measurement distribution as a genuine
+probability law — and flag precisely the analytic bridge that remains. The earlier modelling note
+in `DualCoset.lean` ("we do not model the QFT amplitudes") is now *partially* discharged: the
+finite-register QFT and its measurement law are formalised; the exact/ε-close identity to the
+continuous `DualCosetModel` law is the stated gap, so the two layers are not yet fused.
+
+We model the output register as `ZMod N` (`N = D`, the QFT modulus) and reuse Mathlib's `ZMod.dft`
+(`𝓕`), the standard additive character `stdAddChar(j) = exp(2πi·j/N)`.
+
+- **Plancherel / Parseval (`parseval`).** `∑ₖ ‖𝓕 Φ k‖² = N · ∑ⱼ ‖Φ j‖²`, proved from the
+  orthogonality of `stdAddChar` (`AddChar.sum_mulShift`, `isPrimitive_stdAddChar`). The complex form
+  `parseval_C` is `∑ₖ conj(𝓕Φ k)·𝓕Φ k = N·∑ⱼ conj(Φ j)·Φ j`.
+- **Unitarity (`qft_unitary`).** The `1/√N`-normalised transform `qft Φ u = (√N)⁻¹·𝓕 Φ u`
+  preserves the `ℓ²` norm: `∑ᵤ ‖qft Φ u‖² = ∑ⱼ ‖Φ j‖²`. This is the statement that measurement
+  probabilities equal `|amplitude|²`.
+- **Measurement distribution (`measP`).** `measP Φ u = ‖𝓕 Φ u‖² / ∑ₖ ‖𝓕 Φ k‖²`, with
+  `measP_nonneg`, `measP_eq_parseval` (closed-form normaliser `Z = N·∑‖Φ‖²`), and `measP_sum_one`
+  (`∑ᵤ measP Φ u = 1` for any nonzero state): a genuine probability distribution.
+- **Gaussian state (`gaussAmp`, `measP_gauss`).** `gaussAmp t v = ρ_t(v) = exp(-π v²/t²)` (reuses
+  `gaussianWeight`), and the measurement law in explicit QFT char-sum (Poisson) form:
+  `measP(amp)(u) = |∑ᵥ ρ_t(v)·stdAddChar(-(v·u))|² / (N·∑ᵥ ρ_t(v)²)`.
+- **Circuit-parameter dictionary (`sigmaOf`, `gridWidthOf`).** The *intended* identification
+  `σ = 1/s₀` (dual-Gaussian envelope width; Poisson reciprocity of the QFT of a Gaussian) and
+  `s = 1/D` (the fine grid is `(1/D)ℤ`). These are recorded as definitions with `sigmaOf_mul`,
+  `gridWidthOf_mul`; proving they are the *correct* constants is part of the analytic gap below.
+- **Transfer tool (`tvDist`, `prob_ge_of_tvDist`).** The fully general total-variation transfer:
+  for two distributions summing to `1`, `∑_{E} q ≥ ∑_{E} p − tvDist(p,q)`. This is the exact
+  mechanism by which an ε-close identity would carry `regev_prob_recover`/`_union` from the
+  `DualCosetModel` law `p` to the QFT law `q`, with loss `tvDist`.
+
+**Remaining gaps (honest — flagged, not hidden behind hypotheses).**
+- **Finite-theta / Poisson transformation not proved.** We do not prove "QFT of a Gaussian is a
+  periodic Gaussian concentrated near `L*/ℤⁿ`". `measP_gauss` is the exact char-sum formula, but it
+  is *not* yet rewritten as a Gaussian in `u/D`. The Gauss-sum reciprocity needed for this is the
+  main missing analytic step.
+- **No fusion with `DualCosetModel`.** We do not prove an exact or `(1±ε)`/total-variation identity
+  between the finite register law `measP` and the continuous `DualCosetModel` law on `ℤⁿ×ℤⁿ`. Hence
+  the end-to-end transport is available only *conditionally*, via `prob_ge_of_tvDist` once the TV
+  bound is supplied. The constants `σ = 1/s₀`, `s = 1/D` are the intended, not yet verified, outcome
+  of that identity.
+- **One coordinate only.** The register is `ZMod N` (a single coordinate). The `n`-dimensional
+  product register `(ZMod N)ⁿ` and its product Parseval are routine but not formalised here.
+- **No quantum circuit semantics.** `qft`/`gaussAmp` are the amplitude functions; no state
+  preparation gate sequence or circuit model is formalised — only the resulting discrete transform
+  and its measurement law.
