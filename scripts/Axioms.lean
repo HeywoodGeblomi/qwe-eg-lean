@@ -125,3 +125,28 @@ open QWEEG
 #print axioms QWEEG.GaussianSamplingModel.toSamplingModel
 #print axioms QWEEG.GaussianSamplingModel.sampled_prob_ge
 #print axioms QWEEG.GaussianSamplingModel.proxy_prob_ge
+
+-- General lattices: parallelogram identity, coset bound, mass doubling, Banaszczyk.
+#print axioms QWEEG.splitEquiv
+#print axioms QWEEG.pairEquiv
+#print axioms QWEEG.gaussianWeight_mul_parallelogram
+#print axioms QWEEG.gaussianWeight_shift_le
+#print axioms QWEEG.summable_gaussianWeight_shift
+#print axioms QWEEG.GLattice.summable_mass
+#print axioms QWEEG.GLattice.one_le_mass_zero
+#print axioms QWEEG.GLattice.mass_add_lattice
+#print axioms QWEEG.GLattice.mass_le_uniform
+#print axioms QWEEG.GLattice.summable_half
+#print axioms QWEEG.GLattice.mass_mul_mass
+#print axioms QWEEG.GLattice.mass_mul_self_eq_sum_sq
+#print axioms QWEEG.GLattice.mass_pow_four_le
+#print axioms QWEEG.GLattice.mass_le_mass_zero
+#print axioms QWEEG.GLattice.rhoSum_two_mul_le
+#print axioms QWEEG.GLattice.massDoubling
+#print axioms QWEEG.GLattice.banaszczyk
+#print axioms QWEEG.GLattice.banaszczyk_coset
+#print axioms QWEEG.norm_intVec_sq
+#print axioms QWEEG.GLattice.ofEquiv
+#print axioms QWEEG.banaszczyk_BZn
+#print axioms QWEEG.mass_coset_le_BZn
+#print axioms QWEEG.massDoubling_BZn
