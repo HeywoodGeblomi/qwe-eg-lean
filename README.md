@@ -452,3 +452,41 @@ form `prob_eq`.
 - `classProb_avg` uses any finite family of classes. We do not prove that `L*/ℤⁿ` is finite with
   `det L` classes.
 - Smoothing is a hypothesis (`IsSmooth …`), exactly the defining condition `ρ_{1/s}(Λ*) ≤ 1+ε`.
+
+## Multi-sample reduction (`MultiSample.lean`)
+
+- **`K` independent samples.** `DualCosetModel.pmf`/`meas` is the single-sample law as a `PMF`
+  and as a probability measure, with `meas_apply : meas S = ofReal (prob S)`.
+  `jointProb K S` is the probability under the product measure
+  `Measure.pi (fun _ : Fin K => meas)`.
+- **Joint good-sample bound.**
+  - `pi_all_ge` (generic) and `joint_all_ge` (product form): if one sample is good with
+    probability `≥ 1 − p` and `p ≤ 1`, then all `K` samples are good with probability
+    `≥ (1 − p)^K`.
+  - `joint_all_ge_union` (union-bound form): `≥ 1 − K·p`, for any `p`.
+- **`ReductionOracle m K a x g D r`: the typed contract for lattice reduction.**
+  - `reduce : (Fin K → ℝ^{m+2}) → Option ℤ^{m+2}` is the classical post-processing.
+  - `spec`: if `∃ k, x = g^k` and every sample is within `r` of `D` modulo `ℤ^{m+2}`, then
+    `reduce` returns `some (w_{k₀})` with `w_{k₀} ∈ relationLattice a x g`.
+  - `recover = reduce >>= recoverVec`. `recover_sound` (via T5) shows that the result is a valid
+    discrete log.
+  - On the Regev path this replaces T1's `RecoveryInstance.guarantee`. T1 is kept unchanged.
+- **End to end.** Take `M : DualCosetModel (m+2)` and `O : ReductionOracle m K a x g L* (√(m+2)·s)`,
+  assume grid smoothing `IsSmooth M.P ε M.s` with `ε < 1`, and set `p = 2^{-(m+2)}·(1+ε)/(1−ε)`.
+  - `regev_multi_recover`: `Pr[recover returns some k₀ with x = g^k₀] ≥ (1 − p)^K`, given `p ≤ 1`.
+  - `regev_multi_recover_union`: `≥ 1 − K·p`.
+  - `regev_multi_recover_k`: for a target `k` with `x = g^k`, the same bound holds for
+    `g^{k₀} = g^k`, i.e. `k₀ ≡ k (mod ord g)`.
+
+**Remaining hypotheses and weakenings (honest).**
+- **The reduction contract is assumed.** We do not prove that LLL/BKZ, or any algorithm,
+  satisfies `spec`. It asks for success on *every* `K`-tuple of good samples, which is
+  stronger than the real (probabilistic, `K ≳ √n`-dependent) Regev/EG guarantee. The contract
+  returns a structured `w_{k₀}`, not an arbitrary short vector of `L`.
+- **`B` and the relation lattice are not linked.** Nothing forces `L = B·ℤ^{m+2}` to be the
+  relation lattice `relationLattice a x g`. That link is part of the contract's content.
+- **Independence is modelled.** Samples are i.i.d. from `DualCosetModel` (product measure). No
+  quantum circuit is modelled (see the dual-coset modelling choice above).
+- **Discrete logs are recovered mod `ord g`.** We prove "returns a valid discrete log", not
+  `= some k` on the nose (as in T1).
+- `p ≤ 1` is needed only for the product form.
