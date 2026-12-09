@@ -1288,4 +1288,19 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   Example: `γ = 1`, `λ = 16`, `(m, K) = (20, 130)`, `δ₀ = 1/8`, `M_s = 128`:
   `p_red ≥ 1 − 45²²/2¹³⁰ ≈ 0.9983`, success `≥ 0.938`, `log₂ D = 52` (1144 qubits).
   A sharper bound needs a minimum image order `d_min` (the bad fraction is then about `2δ₀ + 1/d_min`). This
-  is the named hypothesis `hbad` with `c = 1/β` in `geomOracle_p_red_ge_of`, and it is not proved here.
+  is the named hypothesis `hbad` with `c = 1/β` in `geomOracle_p_red_ge_of`. *Update:* discharged in A12.
+
+**A12. The bad fraction from `d_min` (`DminBound.lean`).**
+- **Exact denominator** `exists_exact_denom`: for `z ∉ L`, some `w` has `⟨z, B^{-T}w⟩ = p/d` with
+  `IsCoprime d p`, `d ∣ N`, `d ≥ 2`, hence `minFac N ≤ d` (`N = |L*/ℤⁿ|`; uses `N·L* ⊆ ℤⁿ`).
+- **Grid count** `card_near_le`: for `0 ≤ δ₀`, at most `2δ₀d + 1` of the points `x + kp/d`
+  (`k < d`) lie within open distance `δ₀` of `ℤ`, for any shift `x`. The proof injects `k` into the integers in an open
+  interval of length `2δ₀d`.
+- **Orbit averaging** `card_badSet_le_of_denom`: `d·|bad z| ≤ N·(2δ₀d + 1)` (translation by
+  `k·w`, `k < d`, is a bijection on classes).
+- `card_badSet_le_dmin`: `|bad z| ≤ (2δ₀ + 1/minFac N)·N` for every `z ∉ L`, `δ₀ ≥ 0`.
+- `geomOracle_p_red_ge_dmin`: `p_red ≥ 1 − (2⌊γμ⌋+1)^{m+2}·(2δ₀ + 1/minFac N)^K`.
+- `regev_qft_recover_dmin` (rescaled regime): hypotheses `ShortBasisLe`, the `γ` contract,
+  `γλ ≤ δ₀·M_s`, `0 < δ₀ ≤ 1`, `0 < d_min ≤ minFac (imCard a x g)`:
+  `49/50·(1 − (2⌊√2γλ⌋+1)^{m+2}·(2δ₀ + 1/d_min)^K) − 101/100·K·2^{−(m+2)} − 1/25 ≤ P[success]`.
+- `regev_qft_recover_prime`: same with `d_min = imCard a x g` under `(imCard a x g).Prime`.

@@ -780,3 +780,15 @@ open QWEEG
 #print axioms QWEEG.muE_TS
 #print axioms QWEEG.geomOracleS_p_red_ge
 #print axioms QWEEG.regev_qft_recover_final
+
+-- DminBound: bad fraction from d_min.
+#print axioms QWEEG.card_near_le
+#print axioms QWEEG.exists_exact_denom
+#print axioms QWEEG.classIdx_add_injective
+#print axioms QWEEG.card_badSet_le_of_denom
+#print axioms QWEEG.card_badSet_le_dmin
+#print axioms QWEEG.geomOracle_p_red_ge_dmin
+#print axioms QWEEG.canonN_relC
+#print axioms QWEEG.geomOracleS_p_red_ge_dmin
+#print axioms QWEEG.regev_qft_recover_dmin
+#print axioms QWEEG.regev_qft_recover_prime

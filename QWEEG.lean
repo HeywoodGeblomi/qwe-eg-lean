@@ -42,6 +42,7 @@ public import QWEEG.NumericDischarge
 public import QWEEG.GeometricReduction
 public import QWEEG.ScaledRegime
 public import QWEEG.PredBound
+public import QWEEG.DminBound
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track
