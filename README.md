@@ -153,7 +153,7 @@ proves `η_ε` is finite or that the set is nonempty for a real lattice. Items (
 | Item | Before | After |
 |---|---|---|
 | (3) `hdecode` (rounding) in `proxy_of_sampling` | named hypothesis | **discharged.** `hdecode_of_structured` proves it from (i) every coset representative is structured (`c (xIdx n) = 1`) and (ii) `δ < 1` (the packing bound for `ℤ`: distinct integers are at distance `≥ 1`). `proxy_of_sampling_structured` is `proxy_of_sampling` with no `hdecode`. Also proved: nearest-integer rounding `round_eq_of_abs_sub_lt_half`, vector rounding `roundVec_eq_of_norm_sub_lt_half` (sup-distance `< 1/2` ⇒ rounds to exactly `c`), decoding uniqueness under `2δ`-separation `closeToCoset_unique`, and the real-sample bridge `goodSample_roundVec`. (i)/(ii) are explicit preconditions: without them the statement is false. |
-| (2) `SamplingModel.close` (Banaszczyk tail) | named field | **proved for `ℤⁿ`; general lattices reduce to one named inequality.** See below. |
+| (2) `SamplingModel.close` (Banaszczyk tail) | named field | **proved for `ℤⁿ`**, and (next section) the tail bound is **proved for every lattice `L = B·ℤⁿ`**. See below. |
 | (1') full-lattice `summable` | assumed for infinite index | **proved for `ℤⁿ`** (`rhoSum_eucl_summable`; `zLatticeModel` has no assumed field). Still a field for an abstract `pts`. |
 
 **Poisson summation (`Poisson.lean`).** From mathlib's 1-D Gaussian Poisson summation
@@ -181,10 +181,54 @@ proves `η_ε` is finite or that the set is nonempty for a real lattice. Items (
   (unbounded support), so it is not literally provable. It is replaced by the probabilistic
   theorem, and `close` holds as a theorem on the typical set, which has probability `≥ 1 − 2⁻ⁿ`.
   The generic `SamplingModel` structure keeps its field for backward compatibility.
-- The fully proved case is the error lattice `ℤⁿ` (Euclidean norm, centered Gaussian). For a
-  general full-rank lattice `L` the single residue is `MassDoubling n s pts`
-  (`ρ_{2s}(L) ≤ 2ⁿ ρ_s(L)`). It follows from `n`-dimensional Poisson summation over `L`
-  (`ρ_s(L) = sⁿ·det(L*)·ρ_{1/s}(L*)`), which mathlib lacks beyond the separable `ℤⁿ` case.
-- Not done: the shifted-coset bound `ρ_s(L + c) ≤ ρ_s(L)` and the Micciancio–Regev coset tail
-  variant. In the toy proxy, `√(n+2)·s < 1` makes the integer error almost always `0`. That
+- At this step, the fully proved case was `ℤⁿ` and general lattices reduced to `MassDoubling`.
+  **Both are now closed for every `L = B·ℤⁿ`**, along with the shifted-coset bound and the coset
+  tail (see the next section). In the toy proxy, `√(n+2)·s < 1` makes the integer error almost always `0`. That
   condition is what the integer rounding needs; it does not describe Regev's real-valued regime.
+
+## General lattices: coset bound, mass doubling, Banaszczyk (`LatticeGaussian.lean`, `PoissonZn.lean`)
+
+A lattice is `GLattice E n`: an additive map `φ : ℤⁿ →+ E` into a real inner-product space with
+coercivity `‖z‖₂² ≤ K‖φ z‖²` and covering radius `R` (`∀ c, ∃ y, ‖c + φ y‖ ≤ R`).
+`GLattice.ofEquiv B` builds one for **every invertible `B : ℝⁿ ≃L[ℝ] ℝⁿ`** (`L = B·ℤⁿ`, with
+`K = ‖B⁻¹‖² + 1` and `R = ‖B‖·√n` proved), so the theorems below hold for every full-rank lattice
+in `ℝⁿ` with **no analytic hypotheses**.
+
+| Statement | Status |
+|---|---|
+| summability of `ρ_s(L + c)` for every `s ≠ 0`, `c` (`GLattice.summable_mass`) | **proved** |
+| shifted-coset bound `ρ_s(L + c) ≤ ρ_s(L)` (`GLattice.mass_le_mass_zero`, `mass_coset_le_BZn`) | **proved** |
+| `MassDoubling`: `ρ_{2s}(L) ≤ 2ⁿ ρ_s(L)` (`GLattice.rhoSum_two_mul_le`, `GLattice.massDoubling`, `massDoubling_BZn`) | **proved (former residue discharged)** |
+| Banaszczyk `ρ_s(L ∖ √n·s·B) ≤ 2⁻ⁿ ρ_s(L)` (`GLattice.banaszczyk`, `banaszczyk_BZn`), via `banaszczyk_of_doubling` | **proved, hypothesis-free** |
+| coset tail `ρ_s((L + c) ∖ √n·s·B) ≤ 2⁻ⁿ ρ_s(L)` (`GLattice.banaszczyk_coset`) | **proved** |
+| shifted Poisson identity on `ℤⁿ`: `∑_z exp(-π‖z+c‖²/s²) = sⁿ ∑_w e^{2πi⟨w,c⟩} exp(-π s²‖w‖²)` (`poisson_shift_Zn`) | **proved** |
+| shifted Poisson identity for general `L`: `ρ_s(L+c) = sⁿ/det(L) ∑_{w∈L*} e^{2πi⟨w,c⟩} ρ_{1/s}(w)` | **not proved** (not needed for the rows above) |
+
+**How the coset bound is proved (no Fourier analysis on `L`).** We use an elementary route instead
+of `n`-D Poisson over `L`:
+1. **Parallelogram identity** (`mass_mul_mass`). Reindex `ℤⁿ × ℤⁿ ≃ {0,1}ⁿ × ℤⁿ × ℤⁿ` by
+   `(x, y) = (p + q + a, p − q)` (`pairEquiv`) and apply `‖X‖² + ‖Y‖² = ½‖X+Y‖² + ½‖X−Y‖²`. This gives
+   `ρ_s(L+c)·ρ_s(L+c') = ∑_{a∈{0,1}ⁿ} A_a(c+c')·A_a(c−c')`, where the `A_a` are half-lattice
+   coset sums at width `√2·s`.
+2. **Cauchy–Schwarz** over `a` gives `ρ_s(L+c)⁴ ≤ ρ_s(L+2c)·ρ_s(L)³` (`mass_pow_four_le`).
+3. **Sup argument.** `L`-periodicity and the covering radius bound all `ρ_s(L+c)` uniformly
+   (`mass_le_uniform`). If `M = sup_c ρ_s(L+c) > ρ_s(L)`, step 2 at a near-maximiser contradicts
+   `M`, so `ρ_s(L+c) ≤ ρ_s(L)`.
+4. **Mass doubling** follows by splitting `ℤⁿ = ⋃_{a∈{0,1}ⁿ} (2ℤⁿ + a)` (`splitEquiv`):
+   `ρ_{2s}(L) = ∑_a ρ_s(L + φ(a)/2) ≤ 2ⁿ ρ_s(L)`.
+
+**Normalization check for the `ℤⁿ` Poisson identity.** With `gaussianWeight s r = exp(-π r²/s²)` we
+have `ρ_{1/s}(w) = exp(-π s²‖w‖²)`, `det ℤⁿ = 1` and `(ℤⁿ)* = ℤⁿ`, so `poisson_shift_Zn` is exactly
+`ρ_s(ℤⁿ + c) = sⁿ/det(ℤⁿ) · ∑_{w∈(ℤⁿ)*} e^{2πi⟨w,c⟩} ρ_{1/s}(w)`. It is proved from mathlib's
+1-D `Complex.tsum_exp_neg_quadratic` (`poisson_shift_1d`) and a product formula for `tsum` over
+`Fin n → ℤ` (`tsum_pi_prod`).
+
+**What remains / honest scope.**
+- The Poisson identity itself is proved only for `ℤⁿ`. For a non-orthogonal `B` it would need
+  `n`-D Poisson summation for non-separable Gaussians (Fourier series on the `n`-torus, or the
+  Fourier transform of `exp(-π xᵀQx)`). Nothing in this repo depends on it now.
+- The probabilistic sampling layer (`GaussianSamplingModel`, `gaussProb`) is still stated for
+  `ℤⁿ` errors. The general-lattice results are in the `tailMass`/`rhoSum` form and have not been
+  re-wired into a `D_{L,s}` sampling model.
+- The toy-regime condition `√(n+2)·s < 1` in `proxy_prob_ge` is unchanged; replacing it is
+  scheduled after this step.

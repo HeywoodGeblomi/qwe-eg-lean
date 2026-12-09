@@ -33,9 +33,9 @@ support), so it cannot literally be "proved"; what Banaszczyk gives is the proba
   `Pr[(modelOf n).GoodSample (center + e)] ≥ 1 − 2^{-(n+2)}` whenever the coset representatives are
   structured and `√(n+2)·s < 1`.
 
-**Residue for general (non-`ℤⁿ`) lattices:** exactly `MassDoubling n s pts`
-(`ρ_{2s}(L) ≤ 2ⁿ ρ_s(L)`), which follows from `n`-dimensional Poisson summation over `L`
-(`ρ_s(L) = sⁿ det(L*) ρ_{1/s}(L*)`), not yet available in mathlib beyond the separable `ℤⁿ` case.
+**General lattices:** `MassDoubling n s pts` (`ρ_{2s}(L) ≤ 2ⁿ ρ_s(L)`) was the residue here; it is
+now **proved for every lattice `L = B·ℤⁿ`** in `QWEEG.LatticeGaussian` (`GLattice.massDoubling`,
+`GLattice.banaszczyk`, `banaszczyk_BZn`), so general-lattice Banaszczyk is hypothesis-free.
 
 No `axiom`, no `sorry`, no `native_decide`.
 -/
