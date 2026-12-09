@@ -1304,3 +1304,26 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   `γλ ≤ δ₀·M_s`, `0 < δ₀ ≤ 1`, `0 < d_min ≤ minFac (imCard a x g)`:
   `49/50·(1 − (2⌊√2γλ⌋+1)^{m+2}·(2δ₀ + 1/d_min)^K) − 101/100·K·2^{−(m+2)} − 1/25 ≤ P[success]`.
 - `regev_qft_recover_prime`: same with `d_min = imCard a x g` under `(imCard a x g).Prime`.
+
+**A13. The LLL factor `γ = 2^{(n+K−1)/2}` gives a non-vacuous bound (`LLLGamma.lean`).**
+- `two_pow_mul_b_sq_le`: `2^n(2δ₀)² ≤ u²`, `2^n ≤ v²d²` ⇒ `2^n(2δ₀ + 1/d)² ≤ (u+v)²`.
+  `δ₀ ≤ 2^{−n/2−3}` gives `u = 1/4`. `d_min ≥ 2^{n/2+3}` gives `v = 1/8`, so `2^{n/2}b ≤ 3/8`.
+  `d_min ≥ 2^{n/2+2}` gives only `v = 1/4`, so `2^{n/2}b ≤ 1/2`.
+- `lll_loss_sq_le`: for `1 ≤ γ`, `γ² ≤ 2^{n+K−1}` and `2^n b² ≤ q²`,
+  `((2⌊√2γλ⌋+1)^n·b^K)² ≤ (2√2λ+1)^{2n}·2^{n(n−1)}·q^{2K}`. The `2^{nK/2}` from `γ^n` cancels.
+- `regev_qft_recover_lll` (parametric): add `1 ≤ γ`, `γ² ≤ 2^{n+K−1}`,
+  `2^n(2δ₀+1/d_min)² ≤ q²` and `(2√2λ+1)^{2n}·2^{n(n−1)}·q^{2K} ≤ ε²`. Then
+  `P[success] ≥ 49/50·(1 − ε) − 101/100·K·2^{−n} − 1/25`. The last hypothesis holds once
+  `K·log₂(1/q²) ≥ 2n·log₂(2√2λ+1) + n(n−1) + 2log₂(1/ε)`, so `K = O(n² + n log λ)` suffices.
+- **Concrete check** (`n = 16`, `K = 160`, `λ = 16`, `γ² ≤ 2^{175}` (so `γ = 2^{87.5}` is allowed),
+  `δ₀ = 2^{−11}`, `d_min = 2^{11}`, `M_s = 2^{103}`). Everything is proved with `norm_num`:
+  - `loss_lll16`: `b = 3·2^{−11}` and `(2⌊16√2γ⌋+1)^{16}·b^{160} < 2^{−17}`, via `⌊16√2γ⌋ ≤ 2^{92}`.
+  - `p_red_lll16`: `p_red > 1 − 2^{−17} > 0.99999`.
+  - `regev_qft_recover_lll16`: `P[success] ≥ 0.937`.
+  - `kS_lll16`: `log₂ D = 244`, i.e. 3904 qubits.
+  - `M_s = 2^{103}` satisfies `γλ ≤ δ₀M_s` (`hM_lll16`).
+- **Polynomial size.** `log₂ M_s ≈ (n+K)/2 + n/2 + log₂ λ + 3`, so
+  `log₂ D = 3⌈log₂ y⌉ + 2⌈log₂ M_s⌉ + 14 = O(n² + n log λ)` when `K = O(n² + n log λ)`.
+- **Prime order.** `regev_qft_recover_prime` uses `d_min = |im φ|`, so `d_min ≥ 2^{n/2+3}` only
+  asks for `|im φ| ≥ 2^{n/2+3}`.
+- The LLL algorithm itself is still a contract (`ApproxBasisSolver`).

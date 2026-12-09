@@ -792,3 +792,14 @@ open QWEEG
 #print axioms QWEEG.geomOracleS_p_red_ge_dmin
 #print axioms QWEEG.regev_qft_recover_dmin
 #print axioms QWEEG.regev_qft_recover_prime
+
+-- LLLGamma: non-vacuous LLL-gamma corollaries.
+#print axioms QWEEG.two_pow_mul_b_sq_le
+#print axioms QWEEG.lll_loss_sq_le
+#print axioms QWEEG.regev_qft_recover_lll
+#print axioms QWEEG.gamma_le_of_sq
+#print axioms QWEEG.hM_lll16
+#print axioms QWEEG.loss_lll16
+#print axioms QWEEG.kS_lll16
+#print axioms QWEEG.p_red_lll16
+#print axioms QWEEG.regev_qft_recover_lll16
