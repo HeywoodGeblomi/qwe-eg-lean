@@ -26,13 +26,13 @@ jobs:
         run: |
           set -euo pipefail
           lake env lean scripts/Axioms.lean | tee axioms.txt
-          reports=$(grep -cE "^'[^']+' (depends on axioms|does not depend on any axioms)" axioms.txt || true)
+          reports=$(grep -cE "^'.+' (depends on axioms|does not depend on any axioms)" axioms.txt || true)
           expected=$(grep -c '^#print axioms' scripts/Axioms.lean)
           if [ "$reports" -lt "$expected" ]; then
             echo "only $reports axiom reports for $expected '#print axioms' commands"
             exit 1
           fi
-          if grep -E "^'[^']+' depends on axioms:" axioms.txt \
+          if grep -E "^'.+' depends on axioms:" axioms.txt \
              | sed -E 's/^.*depends on axioms: \[([^]]*)\].*$/\1/' \
              | tr ',' '\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' \
              | grep -v '^$' \
