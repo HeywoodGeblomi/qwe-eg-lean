@@ -41,3 +41,12 @@ open QWEEG
 #print axioms QWEEG.runCount_le_two_sqrt
 #print axioms QWEEG.total_gates_le
 #print axioms QWEEG.CircuitCostModel.total_gates_le
+
+-- M3 / T1: recovery correctness (relative to the oracle).
+#print axioms QWEEG.wVec_xIdx
+#print axioms QWEEG.wVec_gIdx
+#print axioms QWEEG.recoverVec_wVec
+#print axioms QWEEG.T1_recovery_sound
+#print axioms QWEEG.T1_recovers_discrete_log
+#print axioms QWEEG.RecoveryWitness.recover_toy
+#print axioms QWEEG.RecoveryWitness.recover_toy_eq

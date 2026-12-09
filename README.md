@@ -4,7 +4,8 @@ A Lean 4 + Mathlib scaffold that formalizes the **classical** half of the
 Regev / Ekerå–Gärtner quantum discrete-logarithm pipeline as a *verification*
 track, alongside [`qwe-lean`](https://github.com/HeywoodGeblomi/qwe-lean). Current
 state: **M0 scaffold + M1 (T5, encoding soundness) + M2 (T4, resource & error-budget
-inequalities) proved**.
+inequalities) + M3 (T1, recovery
+correctness relative to the oracle) proved**.
 
 ## Stack (mirrors qwe-lean exactly)
 
@@ -49,6 +50,16 @@ All of the above have `#print axioms ⊆ {propext, Classical.choice, Quot.sound}
     (monotonicity, `runCount n ≤ 2√n` for `n ≥ 25`, total gates `≤ 2·n²·log n`).
     **These are stated bounds, not a physical-realization claim**; a `CircuitCostModel`
     carries any assumed `O(·)` bound as a structure field, never an `axiom`.
+
+- **M3 / T1 (`QWEEG/Recovery.lean`)**: `recover` decodes the LLL/BKZ oracle's candidate
+  vector (`recoverVec`: check `x`-exponent `= 1`, return negated `g`-exponent). `T1_recovery_sound`
+  (conditional on the oracle `guarantee` field of `RecoveryInstance` and on `goodCount ≥ ⌈√n⌉+4`)
+  shows `recover` returns **some** valid discrete log `k₀` with `x = g^k₀`; `T1_recovers_discrete_log`
+  gives `g^k₀ = g^k` (i.e. `k₀ ≡ k mod orderOf g`). Uses **T5** for the decode soundness. A
+  `Multiplicative (ZMod 5)` toy instance (`recover_toy`, `recover_toy_eq`) is the smoke test.
+  **Weakening (explicit):** the oracle `guarantee` *assumes* LLL/BKZ surfaces the structured vector
+  `w_{k₀}` — the standard Ekerå–Gärtner post-processing hypothesis — it is not derived; and "returns
+  `k`" means up to the mod-`r` ambiguity (`r = orderOf g`), never `k₀ = k` on the nose.
 
 ## Core definitions (M0)
 
