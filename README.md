@@ -664,3 +664,27 @@ We model the output register as `ZMod N` (`N = D`, the QFT modulus) and reuse Ma
 - **No quantum circuit semantics.** `qft`/`gaussAmp` are the amplitude functions; no state
   preparation gate sequence or circuit model is formalised — only the resulting discrete transform
   and its measurement law.
+
+## Wrap-around bound and numeric `δ` (`QFTWrap.lean`)
+
+This section addresses the two step-3 gaps above (finite-register aliasing and a numeric `δ`),
+piece by piece. Everything is proved; hypotheses are stated explicitly.
+
+**Piece 1 — primal `ℓ²` truncation bound (via Parseval / `qftN_unitary`).**
+- `l2 a = √(∑ᵢ ‖aᵢ‖²)`, `intensity a i = ‖aᵢ‖²/∑ⱼ‖aⱼ‖²` (so `measPn Ψ = intensity (dftN Ψ)`,
+  `measPn_eq_intensity`, definitionally).
+- `tvDist_sq_le_l2`: for unit amplitudes, `TV(|a|², |b|²) ≤ ‖a − b‖₂`
+  (`½∑||aᵢ|²−|bᵢ|²| ≤ ½‖a−b‖₂(‖a‖₂+‖b‖₂)`, Cauchy–Schwarz).
+- `norm_normalize_sub_le` (any real normed space): `‖x/‖x‖ − y/‖y‖‖ ≤ 2‖x − y‖/‖y‖`;
+  `tvDist_intensity_le`: `TV(intensity a, intensity b) ≤ 2‖a − b‖₂/‖b‖₂`.
+- `dftN_sub`, `l2_dftN` (`‖dftN Ψ‖₂ = √(Dⁿ)·‖Ψ‖₂`), `l2_qftN_sub` (`‖qftN Ψ − qftN Φ‖₂ = ‖Ψ − Φ‖₂`:
+  the frequency-domain error *equals* the primal error), hence
+  `tvDist_measPn_le`: `TV(measPn Ψ, measPn Φ) ≤ 2‖Ψ − Φ‖₂/‖Φ‖₂` — entirely in primal space.
+- States: `psiTrunc t v = ∏ᵢ ρ_t(ṽᵢ)` with the **centered** representative `ṽᵢ = (vᵢ).valMinAbs`
+  (not `v.val`, whose truncation to `{0,…,D−1}` would put half the Gaussian at the wrong end), and
+  the periodization `psiPer t v = ∏ᵢ ∑_{z∈ℤ} ρ_t(ṽᵢ + D z)`, with `psiPer_eq_tsum` proving it equals
+  `∑_{z∈ℤⁿ} exp(−π‖ṽ + D z‖²/t²)` — the `n`-D Gaussian summed over the `D·ℤⁿ` shifts.
+- `tvDist_measPn_trunc_per`:
+  `TV(measPn Ψ_trunc, measPn Ψ_per) ≤ 2‖Ψ_trunc − Ψ_per‖₂/‖Ψ_per‖₂` (for `t > 0`).
+- Note: the step-1 state `gaussAmp`/`gaussAmpN` (uncentered `v.val`) is kept unchanged; the
+  wrap-around analysis uses the centered `psiTrunc`.

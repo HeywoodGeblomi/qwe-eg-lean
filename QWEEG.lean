@@ -26,6 +26,7 @@ public import QWEEG.IntegralBasis
 public import QWEEG.DualCosetFin
 public import QWEEG.ProbOracle
 public import QWEEG.QFT
+public import QWEEG.QFTWrap
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track

@@ -477,3 +477,11 @@ open QWEEG
 #print axioms QWEEG.QFT.pushforward_event
 #print axioms QWEEG.QFT.tvDist_pushforward_le
 #print axioms QWEEG.QFT.qft_recover_transfer
+-- Wrap-around piece 1: primal ℓ² truncation bound, Ψ_trunc / Ψ_per.
+#print axioms QWEEG.QFT.tvDist_sq_le_l2
+#print axioms QWEEG.QFT.norm_normalize_sub_le
+#print axioms QWEEG.QFT.tvDist_intensity_le
+#print axioms QWEEG.QFT.l2_qftN_sub
+#print axioms QWEEG.QFT.tvDist_measPn_le
+#print axioms QWEEG.QFT.psiPer_eq_tsum
+#print axioms QWEEG.QFT.tvDist_measPn_trunc_per
