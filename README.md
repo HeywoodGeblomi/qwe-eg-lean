@@ -491,8 +491,9 @@ This ties the dual-coset geometry to the DLP relation lattice and makes the cose
 - `IsReps`/`RelBasis.model_uniform` take a complete set of representatives as input. We prove it has
   `|det B|` members (`card_reps_eq_det`) but do not construct one; its existence is standard
   (`ℤⁿ/range(Bᵀ)` is a finite group of order `|det B|`).
-- `RelBasis` asserts `B·ℤ^{m+2}` is exactly `relationLattice a x g`. We do not build such a `B` for a
-  given DLP instance; constructing the quantum-induced error basis is out of scope (the reduction
+- `RelBasis` asserts `B·ℤ^{m+2}` is exactly `relationLattice a x g`. *(Update: an explicit `B` is now
+  built when every `aᵢ ∈ ⟨g⟩` and `g` has finite order; see A6. The general case is still open.)*
+  We do not build such a `B` for an arbitrary DLP instance; constructing the quantum-induced error basis is out of scope (the reduction
   contract of `MultiSample` is still assumed — items 2 and 3).
 - Everything in the dual-coset modelling choice above (no QFT amplitudes, i.i.d. samples, discrete
   grid perturbation, smoothing as a hypothesis) still applies.
@@ -578,7 +579,8 @@ coset-class envelope, and `ε'` for the grid smoothing that governs perturbation
   `spec`; we only relax "every tuple" to "every tuple whose classes lie in a set `S` of density
   `≥ p_red`". `p_red` is an input, not derived from a reduction analysis.
 - **Representative-set construction is out of scope.** `IsReps` is assumed; we do not build `reps`
-  from the quotient, and we do not construct an explicit `RelBasis` for a concrete DLP instance.
+  from the quotient, and we do not construct an explicit `RelBasis` for a concrete DLP instance *(update: done in A6
+  for `aᵢ ∈ ⟨g⟩`, `IsOfFinOrder g`; `reps` are now `canonReps`, constructed in `Discharge.lean`)*.
 - **No quantum circuit / QFT amplitudes.** Samples remain i.i.d. draws from `DualCosetModel`
   (product measure); the QFT amplitude layer (item 3) is not modelled here.
 - `p ≤ 1` is needed only for the product form; the union form is unconditional in `p`.
@@ -1055,6 +1057,17 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
    - There is no bound for a single fixed label `v₀` (only the label-averaged law).
    - The consistency `measAvgL = measAvg (latEnum …)` when `D·L* ⊆ ℤⁿ` is not formalized; the
      two routes are proved separately.
+6. **The relation basis is constructed only when every `aᵢ` lies in `⟨g⟩` (A6).**
+   `relBasisOfZpowers` needs `aᵢ ∈ ⟨g⟩` for all `i`, `x ∈ ⟨g⟩` (`hsol`, already a hypothesis of
+   every recovery theorem) and `IsOfFinOrder g`. It is noncomputable: the exponents, including the
+   discrete log `β`, are chosen. This is harmless for the theorem, because `B` only appears in
+   the statement. The algorithm and the oracle never compute it.
+   - **Not covered:** instances where some `aᵢ ∉ ⟨g⟩`, e.g. Regev-style small primes in a group
+     that `g` does not generate.
+   - There `L` is still a full-rank sublattice of `ℤ^{m+2}` when `G` is finite, so a basis exists
+     (a submodule of `ℤ^{m+2}` is free).
+   - That existence is not formalized, and `det B` would be the index `[ℤ^{m+2} : L]` rather than
+     `ord(g)`.
 
 **A5. Tightened grid mismatch `O(√n·t/D)` (`MismatchTight.lean`).**
 - **Equal norms (no factor 2).** `tvDist_measPn_le_of_l2_eq`: `‖Ψ‖₂ = ‖Φ‖₂ ⇒ TV(measPn Ψ, measPn Φ) ≤
@@ -1090,3 +1103,31 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
     truncation to the box (−D/2, D/2] does not raise the second moment: every point outside the
     box has `x² ≥ D²/4`, which is at least `x²` anywhere inside it.
   - So `cMis` is about 4× the sharp constant `√π/2 ≈ 0.89`.
+
+**A6. An explicit `RelBasis` for a DLP instance (`RelBasisExplicit.lean`).**
+- **Setup.** Coordinates are `(a₀,…,a_{m−1}, x, g)`. Assume `aᵢ = g^{αᵢ}`, `x = g^β` and
+  `r = ord(g) > 0`, and let `E = expVec α β = (α, β, 1)`.
+- **Membership.** `eval_base_eq : eval (base a x g) z = g^{E·z}` and
+  `mem_relationLattice_iff : z ∈ relationLattice a x g ↔ (ord g : ℤ) ∣ E·z`.
+- **Basis.** `B = shearEquiv E r` acts by `(Bv)ᵢ = vᵢ` (`i ≠ last`) and
+  `(Bv)_last = (r+1)v_last − E·v`.
+  - Its columns are `eᵢ − αᵢe_g` (`i < m`), `e_x − βe_g` (that is, `wVec m β`) and `r·e_g`.
+  - The inverse has last coordinate `(E·u)/r`, and `det_shearEquiv : det B = r` (lower triangular).
+- **`relBasisOfExp α β ha hx hg : RelBasis a x g`.**
+  - `maps` follows from `dot_intShear : E·(Bz) = r·z_last`.
+  - `onto` solves for the last coordinate: `z_last = (E·w)/r`.
+  - Also: `relBasisOfExp_B : B (intVec z) = intVec (intShear E r z)` and
+    `absDet_relBasisOfExp : absDet B = ord(g)`.
+- **`relBasisOfZpowers (ha : ∀ i, a i ∈ Subgroup.zpowers g) (hsol : ∃ k, x = g^k) (hg : IsOfFinOrder g)`.**
+  This chooses the exponents. With it, `absDet_relBasisOfZpowers` gives `absDet B = ord(g)`, and
+  `canonN_relBasisOfZpowers` gives exactly `ord(g)` classes of `L*/ℤ^{m+2}`.
+- **`dlpModel R D hσ ht`.** `R.model` with grid `gridP D = D⁻¹·id`, center `0` and
+  `s = dualWidthRho t`.
+- **Corollaries.**
+  - `regev_qft_recover_margin'_rel` and `regev_qft_recover_margin_union'_rel` hold for any
+    `R : RelBasis`. The hypotheses `hP`, `hc` and `hs` are discharged by construction.
+  - `regev_qft_recover_margin'_explicit` and `regev_qft_recover_margin_union'_explicit` take
+    `ha`, `hsol` and `hg` instead of a `RelBasis` hypothesis, and give the same bounds as
+    `regev_qft_recover_margin'` / `_union'` for `measAvgL (relBasisOfZpowers ha hsol hg).B`.
+  - Their remaining hypotheses are the margin oracle `O` on `dlpModel`, `hε`, `hsm`
+    (`ℤ^{m+2}`-smoothing at `σ`), `gridEps < 1` and, in product form only, `hp`.
