@@ -354,3 +354,36 @@ open QWEEG
 #print axioms QWEEG.mass_Icc_of_smooth
 #print axioms QWEEG.LatticeSamplingModel.goodProb_ge_smooth
 #print axioms QWEEG.regev_recover_smooth
+
+-- Dual-coset geometry L*/ℤⁿ.
+#print axioms QWEEG.dualLat
+#print axioms QWEEG.dualLat_phi
+#print axioms QWEEG.dualSet
+#print axioms QWEEG.dualVec_add
+#print axioms QWEEG.dualVec_injective
+#print axioms QWEEG.CloseMod
+#print axioms QWEEG.closeMod_add_int
+#print axioms QWEEG.cosetProb_typ_smooth
+#print axioms QWEEG.DualCosetModel
+#print axioms QWEEG.DualCosetModel.sample
+#print axioms QWEEG.DualCosetModel.yW
+#print axioms QWEEG.DualCosetModel.eW
+#print axioms QWEEG.DualCosetModel.wt
+#print axioms QWEEG.DualCosetModel.prob
+#print axioms QWEEG.DualCosetModel.summable_wt
+#print axioms QWEEG.DualCosetModel.tsum_ind_eW
+#print axioms QWEEG.DualCosetModel.prob_eq
+#print axioms QWEEG.DualCosetModel.prob_univ
+#print axioms QWEEG.DualCosetModel.prob_ge_of_fibre
+#print axioms QWEEG.DualCosetModel.radius
+#print axioms QWEEG.DualCosetModel.closeMod_of_typ
+#print axioms QWEEG.DualCosetModel.closeMod_prob_ge
+#print axioms QWEEG.DualCosetModel.closeMod_prob_ge_zero
+#print axioms QWEEG.DualCosetModel.classProb
+#print axioms QWEEG.DualCosetModel.classEquiv
+#print axioms QWEEG.DualCosetModel.classProb_eq
+#print axioms QWEEG.DualCosetModel.absDet_refl
+#print axioms QWEEG.DualCosetModel.classProb_mem
+#print axioms QWEEG.DualCosetModel.classProb_ratio
+#print axioms QWEEG.DualCosetModel.band_avg
+#print axioms QWEEG.DualCosetModel.classProb_avg

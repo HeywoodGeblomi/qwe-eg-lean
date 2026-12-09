@@ -20,6 +20,7 @@ public import QWEEG.RegevCoset
 public import QWEEG.Smoothing
 public import QWEEG.PoissonDiag
 public import QWEEG.PoissonGeneral
+public import QWEEG.DualCoset
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track
