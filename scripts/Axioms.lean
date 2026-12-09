@@ -88,3 +88,12 @@ open QWEEG
 #print axioms QWEEG.smoothingParam_antitone
 #print axioms QWEEG.DiscreteGaussianModel.rho_pos
 #print axioms QWEEG.DiscreteGaussianModel.eta_nonneg
+
+-- Rounding: discharge of the `hdecode` hypothesis of proxy_of_sampling.
+#print axioms QWEEG.round_eq_of_abs_sub_lt_half
+#print axioms QWEEG.roundVec_eq_of_norm_sub_lt_half
+#print axioms QWEEG.closeToCoset_unique
+#print axioms QWEEG.int_coord_eq_of_norm_sub_lt_one
+#print axioms QWEEG.hdecode_of_structured
+#print axioms QWEEG.proxy_of_sampling_structured
+#print axioms QWEEG.goodSample_roundVec
