@@ -205,7 +205,7 @@ in `ℝⁿ` with **no analytic hypotheses**.
 | Banaszczyk `ρ_s(L ∖ √n·s·B) ≤ 2⁻ⁿ ρ_s(L)` (`GLattice.banaszczyk`, `banaszczyk_BZn`), via `banaszczyk_of_doubling` | **proved, hypothesis-free** |
 | coset tail `ρ_s((L + c) ∖ √n·s·B) ≤ 2⁻ⁿ ρ_s(L)` (`GLattice.banaszczyk_coset`) | **proved** |
 | shifted Poisson identity on `ℤⁿ`: `∑_z exp(-π‖z+c‖²/s²) = sⁿ ∑_w e^{2πi⟨w,c⟩} exp(-π s²‖w‖²)` (`poisson_shift_Zn`) | **proved** |
-| shifted Poisson identity for general `L`: `ρ_s(L+c) = sⁿ/det(L) ∑_{w∈L*} e^{2πi⟨w,c⟩} ρ_{1/s}(w)` | **not proved** (not needed for the rows above) |
+| shifted Poisson identity for general `L`: `ρ_s(L+c) = sⁿ/det(L) ∑_{w∈L*} e^{2πi⟨w,c⟩} ρ_{1/s}(w)` | **proved** for `L = B·ℤⁿ`, every invertible `B` (`poissonFor_general`, `PoissonGeneral.lean`; not needed for the rows above) |
 
 **How the coset bound is proved (no Fourier analysis on `L`).** We use an elementary route instead
 of `n`-D Poisson over `L`:
@@ -271,8 +271,8 @@ statements, so nothing downstream changed. The `ℤⁿ` model still measures clo
 
 **Gap.** For a shift `c ∉ L`, the bound carries the factor `ρ_s(L)/ρ_s(L+c) ≥ 1`. Removing it
 requires a smoothing-parameter lower bound `ρ_s(L+c) ≥ β·ρ_s(L)` (for `s ≥ η_ε(L)`,
-`β = (1−ε)/(1+ε)`). That needs the Poisson identity for general `L`, which is not proved here,
-so it is an explicit hypothesis (`…_of_mass_ge`), never assumed.
+`β = (1−ε)/(1+ε)`). That is now proved for every `L = B·ℤⁿ` from the Poisson identity
+(see "Eliminating `β`" below). The `…_of_mass_ge` forms are kept for arbitrary `GLattice`s.
 
 ## Real-valued decoding, end to end (`RealDecoder.lean`)
 
@@ -310,7 +310,8 @@ specialization of the new theorems, because it measures closeness in the `ℤ`-v
 
 **Residual hypotheses (all explicit).**
 - The mass ratio. It is `1` for lattice shifts; otherwise it is the hypothesis
-  `ρ_s(L+shift) ≥ β·ρ_s(L)` (`…_of_mass_ge`), not proved for general `L` (see "Gap" above).
+  `ρ_s(L+shift) ≥ β·ρ_s(L)` (`…_of_mass_ge`). For `L = B·ℤⁿ` it is discharged by smoothing
+  (see "Eliminating `β`" below).
 - `hsep`: the minimum separation `λ` of the coset set. It is a hypothesis in the general theorem
   and proved (`λ = 1`) for integer coset points.
 - `hk : read center = w_k`: what the readout of the true center means. It is definitional for the
@@ -348,7 +349,7 @@ This section discharges both preconditions of `recover_prob_ge` (`hsep` and `hk`
 **Remaining hypotheses.**
 - `2·√n·s < ‖B⁻¹‖⁻¹`: the decoding-radius condition, with explicit `λ`.
 - The mass ratio. It is `1` for a centered or lattice shift. Otherwise it is the `β` hypothesis,
-  pending the general-`B` Poisson/smoothing work.
+  which `regev_recover_smooth` replaces by `IsSmooth B' ε s` for any `L = B'·ℤⁿ`.
 - `hx : x = g^k`: the model-level fact that `k` is the discrete log being recovered. It is needed
   only to build the model (so that the center lies in the coset set), and `dlog_of_model` shows
   that it is forced by any such model anyway.
@@ -370,7 +371,7 @@ This section discharges both preconditions of `recover_prob_ge` (`hsep` and `hk`
   `GLattice` `L` of rank `n`. The theorem does not require the error lattice to be the specific
   one the quantum circuit induces.
 
-## Eliminating `β`: smoothing over the dual lattice (`Smoothing.lean`, `PoissonDiag.lean`)
+## Eliminating `β`: smoothing over the dual lattice (`Smoothing.lean`, `PoissonDiag.lean`, `PoissonGeneral.lean`)
 
 Convention: `ρ_s(r) = gaussianWeight s r = exp(-π r²/s²)`, so `ρ_{1/s}(w) = exp(-π s²‖w‖²)`. For
 `L = B·ℤⁿ` (`GLattice.ofEquiv B`), the dual is `L* = B^{-T}ℤⁿ`, with `dualVec B w = (B⁻¹)† w`
@@ -398,10 +399,19 @@ Convention: `ρ_s(r) = gaussianWeight s r = exp(-π r²/s²)`, so `ρ_{1/s}(w) =
   - `dualMap_diagEquiv`, `B^{-T} = diag(1/b)`.
 
   So `goodProb_ge_diag`, `mass_ge_diag` and `regev_recover_diag` are fully `β`-free.
+- **Discharged for every invertible `B`** (`PoissonGeneral.lean`):
+  `poissonFor_general B : PoissonFor B`. The proof:
+  - periodize `x ↦ ρ_s(Bx + c)` over `ℤⁿ` (`perB`; continuous by local domination);
+  - descend it to `UnitAddTorus (Fin n)` (`perT`);
+  - compute its Fourier coefficients (`mFourierCoeff_perT`). This uses the cube tiling
+    `integral_unfold`, the Gaussian Fourier transform `fourier_gaussian_B` and the change of
+    variables `integral_comp_B`;
+  - sum the absolutely convergent Fourier series at `0` (`hasSum_mFourier_series_apply_of_summable`).
+
+  Hence `mass_ge_of_smooth`, `mass_Icc_of_smooth`, `LatticeSamplingModel.goodProb_ge_smooth` and
+  `regev_recover_smooth` have **no** Poisson or `β` hypothesis, for any error lattice `B'·ℤⁿ`.
 
 **Remaining gaps (honest).**
-- `PoissonFor B` for **non-diagonal** `B` is not proved here (see the general-`B` note below, if
-  present). For such `B` the `β`-free theorems keep `PoissonFor B` as an explicit hypothesis.
 - `η_ε` bridge: `isSmooth_of_lt` needs the defining set of `η_ε` to be nonempty and gives only
   `s > η_ε` (not `s ≥ η_ε`). The main theorems take `IsSmooth B ε s` directly, which is
   exactly the defining condition.
