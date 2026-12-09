@@ -281,3 +281,11 @@ open QWEEG
 #print axioms QWEEG.LatticeSamplingModel.goodProb_ge_diag
 #print axioms QWEEG.mass_ge_diag
 #print axioms QWEEG.regev_recover_diag
+
+-- General-B Poisson: Fourier transform of the quadratic-form Gaussian.
+#print axioms QWEEG.integral_comp_B
+#print axioms QWEEG.cpow_sq_half
+#print axioms QWEEG.fourier_gaussian_std
+#print axioms QWEEG.inner_dualMap
+#print axioms QWEEG.gaussianWeight_inv
+#print axioms QWEEG.fourier_gaussian_B
