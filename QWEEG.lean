@@ -17,6 +17,8 @@ public import QWEEG.PoissonZn
 public import QWEEG.LatticeSampling
 public import QWEEG.RealDecoder
 public import QWEEG.RegevCoset
+public import QWEEG.Smoothing
+public import QWEEG.PoissonDiag
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track
