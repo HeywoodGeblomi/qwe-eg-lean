@@ -1036,11 +1036,11 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
    post-processing to succeed for every input within `r + √n/(2D)` of `L* + ℤⁿ` whose latent
    classes lie in `S`. That is a noise-tolerance assumption on the lattice step, not proved here.
    It is a different contract from `ProbReductionOracle.spec`, and neither implies the other.
-2. **`mismatchQFT` is not sharp.** `second_moment_le` lower-bounds `∑_box ρ_{t/√2}` by 1. The bound
-   therefore scales like `n·t^{3/2}/D` instead of `≈ √n·t/D`.
-   - It is a valid explicit bound, small exactly when `t ≪ D` (up to the `t^{1/2}` slack).
-   - The cross terms vanish by `x ↦ −x` symmetry, but this is not used; using it would give `n`
-     instead of `n²` under the root.
+2. **`mismatchQFT` is not sharp; closed by `mismatchQFT'` (see A5).** The original
+   `mismatchQFT` (`n·t^{3/2}/D`) is kept unchanged. The tightened `mismatchQFT' = O(√n·t/D)` is
+   proved and wired through `deltaMargin'` and `regev_qft_recover_margin'` / `_union'`. What is
+   left is only the constant: `cMis ≈ 3.48`, against about `0.89` from the sharp discrete variance
+   `t²/(4π)`.
 3. **The off-grid cross-term and truncation bounds are not re-derived per offset.** The off-grid
    law is compared to the on-grid one (`tvDist_offState_le`), and the existing `deltaQFT` is
    reused. There is no direct bound with a real center offset in `tvDist_cross_1d` /
@@ -1055,3 +1055,38 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
    - There is no bound for a single fixed label `v₀` (only the label-averaged law).
    - The consistency `measAvgL = measAvg (latEnum …)` when `D·L* ⊆ ℤⁿ` is not formalized; the
      two routes are proved separately.
+
+**A5. Tightened grid mismatch `O(√n·t/D)` (`MismatchTight.lean`).**
+- **Equal norms (no factor 2).** `tvDist_measPn_le_of_l2_eq`: `‖Ψ‖₂ = ‖Φ‖₂ ⇒ TV(measPn Ψ, measPn Φ) ≤
+  ‖Ψ−Φ‖₂/‖Φ‖₂`, directly from `tvDist_sq_le_l2`.
+- **Centering instead of the parity split (`n → √n`).**
+  - A global unit phase `cPhase = e^{−2πi⟨δ,μ𝟙⟩/D}` does not change `measPn`
+    (`measPn_const_mul`). Here `μ = meanT D t` is the exact mean of `ρ_t(r̃)²` over the
+    `valMinAbs` box.
+  - The phase error becomes `(2π/D)⟨δ, x̃ − μ𝟙⟩`, and the cross terms vanish exactly for **every**
+    `D` (`cross_centered_zero`).
+  - For even `D` the unpaired endpoint `r̃ = D/2` is absorbed into `μ`, so no exponentially small
+    term has to be carried. For odd `D`, `μ = 0`, but this is not needed.
+  - The diagonal is the 1-D variance, which is at most the second moment (`sum_centered_sq_le`,
+    `diag_centered_le`, `quad_centered_le`).
+- **Box mass (`t^{3/2} → t`).** `sum_wTr_ge`: `∑_{r∈ZMod D} ρ_t(r̃)² ≥ e^{−π/2}·min(t,D)/2`. It counts
+  the points `0,…,⌊min(t,D)/2⌋`, each of weight `≥ e^{−π/2}`. This uses neither Poisson
+  summation nor a tail bound.
+- **Bound.** `tvDist_offState_le' (ht : 0 < t) δ (hδ : ∀ i, |δ i| ≤ 1/2)` gives
+  `TV(measPn(offState δ Ψ_trunc), measPn Ψ_trunc) ≤ mismatchQFT' n D t`, where
+  - `mismatchQFT' n D t = √(π²·n·varBoundT D t / D²)`;
+  - `varBoundT D t = 2e^{π/2}·t²·ρ_t(ℤ) / (π·e·min(t, D))`.
+  - There is no hypothesis beyond `t > 0`, and `D` is arbitrary.
+- **Leading order.** `mismatchQFT'_le (1 ≤ t) (t ≤ D) : mismatchQFT' n D t ≤ cMis·(√n·t/D)`, with
+  `cMis = π·√(2e^{π/2}θ(1)/(πe))`.
+  - This uses Poisson summation `ρ_t(ℤ) = t·θ(t²)` (`tsum_gauss_eq_theta`) and `θ(t²) ≤ θ(1)`.
+  - Numerically `θ(1) ≈ 1.0864` and `cMis ≈ 3.48`; these values are not formalized.
+- **Wiring.** `deltaMargin' = deltaQFT + mismatchQFT' + ε/(1−ε)`, `tvDist_regLawG_measAvgL'`,
+  `regev_qft_recover_margin'` (product form) and `regev_qft_recover_margin_union'` (union form).
+  They have the same hypotheses as the unprimed versions; only `deltaMargin` becomes `deltaMargin'`.
+- **Not done.**
+  - The sharp discrete variance bound `E[x̃²] ≤ t²/(4π)` is not formalized. It is true, since
+    the discrete Gaussian's variance is at most the continuous one by Poisson summation, and
+    truncation to the box (−D/2, D/2] does not raise the second moment: every point outside the
+    box has `x² ≥ D²/4`, which is at least `x²` anywhere inside it.
+  - So `cMis` is about 4× the sharp constant `√π/2 ≈ 0.89`.
