@@ -387,3 +387,23 @@ open QWEEG
 #print axioms QWEEG.DualCosetModel.classProb_ratio
 #print axioms QWEEG.DualCosetModel.band_avg
 #print axioms QWEEG.DualCosetModel.classProb_avg
+
+-- Multi-sample reduction: product measure, typed reduction contract, end to end.
+#print axioms QWEEG.pi_all_ge
+#print axioms QWEEG.DualCosetModel.tsum_wt
+#print axioms QWEEG.DualCosetModel.pmf
+#print axioms QWEEG.DualCosetModel.meas
+#print axioms QWEEG.DualCosetModel.meas_apply
+#print axioms QWEEG.DualCosetModel.jointProb
+#print axioms QWEEG.DualCosetModel.joint_all_ge
+#print axioms QWEEG.DualCosetModel.jointProb_nonneg
+#print axioms QWEEG.DualCosetModel.joint_all_ge_union
+#print axioms QWEEG.ReductionOracle
+#print axioms QWEEG.ReductionOracle.recover
+#print axioms QWEEG.ReductionOracle.recover_sound
+#print axioms QWEEG.dlogEvent
+#print axioms QWEEG.good_sub_dlog
+#print axioms QWEEG.jointProb_mono
+#print axioms QWEEG.regev_multi_recover
+#print axioms QWEEG.regev_multi_recover_union
+#print axioms QWEEG.regev_multi_recover_k
