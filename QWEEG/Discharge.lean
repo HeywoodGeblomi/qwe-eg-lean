@@ -204,4 +204,121 @@ theorem regev_qft_recover_det_union_inv (O : InvProbReductionOracle M hB reps hr
 
 end InvRecover
 
+/-! ## 3. Numeric `hgrid`: smoothing of `(1/D)ℤⁿ` at `s = 1/(√2 t)` -/
+
+section Grid
+
+open Real QFT
+
+variable {n : ℕ}
+
+/-- For `P = (1/D)·I`, the dual map is `D·I`: `B^{-T}` of `P` sends `x ↦ D·x`. -/
+theorem dualMap_scalar {D : ℕ} (hD : (D : ℝ) ≠ 0) {P : Euc n ≃L[ℝ] Euc n}
+    (hP : ∀ v, P v = (D : ℝ)⁻¹ • v) (x : Euc n) : dualMap P x = (D : ℝ) • x := by
+  have hsymm : ∀ y, P.symm y = (D : ℝ) • y := by
+    intro y
+    apply P.injective
+    rw [ContinuousLinearEquiv.apply_symm_apply, hP, smul_smul, inv_mul_cancel₀ hD, one_smul]
+  refine ext_inner_right ℝ (fun y => ?_)
+  rw [inner_dualMap, hsymm, real_inner_smul_right, real_inner_smul_left]
+
+theorem gaussianWeight_scale (W c r : ℝ) (hc : c ≠ 0) :
+    gaussianWeight W (c * r) = gaussianWeight (W / c) r := by
+  unfold gaussianWeight; congr 1; field_simp
+
+theorem tsum_gauss_eq_one_add_wrapTail {a : ℝ} (ha : 0 < a) :
+    ∑' z : ℤ, gaussianWeight a (z : ℝ) = 1 + wrapTail a := by
+  rw [(summable_gauss_int ha).tsum_eq_add_tsum_ite 0]
+  simp [wrapTail, gaussianWeight_zero]
+
+/-- **The dual mass of the grid factorizes:** for `P = (1/D)·I`,
+`ρ_W(P^* ℤⁿ) = ρ_W(Dℤⁿ) = (∑_{k∈ℤ} ρ_W(D k))ⁿ = (1 + wrapTail(W/D))ⁿ`. -/
+theorem rhoSum_dualPts_scalar {D : ℕ} [NeZero D] {P : Euc n ≃L[ℝ] Euc n}
+    (hP : ∀ v, P v = (D : ℝ)⁻¹ • v) {W : ℝ} (hW : 0 < W) :
+    rhoSum W (dualPts P) = (1 + wrapTail (W / D)) ^ n := by
+  have hD : (0 : ℝ) < D := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
+  have hpt : ∀ w : Fin n → ℤ, gaussianWeight W (dualPts P w) =
+      ∏ i, gaussianWeight (W / D) (w i : ℝ) := by
+    intro w
+    rw [dualPts, dualVec, dualMap_scalar hD.ne' hP, norm_smul, Real.norm_eq_abs, abs_of_pos hD,
+      gaussianWeight_scale _ _ _ hD.ne']
+    simp only [gaussianWeight, ← Real.exp_sum]
+    congr 1
+    rw [norm_intVec_sq, sqNorm, Finset.mul_sum, Finset.sum_div]
+  rw [rhoSum, tsum_congr hpt, tsum_pi_prod_real (fun _ k => gaussianWeight (W / D) (k : ℝ))
+    (fun _ => summable_gauss_norm (by positivity)), Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin, tsum_gauss_eq_one_add_wrapTail (by positivity)]
+
+/-- **The explicit grid-smoothing error** at `s = 1/(√2 t)`:
+`ε'(n, D, t) = (1 + wrapTail(√2 t/D))ⁿ − 1`, where
+`wrapTail(√2 t/D) = ∑_{z≠0} e^{−π D² z²/(2t²)} ≈ 2e^{−πD²/(2t²)}`. -/
+noncomputable def gridEps (n D : ℕ) (t : ℝ) : ℝ := (1 + wrapTail (√2 * t / D)) ^ n - 1
+
+theorem gridEps_nonneg (n D : ℕ) (t : ℝ) : 0 ≤ gridEps n D t := by
+  have := wrapTail_nonneg (√2 * t / D)
+  unfold gridEps
+  have : 1 ≤ (1 + wrapTail (√2 * t / D)) ^ n := one_le_pow₀ (by linarith)
+  linarith
+
+/-- **`hgrid` discharged:** `P = (1/D)·I` is `gridEps`-smoothing at `s = dualWidthRho t`. -/
+theorem isSmooth_grid {D : ℕ} [NeZero D] {P : Euc n ≃L[ℝ] Euc n}
+    (hP : ∀ v, P v = (D : ℝ)⁻¹ • v) {t : ℝ} (ht : 0 < t) :
+    IsSmooth P (gridEps n D t) (dualWidthRho t) := by
+  unfold IsSmooth
+  have h1 : 1 / dualWidthRho t = √2 * t := by rw [dualWidthRho]; field_simp
+  rw [h1, rhoSum_dualPts_scalar hP (by positivity), gridEps]
+  linarith
+
+theorem isSmooth_grid_model {D : ℕ} [NeZero D] {M : DualCosetModel n}
+    (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) {t : ℝ} (ht : 0 < t) (hs : M.s = dualWidthRho t) :
+    IsSmooth M.P (gridEps n D t) M.s := by
+  rw [hs]; exact isSmooth_grid hP ht
+
+end Grid
+
+section FinalDet
+
+open QFT
+
+variable {D : ℕ} [NeZero D] {G : Type*} [CommGroup G] {m : ℕ} {M : DualCosetModel (m + 2)}
+  {hB : IsIntegral M.B} {a : Fin m → G} {x g : G} {K : ℕ}
+
+/-- **Combined discharge (product form):** canonical representatives, invariant oracle, explicit
+grid smoothing `ε' = gridEps (m+2) D t`. Remaining premises: `L*`-smoothing `hsm`, the numeric
+conditions `gridEps < 1` and `2^{−(m+2)}(1+ε')/(1−ε') ≤ 1`, `|det B| ∣ D`, and the model shape. -/
+theorem regev_qft_recover_det_final
+    (O : InvProbReductionOracle M hB (canonReps hB) (M.canonIsReps hB) a x g K)
+    (hsol : ∃ k : ℤ, x = g ^ k)
+    {ε : ℝ} (hε : ε < 1) (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc (m + 2))) ε M.σ)
+    {t : ℝ} (ht : 0 < t) (hε' : gridEps (m + 2) D t < 1)
+    (hp : (1 / 2) ^ (m + 2) * ((1 + gridEps (m + 2) D t) / (1 - gridEps (m + 2) D t)) ≤ 1)
+    (hdet : Int.natAbs (LinearMap.det hB.dualIdx) ∣ D)
+    (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) (hc : M.c = 0) (hs : M.s = dualWidthRho t) :
+    ((1 - ε) / (1 + ε)) ^ K * O.p_red *
+        (1 - (1 / 2) ^ (m + 2) * ((1 + gridEps (m + 2) D t) / (1 - gridEps (m + 2) D t))) ^ K
+        - K * deltaCoset (m + 2) D t ε
+      ≤ ∑ u ∈ qftEvent (D := D) O.toProbReductionOracle,
+          ∏ k, (latEnum (dualDiv_of_dvd hB hdet) hB (M.canonIsReps hB)).measAvg
+            (psiTrunc t) (u k) :=
+  regev_qft_recover_det_inv O hsol hε hsm hε' (isSmooth_grid_model hP ht hs) hp ht hdet hP hc hs
+
+/-- **Combined discharge (union-bound form).** -/
+theorem regev_qft_recover_det_union_final
+    (O : InvProbReductionOracle M hB (canonReps hB) (M.canonIsReps hB) a x g K)
+    (hsol : ∃ k : ℤ, x = g ^ k)
+    {ε : ℝ} (hε : ε < 1) (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc (m + 2))) ε M.σ)
+    {t : ℝ} (ht : 0 < t) (hε' : gridEps (m + 2) D t < 1)
+    (hdet : Int.natAbs (LinearMap.det hB.dualIdx) ∣ D)
+    (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) (hc : M.c = 0) (hs : M.s = dualWidthRho t) :
+    ((1 - ε) / (1 + ε)) ^ K * O.p_red
+        - K * ((1 / 2) ^ (m + 2) * ((1 + gridEps (m + 2) D t) / (1 - gridEps (m + 2) D t)))
+        - K * deltaCoset (m + 2) D t ε
+      ≤ ∑ u ∈ qftEvent (D := D) O.toProbReductionOracle,
+          ∏ k, (latEnum (dualDiv_of_dvd hB hdet) hB (M.canonIsReps hB)).measAvg
+            (psiTrunc t) (u k) :=
+  regev_qft_recover_det_union_inv O hsol hε hsm hε' (isSmooth_grid_model hP ht hs) ht hdet hP hc
+    hs
+
+end FinalDet
+
 end QWEEG

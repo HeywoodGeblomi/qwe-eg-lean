@@ -889,3 +889,20 @@ which is not done: `PoissonFor B` handles only an unmodulated real shift.
 - Honest note: invariance is now part of the oracle's contract rather than derived from `spec`.
   A reduction that reads samples only mod `ℤⁿ` satisfies it, e.g. one that first maps each
   sample to its centered representative.
+
+**3. Numeric `hgrid` (grid smoothing of `(1/D)ℤⁿ` at `s = 1/(√2 t)`).**
+- `dualMap_scalar`: for `P = (1/D)·I`, `P^{-T} = D·I`, so the grid's dual is `Dℤⁿ`.
+- `rhoSum_dualPts_scalar`: `ρ_W(Dℤⁿ) = (1 + wrapTail(W/D))ⁿ`, using
+  `tsum_gauss_eq_one_add_wrapTail` and the product formula.
+- `gridEps n D t = (1 + wrapTail(√2 t/D))ⁿ − 1`, where
+  `wrapTail(√2t/D) = ∑_{z≠0} e^{−πD²z²/(2t²)}`. The leading term per coordinate is
+  `2e^{−πD²/(2t²)}`.
+- `isSmooth_grid` gives `IsSmooth P (gridEps n D t) (dualWidthRho t)`, and
+  `isSmooth_grid_model` states it for the model under `hP`/`hs`.
+- **Combined final theorems.** `regev_qft_recover_det_final` and
+  `regev_qft_recover_det_union_final` drop `reps`/`IsReps` (canonical), `hinv` (invariant
+  oracle) and `hgrid` (replaced by `ε' = gridEps (m+2) D t`).
+  - Explicit numeric premises remain: `gridEps (m+2) D t < 1` and, in product form,
+    `2^{−(m+2)}(1+ε')/(1−ε') ≤ 1`. Both hold once `D ≫ t`.
+  - `hsm` (`L*`-side smoothing at `σ`) also remains, as do `|det B| ∣ D` and the model shape
+    `hP`, `hc`, `hs`.

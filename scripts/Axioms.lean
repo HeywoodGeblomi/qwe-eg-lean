@@ -574,3 +574,11 @@ open QWEEG
 #print axioms QWEEG.InvProbReductionOracle.ofInv
 #print axioms QWEEG.regev_qft_recover_det_inv
 #print axioms QWEEG.regev_qft_recover_det_union_inv
+-- Discharge 3: explicit grid smoothing ε' = (1 + wrapTail(√2t/D))ⁿ − 1, and combined final theorems.
+#print axioms QWEEG.dualMap_scalar
+#print axioms QWEEG.tsum_gauss_eq_one_add_wrapTail
+#print axioms QWEEG.rhoSum_dualPts_scalar
+#print axioms QWEEG.isSmooth_grid
+#print axioms QWEEG.isSmooth_grid_model
+#print axioms QWEEG.regev_qft_recover_det_final
+#print axioms QWEEG.regev_qft_recover_det_union_final
