@@ -1,6 +1,7 @@
 module
 
 public import QWEEG.QFTCoset
+public import QWEEG.PoissonMod
 
 /-!
 # QWEEG.Discharge — discharging the side hypotheses of the final theorems
@@ -320,5 +321,83 @@ theorem regev_qft_recover_det_union_final
     hs
 
 end FinalDet
+
+/-! ## 4. Arbitrary `D`: the `hD`-free `L*` Poisson form of the coset state -/
+
+section ArbitraryD
+
+open Real QFT
+
+variable {n D : ℕ} [NeZero D]
+
+theorem intVec_neg' (w : Fin n → ℤ) : intVec (-w) = -intVec w := by
+  ext i; simp [intVec]
+
+theorem dualVec_neg (B : Euc n ≃L[ℝ] Euc n) (w : Fin n → ℤ) : dualVec B (-w) = -dualVec B w := by
+  rw [dualVec, intVec_neg', map_neg]; rfl
+
+theorem inner_liftReg_intVec (u : Fin n → ZMod D) (y : Fin n → ℤ) :
+    inner ℝ (liftReg u) (intVec y) = (∑ i, (y i : ℝ) * ((u i).valMinAbs : ℝ)) / D := by
+  rw [PiLp.inner_apply, Finset.sum_div]
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  simp only [liftReg, intVec, RCLike.inner_apply, conj_trivial]
+  ring
+
+theorem gaussZ_eq_norm (t : ℝ) (y : Fin n → ℤ) : gaussZ t y = gaussianWeight t ‖intVec y‖ := by
+  rw [gaussZ, gaussianWeight, norm_intVec_sq, sqNorm]
+
+/-- **The coset state's register DFT as one modulated Poisson sum over `L*`, for arbitrary `D`**
+(any integral `B`, any modulus `D`, e.g. a power of `2`; **no** `DualDiv`, no `|det B| ∣ D`):
+`dftN Ψ_per^{L+v₀}(u) = (tⁿ/|det B|)·∑_{w} e^{−2πi⟨B^{-T}w, v₀⟩}·ρ_{1/t}(B^{-T}w − ũ/D)`.
+Proof: the collapse lemma `dftN_cosetPer`, reindex `L + v₀ = B ℤⁿ + v₀`, then
+`poissonMod_general` at `c = v₀`, `ξ = ũ/D`. -/
+theorem dftN_cosetPer_Lstar_general {B : Euc n ≃L[ℝ] Euc n} (hB : IsIntegral B) {t : ℝ}
+    (ht : 0 < t) (v₀ : Fin n → ℤ) (u : Fin n → ZMod D) :
+    dftN (cosetPer B t v₀) u = ((t : ℂ) ^ n / (absDet B : ℂ)) *
+      ∑' w : Fin n → ℤ, Complex.exp (-(2 * π * Complex.I *
+          (inner ℝ (dualVec B w) (intVec v₀) : ℝ))) *
+        ((gaussianWeight (1 / t) ‖dualVec B w - liftReg u‖ : ℝ) : ℂ) := by
+  classical
+  have hD0 : (D : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne D
+  rw [dftN_cosetPer ht]
+  set f : (Fin n → ℤ) → (Fin n → ℤ) := fun z => (hB z).choose + v₀ with hf
+  have hfv : ∀ z, intVec (f z) = B (intVec z) + intVec v₀ := by
+    intro z; rw [hf, intVec_add]; exact congrArg (· + intVec v₀) (hB z).choose_spec.symm
+  have hinj : Function.Injective f := by
+    intro a b hab
+    have h := congrArg intVec hab
+    rw [hfv, hfv, add_left_inj] at h
+    exact intVec_injective (B.injective h)
+  set F : (Fin n → ℤ) → ℂ := fun y => if InCoset B v₀ y then (gaussZ t y : ℂ) *
+      Complex.exp (-(2 * π * Complex.I * (∑ i, (y i : ℂ) * ((u i).valMinAbs : ℂ)) / D)) else 0
+    with hF
+  have hsupp : Function.support F ⊆ Set.range f := by
+    intro y hy
+    simp only [Function.mem_support, hF] at hy
+    split_ifs at hy with hc
+    · obtain ⟨z, hz⟩ := hc
+      exact ⟨z, intVec_injective (by rw [hfv, hz])⟩
+    · exact absurd rfl hy
+  rw [← hinj.tsum_eq hsupp]
+  have hterm : ∀ z, F (f z) = (gaussianWeight t ‖B (intVec z) + intVec v₀‖ : ℂ) *
+      modChar (liftReg u) (B (intVec z) + intVec v₀) := by
+    intro z
+    have hc : InCoset B v₀ (f z) := ⟨z, hfv z⟩
+    simp only [hF, hc, ↓reduceIte]
+    rw [gaussZ_eq_norm, hfv, modChar, ← hfv, inner_liftReg_intVec]
+    congr 2
+    push_cast
+    ring
+  rw [tsum_congr hterm, poissonMod_general B ht (intVec v₀) (liftReg u)]
+  rw [← (Equiv.neg (Fin n → ℤ)).tsum_eq]
+  push_cast
+  congr 1
+  refine tsum_congr (fun w => ?_)
+  simp only [Equiv.neg_apply, dualVec_neg, inner_neg_left]
+  rw [show -dualVec B w + liftReg u = -(dualVec B w - liftReg u) by abel, norm_neg]
+  push_cast
+  ring_nf
+
+end ArbitraryD
 
 end QWEEG

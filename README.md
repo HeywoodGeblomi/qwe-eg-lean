@@ -906,3 +906,15 @@ which is not done: `PoissonFor B` handles only an unmodulated real shift.
     `2^{−(m+2)}(1+ε')/(1−ε') ≤ 1`. Both hold once `D ≫ t`.
   - `hsm` (`L*`-side smoothing at `σ`) also remains, as do `|det B| ∣ D` and the model shape
     `hP`, `hc`, `hs`.
+
+**4. Arbitrary `D`, piece A: the modulated general-`B` Poisson identity (`PoissonMod.lean`).**
+- `poissonMod_general B (hs : 0 < s) (c ξ : Euc n)`:
+  `∑_z ρ_s(Bz+c)·e^{−2πi⟨ξ,Bz+c⟩} = sⁿ/|det B| · ∑_k e^{2πi⟨B^{-T}k,c⟩}·ρ_{1/s}(B^{-T}k + ξ)`.
+  - It holds for every invertible `B` and every real `c` and `ξ`, with no integrality and no `D`.
+  - The proof follows `poissonFor_general`'s torus route: periodize the modulated integrand
+    (`perBM`/`perTM`), expand it in a Fourier series on `UnitAddTorus`, and evaluate each
+    coefficient as `fourier_gaussian_B` at the shifted frequency `k + Bᵀξ` (`integral_ekhM`).
+- `dftN_cosetPer_Lstar_general` (Discharge.lean): for any integral `B` and **any** `D`
+  (e.g. a power of 2), with no `DualDiv` and no `|det B| ∣ D`,
+  `dftN Ψ_per^{L+v₀}(u) = (tⁿ/|det B|)·∑_w e^{−2πi⟨B^{-T}w, v₀⟩}·ρ_{1/t}(B^{-T}w − ũ/D)`.
+  This is the same right-hand side as `dftN_cosetPer_Lstar`, minus its `hD`/`hreps` premises.

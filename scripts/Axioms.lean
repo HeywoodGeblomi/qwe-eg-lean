@@ -582,3 +582,9 @@ open QWEEG
 #print axioms QWEEG.isSmooth_grid_model
 #print axioms QWEEG.regev_qft_recover_det_final
 #print axioms QWEEG.regev_qft_recover_det_union_final
+-- Item 4 (arbitrary D), piece A: modulated general-B Poisson identity on the torus; hD-free L* form.
+#print axioms QWEEG.continuous_perBM
+#print axioms QWEEG.integral_ekhM
+#print axioms QWEEG.mFourierCoeff_perTM
+#print axioms QWEEG.poissonMod_general
+#print axioms QWEEG.dftN_cosetPer_Lstar_general
