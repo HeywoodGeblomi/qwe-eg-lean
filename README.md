@@ -363,7 +363,7 @@ This section discharges both preconditions of `recover_prob_ge` (`hsep` and `hk`
   `embed(w_k) + e` and decoded onto the embedded **primal** relation lattice: this is the M4
   `GoodSample` abstraction made real-valued. The multi-sample reduction step is still the LLL/BKZ
   oracle hypothesis in `Recovery.lean` (`RecoveryInstance.guarantee`). The dual-coset geometry is
-  not modeled here.
+  modelled separately, in `DualCoset.lean` (see below).
 - **Conservative spacing.** `λ = ‖B⁻¹‖⁻¹` lower-bounds the minimum distance of all of
   `B·ℤ^{m+2}`, not of the sparser `B·L`. It is valid but can be far from `λ₁(B·L)`. It uses no group
   structure beyond T5.
@@ -415,3 +415,40 @@ Convention: `ρ_s(r) = gaussianWeight s r = exp(-π r²/s²)`, so `ρ_{1/s}(w) =
 - `η_ε` bridge: `isSmooth_of_lt` needs the defining set of `η_ε` to be nonempty and gives only
   `s > η_ε` (not `s ≥ η_ε`). The main theorems take `IsSmooth B ε s` directly, which is
   exactly the defining condition.
+
+## Dual-coset geometry `L*/ℤⁿ` (`DualCoset.lean`)
+
+**Modelling choice (explicit).** The QFT amplitudes are **not** modelled. A Regev/EG sample is the
+real vector `u = y + e`, read modulo `ℤⁿ`. Its parts are independent:
+- `y = B^{-T}w ∈ L*` with `w ∼ D_{L*,σ}`, the centered discrete Gaussian on the dual
+  `L* = B^{-T}ℤⁿ` of the primal `L = B·ℤⁿ`. This is the Gaussian envelope of the QFT output;
+- `e = P z + c` with `z ∼ D_{Λ+c,s}`, a discrete Gaussian perturbation on a grid coset `Λ + c`,
+  `Λ = P·ℤⁿ`. `P` is any invertible map, e.g. a fine grid `(1/R)·I` or `dualEquiv B`.
+
+`DualCosetModel` holds `B, σ, P, c, s`. The joint law on index pairs `(w, z)` is the product
+weight `D_{L*,σ}(w)·D_{Λ+c,s}(z)`. It is stated as `wt`/`prob`, with `prob_univ = 1` and the Fubini
+form `prob_eq`.
+
+- **(a) Concentration near `L*` modulo `ℤⁿ`.** `CloseMod D r u :⇔ ∃ y ∈ D, ∃ z ∈ ℤⁿ, ‖u − (y+z)‖ ≤ r`,
+  and `closeMod_add_int` shows that it depends only on `u mod ℤⁿ`.
+  - `closeMod_prob_ge`: if `s` is `ε`-smoothing for `Λ` (`IsSmooth P ε s`, `ε < 1`), then
+    `Pr[CloseMod L* (√n·s) u] ≥ 1 − 2⁻ⁿ·(1+ε)/(1−ε)`.
+  - `closeMod_prob_ge_zero`: `≥ 1 − 2⁻ⁿ` when `c = 0`.
+  - The proof applies Banaszczyk to the grid coset (`cosetProb_typ_smooth`, with `β` removed by
+    `mass_ge_of_smooth`) inside every `w`-fibre (`prob_ge_of_fibre`).
+- **(b) Coset uniformity.** Assume `ℤⁿ ⊆ L*` (`hZ`, i.e. `L ⊆ ℤⁿ`, as for the relation lattice).
+  - `classProb_eq`: the class `y₀ + ℤⁿ` of `L*/ℤⁿ` has `D_{L*,σ}`-mass `ρ_σ(ℤⁿ+y₀)/ρ_σ(L*)`.
+  - Suppose `σ` is `ε`-smoothing for `ℤⁿ` (`IsSmooth (refl) ε σ`, i.e. `ρ_{1/σ}(ℤⁿ) ≤ 1+ε`). Then
+    `mass_Icc_of_smooth` (that is, `poissonFor_general` for `B = id`) gives:
+    - `classProb_mem`: every class mass lies in `[1−ε, 1+ε]·σⁿ/ρ_σ(L*)`;
+    - `classProb_ratio`: any two class masses are within ratio `(1−ε)/(1+ε)`;
+    - `classProb_avg`: each class mass is within `[(1−ε)/(1+ε), (1+ε)/(1−ε)]` of the average over
+      any finite nonempty family of classes, for instance a full set of representatives of `L*/ℤⁿ`.
+
+**Weakenings, stated.**
+- No QFT amplitude model: the law `y + e` is the standard idealization of the Regev/EG output.
+  The coupling between `σ`, `s` and the circuit parameters is not derived.
+- The perturbation is a discrete Gaussian on a grid coset, not a continuous Gaussian.
+- `classProb_avg` uses any finite family of classes. We do not prove that `L*/ℤⁿ` is finite with
+  `det L` classes.
+- Smoothing is a hypothesis (`IsSmooth …`), exactly the defining condition `ρ_{1/s}(Λ*) ≤ 1+ε`.
