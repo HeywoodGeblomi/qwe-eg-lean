@@ -1047,9 +1047,12 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
    law is compared to the on-grid one (`tvDist_offState_le`), and the existing `deltaQFT` is
    reused. There is no direct bound with a real center offset in `tvDist_cross_1d` /
    `tvDist_trunc_per_explicit`. The route is valid and uniform in `δ ∈ [−1/2,1/2]ⁿ`.
-4. **Numeric side conditions stay explicit.** These are `hsm` (`ℤⁿ`-smoothing at `σ`),
-   `gridEps < 1`, the product-form `hp`, and the smallness of `deltaMargin`. None is evaluated
-   for concrete parameters.
+4. **Numeric side conditions: discharged in a concrete regime (A8).** `hsm`, `gridEps < 1`,
+   the product-form `hp` and the smallness of `K·deltaMargin'` are proved for the regime
+   `σ = 4√y`, `t = 8√y`, `D = 2^(2⌈log₂ y⌉+12)` (`y = m+2+K`). The general theorems keep them
+   as hypotheses, and other regimes have to be checked separately (the parametric lemmas
+   `smEps_le`, `gridEps_le`, `deltaMargin'_le` reduce this to elementary exponential bounds).
+   The constants are not sharp: the `1/25` loss budget is a proof-convenience bound.
 5. **Modelling scope.**
    - `measAvgL` is the label-averaged law of the truncated Gaussian on the signed-integer
      register, with the oracle label `x̃ + L`. Gate-level state preparation is out of scope.
@@ -1157,3 +1160,40 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   the basis `relBasisGeneral ha (isOfFinOrder_of_sol hsol hg) hg`.
   - The other hypotheses are as in `_explicit`: `hσ`, `ht`, the margin oracle `O` on
     `dlpModel`, `hε`, `hsm`, `gridEps < 1`, and `hp` (product form only).
+
+**A8. Numeric discharge of the side conditions (`NumericDischarge.lean`).**
+- **Parametric bounds.**
+  - `wrapTail_le_geom : ρ_a(ℤ∖0) ≤ 2q/(1−q)`, `q = e^{−π/a²}` (from `z² ≥ |z|`), and
+    `wrapTail_le_four : ρ_a(ℤ∖0) ≤ 4q` when `q ≤ 1/2`.
+  - `smEps n σ = (1 + ρ_{1/σ}(ℤ∖0))ⁿ − 1`. `isSmooth_refl_smEps : IsSmooth (refl) (smEps n σ) σ`
+    is exact (from `rhoSum_dualPts_scalar` with `D = 1`), and
+    `smEps_le : n·e^{−πσ²} ≤ 1/8 → smEps n σ ≤ 8n·e^{−πσ²}`.
+  - `gridEps_le : n·e^{−πD²/(2t²)} ≤ 1/8 → gridEps n D t ≤ 8n·e^{−πD²/(2t²)}`.
+  - `theta1_one_le : θ(1) ≤ 3/2`, `tsum_gauss_le_two_mul : 1 ≤ t → ρ_t(ℤ) ≤ 2t`,
+    `cMis_le : cMis ≤ 5`.
+  - `deltaQFT_le` (`1 ≤ t`, `e₁ = e^{−πD²/(4t²)} ≤ 1/2`, `e₂ = e^{−πt²/4} ≤ 1/4`):
+    `deltaQFT n D t ≤ 2√(16·n·t·e₁) + 12√2·n·t·e₂`.
+  - `deltaMargin'_le` (also `t ≤ D`, `0 ≤ ε ≤ 1/2`): adds `5·√n·t/D + 2ε`.
+- **The regime** (`y = m+2+K`): `σC = 4√y`, `tC = 8√y`, `DC = 2^(2⌈log₂ y⌉+12)` (a power of 2
+  with `4096·y² ≤ D ≤ 16384·y²`, `DC_ge`), `epsC = smEps (m+2) σC`.
+  - `K_mul_epsC_le : K·ε ≤ 1/144`, `epsC_le_sixth`, `factorC_ge : 49/50 ≤ ((1−ε)/(1+ε))^K`.
+  - `gridEpsC_le : gridEps ≤ 1/1250`, `cosetC_le : 2^{−(m+2)}(1+γ)/(1−γ) ≤ (101/100)·2^{−(m+2)}`.
+  - `K_mul_deltaMarginC_le : K·deltaMargin' ≤ 1/25` (truncation ≤ 1/1000 + 1/100, mismatch
+    ≤ 1/100, smoothing `2Kε ≤ 1/72`).
+- **Corollaries** (hypotheses only `ha`, `hsol`, `hg` and the margin oracle `O` on
+  `dlpModel (relBasisGeneral …) (DC m K) (σC_pos m K) (tC_pos m K)`):
+  - `regev_qft_recover_concrete_union`:
+    `49/50·p_red − (101/100)·K·2^{−(m+2)} − 1/25 ≤ ∑_{u∈qftEventM O} ∏_k measAvgL B (psiTrunc tC) (u k)`.
+  - `regev_qft_recover_concrete`:
+    `49/50·p_red·(1 − (101/100)·2^{−(m+2)})^K − 1/25 ≤ …`.
+  - `regev_qft_recover_concrete_pos`: the success probability is `> 0` whenever
+    `p_red > (50/49)·((101/100)·K·2^{−(m+2)} + 1/25)`.
+- **Numbers.** For `K ≪ 2^{m+2}` the threshold is about `0.0408`. Examples:
+  `(m, K) = (20, 32)`: `D = 2^24`, `t ≈ 58.8`, threshold `≈ 0.04082`;
+  `(2046, 50)`: `D = 2^36`, threshold `≈ 0.04082`; `(3, 8)`: `D = 2^20`, threshold `≈ 0.2985`
+  (dominated by `K·2^{−(m+2)}`).
+- **Honest caveats.** `D` is polynomial in `y` (`2⌈log₂ y⌉ + 12` qubits per coordinate), not
+  astronomical. The union-form coset term `K·2^{−(m+2)}` is intrinsic to the per-sample
+  Banaszczyk bound, so the threshold only becomes small when `K ≪ 2^{m+2}`; the product form
+  decays like `(1 − 2^{−(m+2)})^K`. The `1/25` budget is loose (the true mismatch term at
+  `(20, 32)` is about `0.0018`).

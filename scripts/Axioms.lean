@@ -681,3 +681,35 @@ open QWEEG
 #print axioms QWEEG.canonN_relBasisOfZpowers_eq_imCard
 #print axioms QWEEG.regev_qft_recover_margin'_general
 #print axioms QWEEG.regev_qft_recover_margin_union'_general
+
+-- Item 2 step 1: numeric discharge of the side conditions (NumericDischarge.lean).
+#print axioms QWEEG.exp_le_inv_one_sub
+#print axioms QWEEG.pow_mul_exp_neg_le
+#print axioms QWEEG.pow_one_add_sub_one_le
+#print axioms QWEEG.wrapTail_le_geom
+#print axioms QWEEG.wrapTail_le_four
+#print axioms QWEEG.isSmooth_refl_smEps
+#print axioms QWEEG.smEps_le
+#print axioms QWEEG.gridEps_le
+#print axioms QWEEG.ratio_le_of_small
+#print axioms QWEEG.exp_neg_pi_le
+#print axioms QWEEG.theta1_one_le
+#print axioms QWEEG.tsum_gauss_le_two_mul
+#print axioms QWEEG.cMis_le
+#print axioms QWEEG.deltaQFT_le
+#print axioms QWEEG.deltaMargin'_le
+#print axioms QWEEG.DC_ge
+#print axioms QWEEG.exp_σC
+#print axioms QWEEG.exp_tC
+#print axioms QWEEG.exp_DC
+#print axioms QWEEG.epsC_le
+#print axioms QWEEG.K_mul_epsC_le
+#print axioms QWEEG.epsC_le_sixth
+#print axioms QWEEG.gridEpsC_le
+#print axioms QWEEG.K_mul_deltaMarginC_le
+#print axioms QWEEG.hsmC
+#print axioms QWEEG.factorC_ge
+#print axioms QWEEG.cosetC_le
+#print axioms QWEEG.regev_qft_recover_concrete_union
+#print axioms QWEEG.regev_qft_recover_concrete
+#print axioms QWEEG.regev_qft_recover_concrete_pos
