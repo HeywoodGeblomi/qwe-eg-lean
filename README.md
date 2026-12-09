@@ -918,3 +918,29 @@ which is not done: `PoissonFor B` handles only an unmodulated real shift.
   (e.g. a power of 2), with no `DualDiv` and no `|det B| ∣ D`,
   `dftN Ψ_per^{L+v₀}(u) = (tⁿ/|det B|)·∑_w e^{−2πi⟨B^{-T}w, v₀⟩}·ρ_{1/t}(B^{-T}w − ũ/D)`.
   This is the same right-hand side as `dftN_cosetPer_Lstar`, minus its `hD`/`hreps` premises.
+
+**Item 4: what is still missing for an `hD`-free final theorem (honest).** Piece A gives the
+exact `L*` form for arbitrary `D`. The final recovery theorem still needs `hD`/`|det B| ∣ D`,
+because the steps below are not formalized:
+1. **`v₀`-averaging on the `L*` side for arbitrary `D`.** Character orthogonality on the finite
+   group `ℤⁿ/L` (`|det B|` elements, characters `v₀ ↦ e^{−2πi⟨w*, v₀⟩}` for `w* ∈ L*`), together
+   with the double-`tsum` expansion of `|∑_w …|²`. This should give
+   `∑_{v₀∈ℤⁿ/L} |dftN Ψ_per^{L+v₀}(u)|² ∝ ∑_{C ∈ L*/ℤⁿ} |∑_{w*∈C} ρ_{1/t}(w* − ũ/D)|²`.
+   The `hD` route (`avgInt_eq`) does this only through the register subgroup `Ξ`, which needs
+   `D·L* ⊆ ℤⁿ`.
+2. **Per-class cross terms and truncation with non-grid centers.** Each class `C = y_C + ℤⁿ`
+   factorizes per coordinate, but its center `y_C` is no longer on `(1/D)ℤⁿ`. `tvDist_cross_1d`
+   and `tvDist_trunc_per_explicit` need versions with a real center offset.
+3. **The grid-mismatch TV term.**
+   - The model's register readout is `round(D·y*) + z`, while the QFT law per class is a discrete
+     Gaussian on `ℤ` centered at the non-integer point `D·y*`.
+   - The two differ by a center shift of at most `1/2` per coordinate at width `W = D/(√2t)`.
+   - A bound of the form `TV ≤ n·O(1/W)` (or via the 1-D shifted-Gaussian TV) is not proved.
+4. **The lifting/transfer step.**
+   - Without `hD`, the model sample `B^{-T}w + z/D` differs from the centered lift of its register
+     readout by a non-integer vector of size `≤ √n/(2D)`, so `hinv` (mod-`ℤⁿ` invariance) no
+     longer suffices.
+   - The transfer needs either an oracle contract robust to perturbations of that size (e.g. a
+     `CloseMod` radius margin in `spec`), or a model whose dual samples are pre-rounded to the
+     grid.
+   - This is a design choice that is not made here.
