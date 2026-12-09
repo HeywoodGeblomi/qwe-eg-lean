@@ -328,3 +328,29 @@ open QWEEG
 #print axioms QWEEG.perT_qT
 #print axioms QWEEG.mFourier_qT
 #print axioms QWEEG.mFourier_qT_zero
+
+-- General-B Poisson: Fourier coefficients, the identity, β-free corollaries.
+#print axioms QWEEG.norm_toLp_le_of_cube
+#print axioms QWEEG.ek
+#print axioms QWEEG.continuous_ek
+#print axioms QWEEG.norm_ek
+#print axioms QWEEG.ek_add_intR
+#print axioms QWEEG.mFourier_neg_qT
+#print axioms QWEEG.cubeConst
+#print axioms QWEEG.hfun_cube_le
+#print axioms QWEEG.summable_cube_bound
+#print axioms QWEEG.cube_bound_nonneg
+#print axioms QWEEG.hfun_nonneg
+#print axioms QWEEG.lintegral_cube_le
+#print axioms QWEEG.tsum_cube_ne_top
+#print axioms QWEEG.integrable_ek_hfun
+#print axioms QWEEG.ekh
+#print axioms QWEEG.norm_ekh
+#print axioms QWEEG.continuous_ekh
+#print axioms QWEEG.integral_ekh
+#print axioms QWEEG.mFourierCoeff_perT
+#print axioms QWEEG.poissonFor_general
+#print axioms QWEEG.mass_ge_of_smooth
+#print axioms QWEEG.mass_Icc_of_smooth
+#print axioms QWEEG.LatticeSamplingModel.goodProb_ge_smooth
+#print axioms QWEEG.regev_recover_smooth

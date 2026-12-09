@@ -3,7 +3,7 @@ module
 public import QWEEG.PoissonDiag
 
 /-!
-# QWEEG.PoissonGeneral — toward `PoissonFor B` for general invertible `B`
+# QWEEG.PoissonGeneral — `PoissonFor B` for every invertible `B`
 
 Route: periodize `x ↦ ρ_s(Bx + c)` over `ℤⁿ`, expand it in a Fourier series on
 `UnitAddTorus (Fin n)` (`hasSum_mFourier_series_apply_of_summable`), and evaluate the
@@ -13,7 +13,14 @@ Proved here:
 * `integral_comp_B`: `∫ f(By) dy = |det B|⁻¹ ∫ f` (Haar pushforward);
 * `fourier_gaussian_std`: `∫ ρ_s(y) e^{-2πi⟨η,y⟩} dy = sⁿ ρ_{1/s}(η)`;
 * `fourier_gaussian_B`: **`∫ ρ_s(Bx+c) e^{-2πi⟨ξ,x⟩} dx = sⁿ/|det B| · e^{2πi⟨B^{-T}ξ,c⟩} ρ_{1/s}(B^{-T}ξ)`**,
-  i.e. the Fourier coefficients appearing in `PoissonFor B`.
+  i.e. the Fourier coefficients appearing in `PoissonFor B`;
+* tiling of `ℝⁿ` by `z + (0,1]ⁿ` (`integral_unfold`, `lintegral_unfold`), the continuous
+  periodization `perB` and its descent `perT` to the torus, and `mFourierCoeff_perT`;
+* **`poissonFor_general B : PoissonFor B`** for every invertible `B`, hence
+  `mass_ge_of_smooth`, `mass_Icc_of_smooth`, `LatticeSamplingModel.goodProb_ge_smooth` and
+  `regev_recover_smooth` with no Poisson or `β` hypothesis.
+
+No `axiom`, no `sorry`, no `native_decide`.
 -/
 
 @[expose] public section
@@ -329,5 +336,221 @@ theorem mFourier_qT (k : Fin n → ℤ) (x : Fin n → ℝ) :
 
 theorem mFourier_qT_zero (k : Fin n → ℤ) : mFourier k (qT n 0) = 1 := by
   rw [mFourier_qT, WithLp.toLp_zero, inner_zero_right]; simp
+
+/-! ## Fourier coefficients of the periodization -/
+
+theorem norm_toLp_le_of_cube {x : Fin n → ℝ} (hx : x ∈ cube n) :
+    ‖(WithLp.toLp 2 x : Euc n)‖ ≤ √(n : ℝ) := by
+  rw [EuclideanSpace.norm_eq]
+  apply Real.sqrt_le_sqrt
+  have : ∀ i, ‖(WithLp.toLp 2 x : Euc n).ofLp i‖ ^ 2 ≤ 1 := fun i => by
+    have h := hx i
+    simp only [Set.mem_Ioc] at h
+    rw [Real.norm_eq_abs, sq_abs]
+    show x i ^ 2 ≤ 1
+    nlinarith [h.1, h.2]
+  calc ∑ i, ‖(WithLp.toLp 2 x : Euc n).ofLp i‖ ^ 2 ≤ ∑ _i : Fin n, (1 : ℝ) :=
+        Finset.sum_le_sum fun i _ => this i
+    _ = n := by simp
+
+/-- `e_k(x) = e^{-2πi⟨k,x⟩}`. -/
+noncomputable def ek (k : Fin n → ℤ) (x : Fin n → ℝ) : ℂ :=
+  Complex.exp (-(2 * π * I * (inner ℝ (intVec k) (WithLp.toLp 2 x : Euc n) : ℂ)))
+
+theorem continuous_ek (k : Fin n → ℤ) : Continuous (ek k) := by
+  unfold ek
+  have : Continuous (fun x : Fin n → ℝ => (WithLp.toLp 2 x : Euc n)) := PiLp.continuous_toLp 2 _
+  fun_prop
+
+theorem norm_ek (k : Fin n → ℤ) (x : Fin n → ℝ) : ‖ek k x‖ = 1 := by
+  unfold ek
+  rw [show -(2 * π * I * (inner ℝ (intVec k) (WithLp.toLp 2 x : Euc n) : ℂ)) =
+      ((-(2 * π * inner ℝ (intVec k) (WithLp.toLp 2 x : Euc n)) : ℝ) : ℂ) * I by push_cast; ring,
+    Complex.norm_exp_ofReal_mul_I]
+
+theorem ek_add_intR (k : Fin n → ℤ) (x : Fin n → ℝ) (z : Fin n → ℤ) :
+    ek k (x + intR z) = ek k x := by
+  unfold ek
+  rw [toLp_add_intR, inner_add_right, Complex.ofReal_add, mul_add, neg_add, Complex.exp_add]
+  have hm : (inner ℝ (intVec k) (intVec z) : ℝ) = ((∑ i, k i * z i : ℤ) : ℝ) := by
+    rw [PiLp.inner_apply]; push_cast
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp [intVec]; ring
+  rw [hm, show -(2 * π * I * ((((∑ i, k i * z i : ℤ) : ℝ)) : ℂ)) =
+      ((-(∑ i, k i * z i) : ℤ) : ℂ) * (2 * π * I) by push_cast; ring,
+    Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
+theorem mFourier_neg_qT (k : Fin n → ℤ) (x : Fin n → ℝ) : mFourier (-k) (qT n x) = ek k x := by
+  rw [mFourier_qT, ek]
+  congr 1
+  have : intVec (-k) = -intVec k := by
+    unfold intVec; rw [← WithLp.toLp_neg]; congr 1; funext i; simp
+  rw [this, inner_neg_left]; push_cast; ring
+
+/-- The domination constant on the unit cube. -/
+noncomputable def cubeConst (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) : ℝ :=
+  Real.exp (π * (‖(B : Euc n →L[ℝ] Euc n)‖ * √(n : ℝ) + ‖c‖) ^ 2 / s ^ 2)
+
+theorem hfun_cube_le (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n)
+    {x : Fin n → ℝ} (hx : x ∈ cube n) (z : Fin n → ℤ) :
+    hfun B s c (x + intR z) ≤
+      cubeConst B s c * thetaTerm (1 / (2 * s ^ 2 * (GLattice.ofEquiv B).K)) z :=
+  hfun_shift_le B hs c (norm_toLp_le_of_cube hx) z
+
+theorem summable_cube_bound (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n) :
+    Summable (fun z : Fin n → ℤ => cubeConst B s c * thetaTerm (1 / (2 * s ^ 2 * (GLattice.ofEquiv B).K)) z) :=
+  (summable_theta_B B hs).mul_left _
+
+theorem cube_bound_nonneg (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (z : Fin n → ℤ) :
+    0 ≤ cubeConst B s c * thetaTerm (1 / (2 * s ^ 2 * (GLattice.ofEquiv B).K)) z :=
+  mul_nonneg (Real.exp_pos _).le (by unfold thetaTerm; exact (Real.exp_pos _).le)
+
+theorem hfun_nonneg (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (x : Fin n → ℝ) :
+    0 ≤ hfun B s c x := (gaussianWeight_pos _ _).le
+
+/-- Per-tile lintegral bound for any function dominated by `hfun`. -/
+theorem lintegral_cube_le (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n)
+    (f : (Fin n → ℝ) → ℂ) (hf : ∀ x, ‖f x‖ = hfun B s c x) (z : Fin n → ℤ) :
+    ∫⁻ x in cube n, ‖f (x + intR z)‖ₑ ≤
+      ENNReal.ofReal (cubeConst B s c * thetaTerm (1 / (2 * s ^ 2 * (GLattice.ofEquiv B).K)) z) := by
+  calc ∫⁻ x in cube n, ‖f (x + intR z)‖ₑ
+      ≤ ∫⁻ _x in cube n, ENNReal.ofReal
+          (cubeConst B s c * thetaTerm (1 / (2 * s ^ 2 * (GLattice.ofEquiv B).K)) z) := by
+        refine setLIntegral_mono' (measurableSet_cube n) fun x hx => ?_
+        rw [← ofReal_norm, hf]
+        exact ENNReal.ofReal_le_ofReal (hfun_cube_le B hs c hx z)
+    _ = _ := by rw [setLIntegral_const, volume_cube, mul_one]
+
+theorem tsum_cube_ne_top (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n) :
+    ∑' z : Fin n → ℤ, ENNReal.ofReal
+      (cubeConst B s c * thetaTerm (1 / (2 * s ^ 2 * (GLattice.ofEquiv B).K)) z) ≠ ⊤ := by
+  rw [← ENNReal.ofReal_tsum_of_nonneg (cube_bound_nonneg B s c) (summable_cube_bound B hs c)]
+  exact ENNReal.ofReal_ne_top
+
+/-- `x ↦ e_k(x) ρ_s(Bx + c)` is integrable on `ℝⁿ`. -/
+theorem integrable_ek_hfun (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : s ≠ 0) (c : Euc n)
+    (k : Fin n → ℤ) : Integrable (fun x => ek k x * (hfun B s c x : ℂ)) := by
+  have hnorm : ∀ x, ‖ek k x * (hfun B s c x : ℂ)‖ = hfun B s c x := fun x => by
+    rw [norm_mul, norm_ek, one_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (hfun_nonneg B s c x)]
+  refine ⟨((continuous_ek k).mul (Complex.continuous_ofReal.comp
+    (continuous_hfun B s c))).aestronglyMeasurable, ?_⟩
+  unfold HasFiniteIntegral
+  rw [lintegral_unfold]
+  exact lt_of_le_of_lt (tsum_le_tsum fun z =>
+    lintegral_cube_le B hs c _ hnorm z) (lt_top_iff_ne_top.2 (tsum_cube_ne_top B hs c))
+
+/-- The coefficient integrand `e_k(y) ρ_s(By + c)`. -/
+noncomputable def ekh (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (k : Fin n → ℤ)
+    (y : Fin n → ℝ) : ℂ :=
+  ek k y * (hfun B s c y : ℂ)
+
+theorem norm_ekh (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (k : Fin n → ℤ) (y : Fin n → ℝ) :
+    ‖ekh B s c k y‖ = hfun B s c y := by
+  rw [ekh, norm_mul, norm_ek, one_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (hfun_nonneg B s c y)]
+
+theorem continuous_ekh (B : Euc n ≃L[ℝ] Euc n) (s : ℝ) (c : Euc n) (k : Fin n → ℤ) :
+    Continuous (ekh B s c k) :=
+  (continuous_ek k).mul (Complex.continuous_ofReal.comp (continuous_hfun B s c))
+
+theorem integral_ekh (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : 0 < s) (c : Euc n)
+    (k : Fin n → ℤ) :
+    ∫ y, ekh B s c k y =
+      ((s ^ n / absDet B : ℝ) : ℂ) *
+        (Complex.exp (2 * π * I * (inner ℝ (dualVec B k) c : ℂ)) *
+          (gaussianWeight (1 / s) (dualPts B k) : ℂ)) := by
+  have h2 : ∫ y, ekh B s c k y = ∫ v : Euc n, (gaussianWeight s ‖B v + c‖ : ℂ) *
+      Complex.exp (-(2 * π * I * (inner ℝ (intVec k) v : ℂ))) := by
+    rw [← (PiLp.volume_preserving_toLp (Fin n)).integral_comp
+      (MeasurableEquiv.toLp 2 (Fin n → ℝ)).measurableEmbedding]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    simp only [ekh, ek, hfun]
+    ring
+  rw [h2, fourier_gaussian_B B hs c (intVec k)]
+  rfl
+
+/-- **Fourier coefficients of the periodization**:
+`ĉ_k = sⁿ/|det B| · e^{2πi⟨B^{-T}k, c⟩} ρ_{1/s}(B^{-T}k)`. -/
+theorem mFourierCoeff_perT (B : Euc n ≃L[ℝ] Euc n) {s : ℝ} (hs : 0 < s) (c : Euc n)
+    (k : Fin n → ℤ) :
+    mFourierCoeff (perT B hs.ne' c) k =
+      ((s ^ n / absDet B : ℝ) : ℂ) *
+        (Complex.exp (2 * π * I * (inner ℝ (dualVec B k) c : ℂ)) *
+          (gaussianWeight (1 / s) (dualPts B k) : ℂ)) := by
+  have hs' := hs.ne'
+  rw [mFourierCoeff_eq_integral _ k 0]
+  have hset : {x : Fin n → ℝ | ∀ i, x i ∈ Set.Ioc ((0 : Fin n → ℝ) i) ((0 : Fin n → ℝ) i + 1)} =
+      cube n := by ext x; simp [cube]
+  rw [hset]
+  have h1 : ∀ x : Fin n → ℝ, mFourier (-k) (fun i => (x i : UnitAddCircle)) •
+      perT B hs' c (fun i => (x i : UnitAddCircle)) = ∑' z, ekh B s c k (x + intR z) := by
+    intro x
+    change mFourier (-k) (qT n x) • perT B hs' c (qT n x) = _
+    rw [mFourier_neg_qT, perT_qT, smul_eq_mul, perB, Complex.ofReal_tsum, ← tsum_mul_left]
+    exact tsum_congr fun z => by rw [ekh, ek_add_intR]
+  rw [integral_congr_ae (Filter.Eventually.of_forall h1)]
+  rw [integral_tsum (f := fun z x => ekh B s c k (x + intR z)) (fun z => ((continuous_ekh B s c k).comp
+      (continuous_id.add (continuous_const (y := intR z)))).aestronglyMeasurable)
+    (ne_top_of_le_ne_top (tsum_cube_ne_top B hs' c)
+      (tsum_le_tsum fun z => lintegral_cube_le B hs' c _ (norm_ekh B s c k) z))]
+  rw [← integral_unfold (ekh B s c k) (integrable_ek_hfun B hs' c k), ← integral_ekh B hs c k]
+
+/-- **The Poisson identity for every invertible `B`.** -/
+theorem poissonFor_general (B : Euc n ≃L[ℝ] Euc n) : PoissonFor B := by
+  intro s hs c
+  have hs' := hs.ne'
+  have hsum : Summable (mFourierCoeff (perT B hs' c)) := by
+    refine Summable.of_norm ?_
+    have := (summable_dual B (one_div_ne_zero hs')).mul_left (s ^ n / absDet B)
+    refine this.congr fun k => ?_
+    rw [mFourierCoeff_perT B hs c k, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
+      Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_of_nonneg (div_nonneg (by positivity) (absDet_pos B).le),
+      abs_of_pos (gaussianWeight_pos _ _),
+      show (2 * π * I * (inner ℝ (dualVec B k) c : ℂ)) =
+        ((2 * π * inner ℝ (dualVec B k) c : ℝ) : ℂ) * I by push_cast; ring,
+      Complex.norm_exp_ofReal_mul_I, one_mul]
+  have h := hasSum_mFourier_series_apply_of_summable hsum (qT n 0)
+  rw [perT_qT, perB_zero] at h
+  rw [← h.tsum_eq]
+  simp_rw [mFourier_qT_zero, smul_eq_mul, mul_one, mFourierCoeff_perT B hs c]
+  rw [tsum_mul_left]
+
+/-- **`β` eliminated for every `L = B·ℤⁿ`:** `ρ_s(L+c) ≥ (1−ε)/(1+ε)·ρ_s(L)` whenever
+`ρ_{1/s}(L*) ≤ 1 + ε`. -/
+theorem mass_ge_of_smooth (B : Euc n ≃L[ℝ] Euc n) {ε s : ℝ} (hs : 0 < s)
+    (hsm : IsSmooth B ε s) (c : Euc n) :
+    (1 - ε) / (1 + ε) * (GLattice.ofEquiv B).mass s 0 ≤ (GLattice.ofEquiv B).mass s c :=
+  PoissonFor.mass_ge (poissonFor_general B) hs hsm c
+
+/-- `ρ_s(L+c) ∈ [1−ε, 1+ε]·sⁿ/|det B|` for every `L = B·ℤⁿ` and `ε`-smoothing `s`. -/
+theorem mass_Icc_of_smooth (B : Euc n ≃L[ℝ] Euc n) {ε s : ℝ} (hs : 0 < s)
+    (hsm : IsSmooth B ε s) (c : Euc n) :
+    s ^ n / absDet B * (1 - ε) ≤ (GLattice.ofEquiv B).mass s c ∧
+      (GLattice.ofEquiv B).mass s c ≤ s ^ n / absDet B * (1 + ε) :=
+  PoissonFor.mass_mem_Icc (poissonFor_general B) hs hsm c
+
+/-- **`β`-free sampling bound, every `B`:** `Pr[CloseToCoset] ≥ 1 − 2⁻ⁿ(1+ε)/(1−ε)`. -/
+theorem LatticeSamplingModel.goodProb_ge_smooth (M : LatticeSamplingModel (Euc n) n)
+    {B : Euc n ≃L[ℝ] Euc n} (hL : M.L = GLattice.ofEquiv B) {ε : ℝ} (hε : ε < 1)
+    (hsm : IsSmooth B ε M.s) :
+    1 - (1 / 2) ^ n * ((1 + ε) / (1 - ε)) ≤ M.goodProb :=
+  M.goodProb_ge_of_smooth hL (poissonFor_general B) hε hsm
+
+variable {m : ℕ} {G : Type*} [CommGroup G]
+
+/-- **Regev/EG end to end, `β`-free, for every error basis `B'`.** -/
+theorem regev_recover_smooth (B : Euc (m + 2) ≃L[ℝ] Euc (m + 2)) (t : Euc (m + 2))
+    (a : Fin m → G) (x g : G) (B' : Euc (m + 2) ≃L[ℝ] Euc (m + 2))
+    (shift : Euc (m + 2)) {k : ℤ} (hx : x = g ^ k) {s : ℝ} (hs : 0 < s)
+    {eps : ℝ} (heps : 0 < eps) (hrad : 2 * (√((m + 2 : ℕ) : ℝ) * s) < embedSep B)
+    {ε : ℝ} (hε : ε < 1) (hsm : IsSmooth B' ε s) :
+    1 - (1 / 2) ^ (m + 2) * ((1 + ε) / (1 - ε)) ≤
+      (regevModel B t a x g (GLattice.ofEquiv B') shift hx s hs eps heps).prob
+        {z | recoverReal (regevCoset a x g B t) (√((m + 2 : ℕ) : ℝ) * s) (readEmbed B t)
+          ((regevModel B t a x g (GLattice.ofEquiv B') shift hx s hs eps heps).sample z) =
+            some k} :=
+  regev_recover_of_smooth B t a x g B' (poissonFor_general B') shift hx hs heps hrad hε hsm
 
 end QWEEG

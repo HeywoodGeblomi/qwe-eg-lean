@@ -38,7 +38,7 @@ inequalities) + M3 (**T1**, recovery correctness relative to the oracle)
 + lattice sampling (**probability layer over `D_{L+c,s}` for every `L = B·ℤⁿ`**; ℤⁿ layer is a specialization)
 + real-valued decoding (**bounded-distance decoder, correctness under `2·√n·s < λ`, end-to-end recovery bound**)
 + the Regev/EG coset instance (**embedded relation lattice, spacing `‖B⁻¹‖⁻¹`, readout `round(B⁻¹(v−t))`**)
-+ smoothing over the dual lattice (**`ρ_s(L+c) ≥ (1−ε)/(1+ε)·ρ_s(L)` from the Poisson identity `PoissonFor B`; proved for diagonal `B`**).
++ smoothing over the dual lattice (**`ρ_s(L+c) ≥ (1−ε)/(1+ε)·ρ_s(L)` from the Poisson identity `PoissonFor B`; proved for **every** invertible `B` (`poissonFor_general`)**).
 See `README.md` for scope and non-claims, and `../qwe-eg-lean-scope/SCOPING.md`
 for the full plan. This is a *verification* track for the classical half of the
 pipeline; it is NOT a classical DLP solver and does NOT model quantum execution.
