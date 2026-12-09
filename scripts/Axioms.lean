@@ -8,3 +8,36 @@ open QWEEG
 -- Toy-group witness (smoke test).
 #print axioms QWEEG.Witness.x5_eq
 #print axioms QWEEG.Witness.wVec3_mem
+
+-- M2 / T4 (i): run count.
+#print axioms QWEEG.sqrtCeil_mono
+#print axioms QWEEG.le_sqrtCeil_sq
+#print axioms QWEEG.nat_sqrt_le_sqrtCeil
+#print axioms QWEEG.sqrtCeil_le_nat_sqrt_succ
+#print axioms QWEEG.runCount_mono
+#print axioms QWEEG.good_card_ge
+#print axioms QWEEG.run_count_suffices
+#print axioms QWEEG.run_count_suffices_four
+
+-- M2 / T4 (ii): error budget.
+#print axioms QWEEG.pow_ge_of_rpow_le
+#print axioms QWEEG.rpow_le_of_pow_ge
+#print axioms QWEEG.error_budget_iff
+#print axioms QWEEG.error_budget_runCount
+#print axioms QWEEG.FiniteProb.prob_union_le
+#print axioms QWEEG.FiniteProb.tail_le_choose_mul
+#print axioms QWEEG.FiniteProb.robust_success_ge
+#print axioms QWEEG.FiniteProb.robust_good_count_ge
+#print axioms QWEEG.bernoulliProd_prob_all
+#print axioms QWEEG.bernoulliProd_prob_all_succeed
+#print axioms QWEEG.iid_error_budget
+#print axioms QWEEG.iid_robust_success_ge
+
+-- M2 / T4 (iii): stated gate/qubit bounds (finite arithmetic only).
+#print axioms QWEEG.n32_eq_rpow
+#print axioms QWEEG.gateBound_mono
+#print axioms QWEEG.rvQubitBound_mono
+#print axioms QWEEG.rvQubitBound_le_two_regev
+#print axioms QWEEG.runCount_le_two_sqrt
+#print axioms QWEEG.total_gates_le
+#print axioms QWEEG.CircuitCostModel.total_gates_le

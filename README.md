@@ -3,7 +3,8 @@
 A Lean 4 + Mathlib scaffold that formalizes the **classical** half of the
 Regev / Ekerå–Gärtner quantum discrete-logarithm pipeline as a *verification*
 track, alongside [`qwe-lean`](https://github.com/HeywoodGeblomi/qwe-lean). Current
-state: **M0 scaffold + M1 (Theorem T5, encoding soundness) proved**.
+state: **M0 scaffold + M1 (T5, encoding soundness) + M2 (T4, resource & error-budget
+inequalities) proved**.
 
 ## Stack (mirrors qwe-lean exactly)
 
@@ -34,6 +35,20 @@ lake env lean scripts/Axioms.lean   # #print axioms for the key results
 
 All of the above have `#print axioms ⊆ {propext, Classical.choice, Quot.sound}`,
 **zero `sorry`**, **no `native_decide`**, **no `axiom` declarations**.
+
+- **M2 / T4 (`QWEEG/ResourceBudget.lean`)**, pure `ℕ`/`ℝ` arithmetic + a finite-probability union bound:
+  - (i) run count: `sqrtCeil n = ⌈√n⌉₊` (sandwiched by `Nat.sqrt`), `runCount n = sqrtCeil n + 4`;
+    `run_count_suffices` (`m ≥ d+4+t`, ≤ `t` bad ⇒ ≥ `d+4` good), `run_count_suffices_four`.
+  - (ii) error budget: `error_budget_iff` (`(1-η)^(1/m) ≤ p ↔ 1-η ≤ p^m`); union-bound tail
+    `tail_le_choose_mul`, robust relaxation `robust_success_ge`
+    (`P(≤ t failures) ≥ 1 − C(m,t+1)q^(t+1)`), and the i.i.d. Bernoulli instance
+    `bernoulliProd` whose independence hypothesis is *proved* (`bernoulliProd_prob_all`),
+    giving `iid_error_budget` and `iid_robust_success_ge`.
+  - (iii) gate/qubit bookkeeping: `gateBound`, `regevQubitBound`, `rvQubitBound`,
+    `totalGateBound` as **stated** asymptotic bounds with finite arithmetic facts
+    (monotonicity, `runCount n ≤ 2√n` for `n ≥ 25`, total gates `≤ 2·n²·log n`).
+    **These are stated bounds, not a physical-realization claim**; a `CircuitCostModel`
+    carries any assumed `O(·)` bound as a structure field, never an `axiom`.
 
 ## Core definitions (M0)
 
