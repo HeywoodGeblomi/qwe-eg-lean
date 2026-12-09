@@ -661,3 +661,23 @@ open QWEEG
 #print axioms QWEEG.regev_qft_recover_margin_union'_rel
 #print axioms QWEEG.regev_qft_recover_margin'_explicit
 #print axioms QWEEG.regev_qft_recover_margin_union'_explicit
+-- General-index relation basis, L = ker φ (RelBasisGeneral.lean).
+#print axioms QWEEG.mem_relSub
+#print axioms QWEEG.range_eval_finite
+#print axioms QWEEG.card_quot_relSub
+#print axioms QWEEG.finite_quot_relSub
+#print axioms QWEEG.finrank_relSub
+#print axioms QWEEG.relSubBasis
+#print axioms QWEEG.matLin_intVec
+#print axioms QWEEG.det_matLin
+#print axioms QWEEG.absDet_matEquiv
+#print axioms QWEEG.natAbs_det_relMat
+#print axioms QWEEG.det_relMat_ne
+#print axioms QWEEG.relBasisGeneral
+#print axioms QWEEG.absDet_relBasisGeneral
+#print axioms QWEEG.canonN_relBasisGeneral
+#print axioms QWEEG.range_eval_eq_zpowers
+#print axioms QWEEG.imCard_eq_orderOf
+#print axioms QWEEG.canonN_relBasisOfZpowers_eq_imCard
+#print axioms QWEEG.regev_qft_recover_margin'_general
+#print axioms QWEEG.regev_qft_recover_margin_union'_general
