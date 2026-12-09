@@ -1241,3 +1241,27 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
     `γ·λ ≲ 2` even with the best `T`: not satisfiable for realistic `γ·λ`. A regime with `t`
     (hence `D`) scaled to `t ≫ γλ√(nK)` is needed.
   - The solver is a contract; LLL in Lean (layer b) is not started.
+
+**A10. The rescaled regime: `hpar` proved for any `γ` (`ScaledRegime.lean`).**
+- **Formulas** (`n = m+2`, `y = n+K`, `K ≥ 1`, scale `M_s ≥ 1` with `γ·λ ≤ δ₀·M_s`):
+  - `σ = 4√y` (unchanged), `t = tS = 16·M_s·√(nK) + 8√y`;
+  - `D = DS = 2^kS`, `kS = 3⌈log₂ y⌉ + 2⌈log₂ M_s⌉ + 14` (`DS_ge : 16384·y³·M_s² ≤ D`);
+  - `ρ = rhoS = √n·(1/(√2·t) + 1/(2D))` (= the model's margin radius, `marginRadius_dlpModelS`);
+  - `T = TS = 1/(ρ√K)`, so `μ = √2·λ` and `γμ(1/T + ρ) = √2·γλ·ρ(√K + 1)`.
+- **Budget, re-checked** (uniform in `M_s`): `gridEpsS_le : gridEps ≤ 1/1250` and
+  `K_mul_deltaMarginS_le : K·deltaMargin' ≤ 1/25` (truncation `≤ 1/1000 + 1/100`, mismatch
+  `≤ 1/100`, smoothing `≤ 1/72`). The truncation term `K·n·t·e^{−πD²/(4t²)}` is why `D` carries
+  `M_s²` rather than `M_s`: with `D = Θ(K√n·t)` alone, `D/t` would not grow with `M_s` and the
+  factor `t` would not be absorbed.
+- **`hpar_scaled`**: `γλ ≤ δ₀·M_s → γ·muE λ T K ρ·(1/T + ρ) < δ₀` (in fact `≤ δ₀/2`).
+- **Corollaries.** `regev_qft_recover_scaled(_union)` (any margin oracle on `modelS`), and
+  `regev_qft_recover_geom_scaled(_union)` for `geomOracleS` (the geometric oracle with
+  `T = TS` and `hpar` proved). Remaining hypotheses: `ShortBasisLe a x g λ`, the solver's
+  `γ`-contract (`ApproxBasisSolver (m+2) K (TS m K M_s) γ`), `γλ ≤ δ₀·M_s`, `0 < δ₀ ≤ 1`;
+  the `Sep`/rank condition enters through `S` and `p_red`.
+- **Qubits per coordinate** `log₂ D = 3⌈log₂ y⌉ + 2⌈log₂ M_s⌉ + 14`. With LLL
+  `γ = 2^{(n+K−1)/2}`: `log₂ M_s ≈ (n+K−1)/2 + log₂ λ + log₂(1/δ₀)`, so
+  `log₂ D ≈ (n + K − 1) + 2log₂ λ + 2log₂(1/δ₀) + 3⌈log₂ y⌉ + 14`, total `n·log₂ D` qubits.
+  Examples (`λ = 16`): `(m, K) = (20, 32)`, `δ₀ = 1/8`: `log₂ D = 100` (2200 qubits);
+  same with `δ₀ = 1/N`, `N = 2^{2048}`: `log₂ D = 4190`; `(126, 16)`, `δ₀ = 1/8`: `196`;
+  `(2046, 50)`, `δ₀ = 1/8`: `2162`.

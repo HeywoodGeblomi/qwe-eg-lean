@@ -734,3 +734,28 @@ open QWEEG
 #print axioms QWEEG.geomOracleC
 #print axioms QWEEG.regev_qft_recover_geom_union
 #print axioms QWEEG.regev_qft_recover_geom
+
+-- Item 2 step 2: rescaled regime, hpar proved (ScaledRegime.lean).
+#print axioms QWEEG.tS_pos
+#print axioms QWEEG.tS_ge_main
+#print axioms QWEEG.sqrt_nK_le_y
+#print axioms QWEEG.tS_le
+#print axioms QWEEG.tS_sq_ge
+#print axioms QWEEG.DS_ge
+#print axioms QWEEG.tS_le_DS
+#print axioms QWEEG.exp_tS
+#print axioms QWEEG.exp_DS
+#print axioms QWEEG.gridEpsS_le
+#print axioms QWEEG.mismatch_budget
+#print axioms QWEEG.K_mul_deltaMarginS_le
+#print axioms QWEEG.cosetS_le
+#print axioms QWEEG.rhoS_pos
+#print axioms QWEEG.TS_pos
+#print axioms QWEEG.marginRadius_dlpModelS
+#print axioms QWEEG.hpar_scaled
+#print axioms QWEEG.regev_qft_recover_scaled_union
+#print axioms QWEEG.regev_qft_recover_scaled
+#print axioms QWEEG.hpar_modelS
+#print axioms QWEEG.geomOracleS
+#print axioms QWEEG.regev_qft_recover_geom_scaled_union
+#print axioms QWEEG.regev_qft_recover_geom_scaled
