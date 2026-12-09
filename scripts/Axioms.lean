@@ -157,3 +157,31 @@ open QWEEG
 #print axioms QWEEG.summable_dual_1d
 #print axioms QWEEG.poisson_shift_1d
 #print axioms QWEEG.poisson_shift_Zn
+
+-- Probability layer over general lattices (Z^n layer is a specialization).
+#print axioms QWEEG.sqrt_bound_of_not_far
+#print axioms QWEEG.GLattice.mass_pos
+#print axioms QWEEG.GLattice.cosetProb_nonneg
+#print axioms QWEEG.GLattice.cosetProb_univ
+#print axioms QWEEG.GLattice.cosetProb_mono
+#print axioms QWEEG.GLattice.norm_err_le_of_not_far
+#print axioms QWEEG.GLattice.cosetProb_not_far_ge
+#print axioms QWEEG.GLattice.cosetProb_not_far_ge_zero
+#print axioms QWEEG.GLattice.cosetProb_not_far_ge_of_mem
+#print axioms QWEEG.GLattice.cosetProb_not_far_ge_of_mass_ge
+#print axioms QWEEG.GLattice.std_norm
+#print axioms QWEEG.LatticeSamplingModel.one_le_massRatio
+#print axioms QWEEG.LatticeSamplingModel.closeToCoset_sample
+#print axioms QWEEG.LatticeSamplingModel.typical_prob_ge
+#print axioms QWEEG.LatticeSamplingModel.prob_ge_of_decode
+#print axioms QWEEG.LatticeSamplingModel.goodProb_ge
+#print axioms QWEEG.LatticeSamplingModel.massRatio_eq_one_of_shift_mem
+#print axioms QWEEG.LatticeSamplingModel.goodProb_ge_of_shift_mem
+#print axioms QWEEG.LatticeSamplingModel.goodProb_ge_of_shift_zero
+#print axioms QWEEG.LatticeSamplingModel.goodProb_ge_of_mass_ge
+#print axioms QWEEG.LatticeSamplingModel.gaussian
+#print axioms QWEEG.LatticeSamplingModel.toSamplingModel
+#print axioms QWEEG.LatticeSamplingModel.sampled_prob_ge
+#print axioms QWEEG.LatticeSamplingModel.ofEquiv
+#print axioms QWEEG.gaussProb_eq_cosetProb
+#print axioms QWEEG.farSet_eucl_eq

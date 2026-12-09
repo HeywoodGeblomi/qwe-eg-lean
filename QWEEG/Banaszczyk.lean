@@ -17,21 +17,13 @@ public import QWEEG.Rounding
   tail is `≤ e^{-3πn/4}·2ⁿ·ρ_s(L) = (2e^{-3π/4})ⁿ ρ_s(L) ≤ 2⁻ⁿ ρ_s(L)`.
 * `banaszczyk_Zn` : **fully proved for the integer lattice `ℤⁿ` at every width `s > 0`**, with
   `MassDoubling` discharged by Poisson summation (`QWEEG.Poisson.rhoSum_two_mul_le`).
-* `gaussProb_not_far_ge` : under the discrete Gaussian `D_{ℤⁿ,s}`, the error has Euclidean
-  norm `≤ √n·s` with probability `≥ 1 − 2⁻ⁿ`.
+* `closeToCoset_add_of_not_far` : the deterministic step "error in the typical set ⇒ sample close
+  to the coset set".
 
-**Wiring to `SamplingModel.close`.** The old `close` field asserted that *every* sample is within
-`δ` of the coset set. For a Gaussian error that is false as a deterministic statement (unbounded
-support), so it cannot literally be "proved"; what Banaszczyk gives is the probabilistic version.
-`GaussianSamplingModel` models a sample as `center + e`, `e ∼ D_{ℤⁿ,s}`, and:
-* `GaussianSamplingModel.goodProb_ge` : `Pr[CloseToCoset D (√n·s) (center + e)] ≥ 1 − 2⁻ⁿ`
-  (**theorem**, no analytic hypothesis);
-* `GaussianSamplingModel.toSamplingModel` : a `SamplingModel` whose `close` field is **proved**
-  (sampled = the typical set `‖e‖₂ ≤ √n·s`), and `sampled_prob_ge` : that typical set carries
-  probability `≥ 1 − 2⁻ⁿ`;
-* `GaussianSamplingModel.proxy_prob_ge` : end-to-end, with the rounding discharge,
-  `Pr[(modelOf n).GoodSample (center + e)] ≥ 1 − 2^{-(n+2)}` whenever the coset representatives are
-  structured and `√(n+2)·s < 1`.
+**Moved:** the probabilistic layer (`gaussProb`, `gaussProb_not_far_ge`, `GaussianSamplingModel`,
+`goodProb_ge`, `toSamplingModel`, `sampled_prob_ge`, `proxy_prob_ge`) now lives in
+`QWEEG.LatticeSampling`, where it is a specialization of the general-lattice layer (same names
+and statements).
 
 **General lattices:** `MassDoubling n s pts` (`ρ_{2s}(L) ≤ 2ⁿ ρ_s(L)`) was the residue here; it is
 now **proved for every lattice `L = B·ℤⁿ`** in `QWEEG.LatticeGaussian` (`GLattice.massDoubling`,
@@ -143,37 +135,6 @@ noncomputable def zLatticeModel (n : ℕ) (s : ℝ) (hs : 0 < s) (eps : ℝ) (he
   eps := eps
   eps_pos := heps
 
-/-! ## Probabilistic form on `ℤⁿ` -/
-
-/-- Probability of a set `S` of error vectors under the discrete Gaussian `D_{ℤⁿ,s}`. -/
-noncomputable def gaussProb (n : ℕ) (s : ℝ) (S : Set (Fin n → ℤ)) : ℝ :=
-  (∑' e, S.indicator (fun e => gaussianWeight s (eucl e)) e) / rhoSum s (eucl (n := n))
-
-theorem gaussProb_mono {n : ℕ} {s : ℝ} (hs : 0 < s) {S T : Set (Fin n → ℤ)} (h : S ⊆ T) :
-    gaussProb n s S ≤ gaussProb n s T := by
-  have hsum := rhoSum_eucl_summable n hs.ne'
-  refine div_le_div_of_nonneg_right ?_ (rhoSum_nonneg _ _)
-  exact Summable.tsum_le_tsum
-    (fun e => Set.indicator_le_indicator_of_subset h (fun _ => (gaussianWeight_pos _ _).le) e)
-    (hsum.indicator S) (hsum.indicator T)
-
-/-- **Banaszczyk, probabilistic form:** `Pr_{e∼D_{ℤⁿ,s}}[‖e‖₂ ≤ √n·s] ≥ 1 − 2⁻ⁿ`. -/
-theorem gaussProb_not_far_ge (n : ℕ) {s : ℝ} (hs : 0 < s) :
-    1 - (1 / 2) ^ n ≤ gaussProb n s (farSet n s (eucl (n := n)))ᶜ := by
-  have hsum := rhoSum_eucl_summable n hs.ne'
-  have hρ : 0 < rhoSum s (eucl (n := n)) := rhoSum_pos s _ hsum 0
-  have hsplit : tailMass n s (eucl (n := n)) +
-      ∑' e, (farSet n s (eucl (n := n)))ᶜ.indicator (fun e => gaussianWeight s (eucl e)) e =
-      rhoSum s (eucl (n := n)) := by
-    rw [tailMass, ← Summable.tsum_add (hsum.indicator _) (hsum.indicator _)]
-    unfold rhoSum; congr 1; funext e
-    exact congrFun (Set.indicator_self_add_compl _ _) e
-  have ht := banaszczyk_Zn n hs
-  rw [gaussProb, le_div_iff₀ hρ]
-  have : (1 - (1 / 2 : ℝ) ^ n) * rhoSum s (eucl (n := n)) =
-      rhoSum s (eucl (n := n)) - (1 / 2) ^ n * rhoSum s (eucl (n := n)) := by ring
-  rw [this]; linarith
-
 /-- Sup-norm (the norm `CloseToCoset` uses on `Fin n → ℤ`) is at most the Euclidean norm. -/
 theorem norm_le_eucl {n : ℕ} (e : Fin n → ℤ) : ‖e‖ ≤ eucl e := by
   refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
@@ -194,61 +155,5 @@ theorem closeToCoset_add_of_not_far {n : ℕ} {s : ℝ} (hs : 0 < s) {D : Set (F
     CloseToCoset D (√(n : ℝ) * s) (c + e) :=
   ⟨c, hc, by rw [add_sub_cancel_left]; exact (norm_le_eucl e).trans (eucl_le_of_not_far hs he)⟩
 
-/-! ## Gaussian sampling model: `close` becomes a theorem -/
-
-/-- Sampling model with an explicit Gaussian error: a sample is `center + e` with
-`e ∼ D_{ℤⁿ,s}` and `center` a dual-coset representative. No analytic field. -/
-structure GaussianSamplingModel (n : ℕ) where
-  dualCoset : Set (Fin n → ℤ)
-  center : Fin n → ℤ
-  center_mem : center ∈ dualCoset
-  s : ℝ
-  s_pos : 0 < s
-  eps : ℝ
-  eps_pos : 0 < eps
-
-namespace GaussianSamplingModel
-
-variable {n : ℕ} (G : GaussianSamplingModel n)
-
-/-- Banaszczyk radius `√n·s`. -/
-noncomputable def radius : ℝ := √(n : ℝ) * G.s
-
-theorem radius_nonneg : 0 ≤ G.radius := mul_nonneg (Real.sqrt_nonneg _) G.s_pos.le
-
-/-- Probability that the sample is close to the coset set. -/
-noncomputable def goodProb : ℝ :=
-  gaussProb n G.s {e | CloseToCoset G.dualCoset G.radius (G.center + e)}
-
-/-- **`Pr[sample is within √n·s of the dual coset] ≥ 1 − 2⁻ⁿ`** — a theorem. -/
-theorem goodProb_ge : 1 - (1 / 2) ^ n ≤ G.goodProb :=
-  (gaussProb_not_far_ge n G.s_pos).trans
-    (gaussProb_mono G.s_pos fun _ he => closeToCoset_add_of_not_far G.s_pos G.center_mem he)
-
-/-- The induced `SamplingModel`: `sampled` is the Banaszczyk typical set, and the former
-analytic field `close` is **proved**. -/
-noncomputable def toSamplingModel : SamplingModel (Fin n → ℤ) (Fin n → ℤ) where
-  dualCoset := G.dualCoset
-  δ := G.radius
-  δ_nonneg := G.radius_nonneg
-  gaussian := zLatticeModel n G.s G.s_pos G.eps G.eps_pos
-  sampled v := ∃ e ∈ (farSet n G.s (eucl (n := n)))ᶜ, v = G.center + e
-  close := by
-    rintro v ⟨e, he, rfl⟩
-    exact closeToCoset_add_of_not_far G.s_pos G.center_mem he
-
-/-- The typical set (`sampled`) carries probability `≥ 1 − 2⁻ⁿ`. -/
-theorem sampled_prob_ge :
-    1 - (1 / 2) ^ n ≤ gaussProb n G.s {e | G.toSamplingModel.sampled (G.center + e)} :=
-  (gaussProb_not_far_ge n G.s_pos).trans (gaussProb_mono G.s_pos fun e he => ⟨e, he, rfl⟩)
-
-/-- **End-to-end (Banaszczyk + rounding):** with structured coset representatives and
-`√(n+2)·s < 1`, the M4 `GoodSample` proxy holds with probability `≥ 1 − 2^{-(n+2)}`. -/
-theorem proxy_prob_ge {n : ℕ} (G : GaussianSamplingModel (n + 2))
-    (hD : ∀ c ∈ G.dualCoset, c (xIdx n) = 1) (hr : G.radius < 1) :
-    1 - (1 / 2) ^ (n + 2) ≤ gaussProb (n + 2) G.s {e | (modelOf n).GoodSample (G.center + e)} :=
-  G.goodProb_ge.trans (gaussProb_mono G.s_pos fun _ he => hdecode_of_structured hD hr _ he)
-
-end GaussianSamplingModel
 
 end QWEEG
