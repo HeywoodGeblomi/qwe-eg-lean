@@ -126,3 +126,23 @@ See `../qwe-eg-lean-scope/SCOPING.md` for the full decomposition, theorem target
 - Ragavan & Vaikuntanathan (2024), *Space-Efficient and Noise-Robust Quantum
   Factoring*, arXiv:2310.00899 (CRYPTO 2024).
 - Ekerå & Håstad (2017), arXiv:1702.00249; Ekerå (2019), arXiv:1905.09084.
+
+## Frontier: real discrete Gaussian (`QWEEG/DiscreteGaussian.lean`)
+
+The M5 `GoodSample` discharge was gated by three named hypotheses. Status after the frontier step:
+
+| Item | Before (M5) | After (frontier) |
+|---|---|---|
+| (1) `ρ_s(L)`, `η_ε(L)`, smoothing | opaque reals `rho`, `eta` with assumed `rho_pos`, `eta_nonneg`, `smoothing : eta ≤ s` | `rho := rhoSum s pts = ∑' i, exp(-π‖xᵢ‖²/s²)` and `eta := smoothingParam pts ε = sInf {s > 0 \| ρ_{1/s}(pts) ≤ 1+ε}` are **definitions**; `rho_pos` and `eta_nonneg` are **theorems**. Remaining hypothesis: `summable` (proved outright for finite index sets via `rhoSum_summable_of_fintype`; assumed for an infinite lattice). The `smoothing : eta ≤ s` field was dropped because nothing downstream used it. |
+| (2) `SamplingModel.close` (Banaszczyk-type tail) | named field | **unchanged**, still a named field (mathlib has no discrete-Gaussian tail bounds or Banaszczyk transference) |
+| (3) `hdecode` (rounding) in `proxy_of_sampling` | named hypothesis | **unchanged**, still a named hypothesis |
+
+Proved: `gaussianWeight_pos`, `gaussianWeight_le_one`, `gaussianWeight_zero`, `rhoSum_nonneg`,
+`term_le_rhoSum`, `rhoSum_pos`, `rhoSum_summable_of_fintype`, `smoothingParam_nonneg`,
+`smoothingSet_subset`, `smoothingParam_antitone`, `DiscreteGaussianModel.rho_pos`,
+`DiscreteGaussianModel.eta_nonneg`. All depend only on `propext, Classical.choice, Quot.sound`.
+
+Non-claims: `pts` is a family of *norms* of lattice points (we don't prove it enumerates a
+`ZLattice`). `smoothingParam` uses `ρ_{1/s}` over the given points, the primal-side stand-in for
+Micciancio–Regev's dual-lattice `ρ_{1/s}(L*∖{0}) ≤ ε`; it is not tied to `dualLattice`. Nothing
+proves `η_ε` is finite or that the set is nonempty for a real lattice. Items (2) and (3) stay open.

@@ -7,6 +7,7 @@ public import QWEEG.ResourceBudget
 public import QWEEG.Recovery
 public import QWEEG.SuccessProbability
 public import QWEEG.DualLattice
+public import QWEEG.DiscreteGaussian
 public import QWEEG.Sampling
 
 /-!
@@ -15,7 +16,8 @@ public import QWEEG.Sampling
 Scaffold (M0) + M1 (**T5**, encoding soundness) + M2 (**T4**, resource & error-budget
 inequalities) + M3 (**T1**, recovery correctness relative to the oracle)
 + M4 (**T2** success-probability lower bound + **T3** robust post-processing)
-+ M5 (**dual-lattice API** + **discrete-Gaussian discharge** of `GoodSample`).
++ M5 (**dual-lattice API** + **discrete-Gaussian discharge** of `GoodSample`)
++ frontier (**real `rhoSum` ρ_s(L)** + smoothing parameter, shrinking the `GoodSample` assumption).
 See `README.md` for scope and non-claims, and `../qwe-eg-lean-scope/SCOPING.md`
 for the full plan. This is a *verification* track for the classical half of the
 pipeline; it is NOT a classical DLP solver and does NOT model quantum execution.

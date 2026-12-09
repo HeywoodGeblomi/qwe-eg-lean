@@ -76,3 +76,15 @@ open QWEEG
 #print axioms QWEEG.gaussianWeight_le_one
 #print axioms QWEEG.SamplingModel.goodSample_of_sampling
 #print axioms QWEEG.proxy_of_sampling
+
+-- Frontier: real discrete Gaussian rho_s(L) + smoothing parameter.
+#print axioms QWEEG.gaussianWeight_zero
+#print axioms QWEEG.rhoSum_nonneg
+#print axioms QWEEG.term_le_rhoSum
+#print axioms QWEEG.rhoSum_pos
+#print axioms QWEEG.rhoSum_summable_of_fintype
+#print axioms QWEEG.smoothingParam_nonneg
+#print axioms QWEEG.smoothingSet_subset
+#print axioms QWEEG.smoothingParam_antitone
+#print axioms QWEEG.DiscreteGaussianModel.rho_pos
+#print axioms QWEEG.DiscreteGaussianModel.eta_nonneg
