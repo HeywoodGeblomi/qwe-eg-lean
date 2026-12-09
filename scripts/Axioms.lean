@@ -492,3 +492,17 @@ open QWEEG
 #print axioms QWEEG.QFT.dftN_prod
 #print axioms QWEEG.QFT.dftN_psiPer_poisson
 #print axioms QWEEG.QFT.dftN_psiPer_lattice
+-- Wrap-around piece 3: cross terms, register image, explicit δ.
+#print axioms QWEEG.QFT.tvDist_normalize_le
+#print axioms QWEEG.QFT.le_tsum_gauss
+#print axioms QWEEG.QFT.perG_tail
+#print axioms QWEEG.QFT.sum_perG
+#print axioms QWEEG.QFT.tvDist_cross_1d
+#print axioms QWEEG.QFT.measPn_psiPer_prod
+#print axioms QWEEG.QFT.tvDist_per_ref
+#print axioms QWEEG.QFT.trunc_ratio_sq
+#print axioms QWEEG.QFT.tvDist_trunc_per_explicit
+#print axioms QWEEG.QFT.tvDist_qft_ref
+#print axioms QWEEG.QFT.fiber_sum
+#print axioms QWEEG.QFT.grid_mass_eq
+#print axioms QWEEG.QFT.regImage_eq

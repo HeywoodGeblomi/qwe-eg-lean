@@ -701,3 +701,32 @@ piece by piece. Everything is proved; hypotheses are stated explicitly.
   `ρ_{1/t}` summed over `L* = ℤⁿ`, evaluated at the grid point `ũ/D`. This is exact (no error term).
 - Scope: the register state is a Gaussian on `ℤⁿ`, so the primal lattice is `ℤⁿ` and `L* = ℤⁿ`
   (one dual class). A general `B·ℤⁿ` primal state is not modelled here.
+
+**Piece 3 — cross terms, the register image of `DualCosetModel`, and one explicit `δ`.**
+- 1-D objects: `perG W r = ∑_{z∈ℤ} ρ_W(r̃ + D z)` (periodized Gaussian on `ℤ/D`),
+  `qftLaw1 W = P_W²/∑P_W²` (periodized QFT law), `mixLaw1 W = P_W/∑P_W` (mixture law), and
+  `wrapTail a = ρ_a(ℤ∖0) = ∑_{z≠0} exp(−π z²/a²)`.
+- `measPn_psiPer_prod`: `measPn Ψ_per (u) = ∏ᵢ qftLaw1 (D/t) (uᵢ)` (from piece 2 + `perG_eq_dual`:
+  `∑_k ρ_{1/t}(k − r̃/D) = P_{D/t}(r)`).
+- **Cross terms** (`tvDist_cross_1d`): `P_W² = (∑_z a_z)²` vs the mixture
+  `P_{W/√2} = ∑_z a_z²` (`perG_sq_width`, i.e. `ρ_W² = ρ_{W/√2}`, the `ρ_{1/(√2·t)}` dictionary
+  width) differ pointwise by `0 ≤ P_W² − P_{W/√2} ≤ ε(2+ε)`, `ε = ρ_{2W/D}(ℤ∖0)` (every `z ≠ 0`
+  term is `≤ ρ_{2W/D}(z)` because `|r̃| ≤ D/2`, `gauss_shift_tail_le`). With the `ℓ¹`
+  normalization bound `tvDist_normalize_le` and the Poisson lower bound `le_tsum_gauss`
+  (`ρ_W(ℤ) ≥ W`): `TV(qftLaw1 W, mixLaw1 (W/√2)) ≤ D·ε(2+ε)/(W/√2)`.
+- **Reference law** `pRef t u = ∏ᵢ mixLaw1 (D/(√2 t)) (uᵢ)`, and **`regImage_eq`**: for any
+  `M : DualCosetModel n` with `P = (1/D)·I`, `c = 0`, `s = dualWidthRho t = 1/(√2 t)` (any `B`,
+  `σ`), `∑_{(w,z) : regMap(w,z) = u} M.wt (w,z) = pRef t u`, where `regMap (w,z) = z mod D` is the
+  register readout of the sample `w + z/D` (for `B = id`). Proved via `fiber_sum`
+  (residue-class sums factorize) and `grid_mass_eq` (`ρ_s(Pℤⁿ) = (∑_r P_{Ds}(r))ⁿ`).
+- `tvDist_per_ref`: `TV(measPn Ψ_per, pRef t) ≤ n·√2·t·ε(2+ε)` with `ε = ρ_{2/t}(ℤ∖0)`
+  (K-fold product subadditivity over the `n` coordinates).
+- **Truncation tail, explicit** (`trunc_ratio_sq`, `tvDist_trunc_per_explicit`):
+  `(‖Ψ_trunc − Ψ_per‖₂/‖Ψ_per‖₂)² ≤ 2n·τ·S` with `τ = ρ_{2t/D}(ℤ∖0)`, `S = ρ_t(ℤ)` (pointwise
+  `(∏P − ∏T)² ≤ ∏P² − ∏T²`, then `1 − xⁿ ≤ n(1 − x)`), so
+  `TV(measPn Ψ_trunc, measPn Ψ_per) ≤ 2√(2n·τ·S)`.
+- **The single explicit `δ`** (`deltaQFT`, `tvDist_qft_ref`):
+  `TV(measPn Ψ_trunc, pRef t) ≤ δ(n,D,t) := 2√(2n·ρ_{2t/D}(ℤ∖0)·ρ_t(ℤ)) + n·√2·t·ε(2+ε)`,
+  `ε = ρ_{2/t}(ℤ∖0) = ∑_{z≠0} exp(−π t² z²/4)`. Every quantity is an explicit Gaussian mass; no
+  smoothing hypothesis is needed for this bound. Numerically, `ε ≈ 2e^{−πt²/4}` and
+  `ρ_{2t/D}(ℤ∖0) ≈ 2e^{−πD²/(4t²)}`, so `δ` is small when `t ≳ 3` and `D ≫ t`.
