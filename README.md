@@ -1265,3 +1265,27 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   Examples (`λ = 16`): `(m, K) = (20, 32)`, `δ₀ = 1/8`: `log₂ D = 100` (2200 qubits);
   same with `δ₀ = 1/N`, `N = 2^{2048}`: `log₂ D = 4190`; `(126, 16)`, `δ₀ = 1/8`: `196`;
   `(2046, 50)`, `δ₀ = 1/8`: `2162`.
+
+**A11. A lower bound on `p_red` (`PredBound.lean`).**
+- **Duality** `mem_of_inner_int`: `⟨z, B^{-T}w⟩ ∈ ℤ` for all `w` ⇒ `z ∈ L` (`L = (L*)*`).
+- **Far class** `exists_far_class`: for `z ∉ L`, `⟨z,·⟩ : L*/ℤⁿ → ℝ/ℤ` is a nontrivial
+  homomorphism; some multiple `h = k·w` has `dist(⟨z, B^{-T}h⟩, ℤ) ≥ 1/4` (`exists_far_multiple`).
+- **Bad fraction ≤ 1/2** `two_mul_card_badSet_le`: for `δ₀ ≤ 1/8`, translation by `h` is an
+  injection on classes that maps bad to good, so `2·|bad z| ≤ N`.
+- **Count** `card_shortBox`: `‖z‖ ≤ r ⇒ z ∈ [−⌊r⌋, ⌊r⌋]ⁿ`, `(2⌊r⌋+1)ⁿ` points.
+- **Union bound** `card_compl_sep_le` / `density_sep_ge` (generic `c`):
+  if `c·|bad z| ≤ N` for every short `z ∉ L`, then `|S|/N^K ≥ 1 − (2⌊r⌋+1)ⁿ/c^K`.
+- **Wired into `geomOracle`**: `geomOracle_p_red_ge_of` (named hypothesis: bad fraction `≤ 1/c`)
+  and `geomOracle_p_red_ge` (`δ₀ ≤ 1/8`, `c = 2`, no hypothesis):
+  `p_red ≥ 1 − (2⌊γμ⌋+1)^{m+2}/2^K`.
+- **Final corollary** `regev_qft_recover_final` (`δ₀ ≤ 1/8`, `γλ ≤ δ₀·M_s`, `μ = √2·λ` via `muE_TS`):
+  `49/50·(1 − (2⌊√2·γλ⌋+1)^{m+2}/2^K) − 101/100·K·2^{−(m+2)} − 1/25 ≤ P[success]`.
+  Remaining hypotheses: `ShortBasisLe a x g λ` and the solver's `γ` contract. There is no `Sep`/rank hypothesis.
+- **Caveat.** The `1/2` is sharp in general: if the image of `⟨z,·⟩` has order 2, half
+  the classes have `⟨z, ·⟩ ∈ ℤ`. So the bound is useful only when
+  `K > n·log₂(2√2γλ + 1)`. With LLL `γ = 2^{(n+K−1)/2}` this needs `K ≳ n(n+K)/2`, which never
+  holds for `n ≥ 2`, so **with the LLL γ the bound is vacuous**. For polynomial `γ` it is useful.
+  Example: `γ = 1`, `λ = 16`, `(m, K) = (20, 130)`, `δ₀ = 1/8`, `M_s = 128`:
+  `p_red ≥ 1 − 45²²/2¹³⁰ ≈ 0.9983`, success `≥ 0.938`, `log₂ D = 52` (1144 qubits).
+  A sharper bound needs a minimum image order `d_min` (the bad fraction is then about `2δ₀ + 1/d_min`). This
+  is the named hypothesis `hbad` with `c = 1/β` in `geomOracle_p_red_ge_of`, and it is not proved here.

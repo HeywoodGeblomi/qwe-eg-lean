@@ -759,3 +759,24 @@ open QWEEG
 #print axioms QWEEG.geomOracleS
 #print axioms QWEEG.regev_qft_recover_geom_scaled_union
 #print axioms QWEEG.regev_qft_recover_geom_scaled
+
+-- PredBound: p_red lower bound.
+#print axioms QWEEG.far_of_fract
+#print axioms QWEEG.exists_far_nat_multiple
+#print axioms QWEEG.exists_far_multiple
+#print axioms QWEEG.mem_of_inner_int
+#print axioms QWEEG.dualVec_zsmul
+#print axioms QWEEG.exists_far_class
+#print axioms QWEEG.dualVec_classIdx
+#print axioms QWEEG.classIdx_reps
+#print axioms QWEEG.two_mul_card_badSet_le
+#print axioms QWEEG.card_shortBox
+#print axioms QWEEG.mem_shortBox
+#print axioms QWEEG.card_compl_sep_le
+#print axioms QWEEG.density_sep_ge
+#print axioms QWEEG.geomOracle_p_red_ge_of
+#print axioms QWEEG.badSet_half
+#print axioms QWEEG.geomOracle_p_red_ge
+#print axioms QWEEG.muE_TS
+#print axioms QWEEG.geomOracleS_p_red_ge
+#print axioms QWEEG.regev_qft_recover_final
