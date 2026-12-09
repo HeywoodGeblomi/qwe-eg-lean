@@ -407,3 +407,26 @@ open QWEEG
 #print axioms QWEEG.regev_multi_recover
 #print axioms QWEEG.regev_multi_recover_union
 #print axioms QWEEG.regev_multi_recover_k
+
+-- Integral basis: ℤⁿ ⊆ L*, det, and |L*/ℤⁿ| = |det B|.
+#print axioms QWEEG.IsIntegral
+#print axioms QWEEG.IsIntegral.col
+#print axioms QWEEG.IsIntegral.col_spec
+#print axioms QWEEG.IsIntegral.matT
+#print axioms QWEEG.IsIntegral.dualIdx
+#print axioms QWEEG.intVec_apply
+#print axioms QWEEG.inner_intVec
+#print axioms QWEEG.single_eq_intVec
+#print axioms QWEEG.coord_eq_inner
+#print axioms QWEEG.IsIntegral.intVec_dualIdx
+#print axioms QWEEG.IsIntegral.dualVec_dualIdx
+#print axioms QWEEG.IsIntegral.int_sub_dual
+#print axioms QWEEG.IsIntegral.dualIdx_injective
+#print axioms QWEEG.IsIntegral.dualVec_mem_int_iff
+#print axioms QWEEG.IsIntegral.dualVec_sub
+#print axioms QWEEG.IsIntegral.classes_iff
+#print axioms QWEEG.IsIntegral.toMatrix_B
+#print axioms QWEEG.IsIntegral.det_dualIdx
+#print axioms QWEEG.IsIntegral.rangeEquiv
+#print axioms QWEEG.IsIntegral.subtype_comp_rangeEquiv
+#print axioms QWEEG.IsIntegral.card_dual_quot
