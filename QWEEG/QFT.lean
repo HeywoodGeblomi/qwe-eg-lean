@@ -464,4 +464,133 @@ theorem measPn_gauss (t : ℝ) (u : Fin n → ZMod D) :
 
 end NDim
 
+
+/-! ## Step 3: product TV subadditivity, the coupling map, and the transfer
+
+The `DualCosetModel` law lives on `ℤⁿ×ℤⁿ` while `measP`/`measPn` lives on the finite register.
+The honest comparison is on a common finite space, reached by the **coupling map** `f` that sends a
+register outcome `u` to its sample residue `u/D (mod ℤⁿ)` (`pushforward`). `tvDist_pushforward_le`
+is the data-processing inequality (the map cannot increase TV), `tvDist_prod_le` is the K-fold
+product subadditivity (`TV(⊗ᴷ) ≤ K·δ`), and `qft_recover_transfer` carries a `DualCosetModel`-style
+lower bound `C` to the QFT law with loss `K·δ`, via `prob_ge_of_tvDist`. -/
+
+section Transfer
+
+variable {α : Type*} [Fintype α]
+
+/-- `∑ᵤ ∏ₖ q(uₖ) = (∑ q)ᴷ = 1` for a probability vector `q`. -/
+theorem sum_prod_eq_one (q : α → ℝ) (hq : ∑ a, q a = 1) (K : ℕ) :
+    ∑ u : Fin K → α, ∏ k, q (u k) = 1 := by
+  have key := Finset.prod_univ_sum (fun _ : Fin K => (univ : Finset α)) (fun _ a => q a)
+  rw [Fintype.piFinset_univ] at key
+  rw [← key]; simp [hq]
+
+/-- **`ℓ¹` product subadditivity:** `∑ᵤ |∏ₖ p(uₖ) − ∏ₖ q(uₖ)| ≤ K·∑ₐ |p a − q a|`. -/
+theorem l1_prod_le (p q : α → ℝ) (hp0 : ∀ a, 0 ≤ p a) (hq0 : ∀ a, 0 ≤ q a)
+    (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) (K : ℕ) :
+    ∑ u : Fin K → α, |(∏ k, p (u k)) - ∏ k, q (u k)| ≤ (K : ℝ) * ∑ a, |p a - q a| := by
+  induction K with
+  | zero => simp
+  | succ K ih =>
+    have hsplit : ∑ u : Fin (K+1) → α, |(∏ k, p (u k)) - ∏ k, q (u k)|
+        = ∑ a : α, ∑ u' : Fin K → α,
+            |p a * (∏ k, p (u' k)) - q a * (∏ k, q (u' k))| := by
+      rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (K+1) => α))
+            (fun u => |(∏ k, p (u k)) - ∏ k, q (u k)|)]
+      rw [Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl (fun a _ => Finset.sum_congr rfl (fun u' _ => ?_))
+      simp only [Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+    rw [hsplit]
+    have hterm : ∀ (a : α) (u' : Fin K → α),
+        |p a * (∏ k, p (u' k)) - q a * (∏ k, q (u' k))|
+          ≤ p a * |(∏ k, p (u' k)) - ∏ k, q (u' k)| + |p a - q a| * (∏ k, q (u' k)) := by
+      intro a u'
+      have hrw : p a * (∏ k, p (u' k)) - q a * (∏ k, q (u' k))
+          = p a * ((∏ k, p (u' k)) - ∏ k, q (u' k)) + (p a - q a) * (∏ k, q (u' k)) := by ring
+      rw [hrw]
+      refine (abs_add_le _ _).trans ?_
+      rw [abs_mul, abs_mul, abs_of_nonneg (hp0 a),
+        abs_of_nonneg (Finset.prod_nonneg (fun k _ => hq0 (u' k)))]
+    calc ∑ a : α, ∑ u' : Fin K → α, |p a * (∏ k, p (u' k)) - q a * (∏ k, q (u' k))|
+        ≤ ∑ a : α, ∑ u' : Fin K → α,
+            (p a * |(∏ k, p (u' k)) - ∏ k, q (u' k)| + |p a - q a| * (∏ k, q (u' k))) :=
+          Finset.sum_le_sum (fun a _ => Finset.sum_le_sum (fun u' _ => hterm a u'))
+      _ = (∑ a, p a) * (∑ u' : Fin K → α, |(∏ k, p (u' k)) - ∏ k, q (u' k)|)
+            + (∑ a, |p a - q a|) * (∑ u' : Fin K → α, ∏ k, q (u' k)) := by
+          simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul]
+      _ ≤ 1 * ((K : ℝ) * ∑ a, |p a - q a|) + (∑ a, |p a - q a|) * 1 := by
+          rw [hp, sum_prod_eq_one q hq K]; gcongr
+      _ = ((K + 1 : ℕ) : ℝ) * ∑ a, |p a - q a| := by push_cast; ring
+
+/-- **K-fold product TV subadditivity:** `TV(⊗ᴷp, ⊗ᴷq) ≤ K·TV(p,q)`. -/
+theorem tvDist_prod_le (p q : α → ℝ) (hp0 : ∀ a, 0 ≤ p a) (hq0 : ∀ a, 0 ≤ q a)
+    (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) (K : ℕ) :
+    tvDist (fun u : Fin K → α => ∏ k, p (u k)) (fun u => ∏ k, q (u k))
+      ≤ (K : ℝ) * tvDist p q := by
+  have h := l1_prod_le p q hp0 hq0 hp hq K
+  rw [tvDist, tvDist, ← mul_div_assoc]
+  linarith [h]
+
+/-! ### The coupling / pushforward map -/
+
+/-- Pushforward of a distribution `p` on `α` along `f : α → β`:
+`(pushforward p f) b = ∑_{a : f a = b} p a`. (Instantiate `f` as `u ↦ u/D (mod ℤⁿ)`.) -/
+noncomputable def pushforward {β : Type*} [Fintype β] [DecidableEq β]
+    (p : α → ℝ) (f : α → β) (b : β) : ℝ :=
+    ∑ a ∈ univ.filter (fun a => f a = b), p a
+
+/-- The pushforward preserves total mass: `∑_b (pushforward p f) b = ∑_a p a`. -/
+theorem pushforward_sum {β : Type*} [Fintype β] [DecidableEq β] (p : α → ℝ) (f : α → β) :
+    ∑ b, pushforward p f b = ∑ a, p a := by
+  simp only [pushforward]
+  exact Finset.sum_fiberwise univ f p
+
+theorem pushforward_sum_one {β : Type*} [Fintype β] [DecidableEq β] (p : α → ℝ) (f : α → β)
+    (hp : ∑ a, p a = 1) : ∑ b, pushforward p f b = 1 := by
+  rw [pushforward_sum, hp]
+
+/-- **Event probabilities transfer through the map:** the pushforward mass of an event `E ⊆ β`
+equals the original mass of its preimage. -/
+theorem pushforward_event {β : Type*} [Fintype β] [DecidableEq β] (p : α → ℝ) (f : α → β)
+    (E : Finset β) :
+    ∑ b ∈ E, pushforward p f b = ∑ a ∈ univ.filter (fun a => f a ∈ E), p a := by
+  simp only [pushforward]
+  exact Finset.sum_fiberwise_eq_sum_filter univ E f p
+
+/-- **Data-processing inequality:** a deterministic map cannot increase total-variation distance. -/
+theorem tvDist_pushforward_le {β : Type*} [Fintype β] [DecidableEq β] (p q : α → ℝ) (f : α → β) :
+    tvDist (pushforward p f) (pushforward q f) ≤ tvDist p q := by
+  rw [tvDist, tvDist]
+  have hle : ∑ b, |pushforward p f b - pushforward q f b| ≤ ∑ a, |p a - q a| := by
+    calc ∑ b, |pushforward p f b - pushforward q f b|
+        ≤ ∑ b, ∑ a ∈ univ.filter (fun a => f a = b), |p a - q a| := by
+          refine Finset.sum_le_sum (fun b _ => ?_)
+          rw [pushforward, pushforward, ← Finset.sum_sub_distrib]
+          exact Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ a, |p a - q a| := Finset.sum_fiberwise univ f (fun a => |p a - q a|)
+  linarith [hle]
+
+/-! ### The transfer into recovery bounds -/
+
+/-- **Transfer of a recovery lower bound to the QFT law.** If the reference (DualCosetModel) K-fold
+product law `⊗ᴷp` assigns probability `≥ C` to a recovery event `E`, then the QFT K-fold product
+law `⊗ᴷq` assigns it `≥ C − K·δ`, where `δ = TV(p,q)` is the single-sample TV distance. This is the
+vehicle carrying `regev_prob_recover`/`regev_prob_recover_union` to the QFT law. -/
+theorem qft_recover_transfer [DecidableEq α] (p q : α → ℝ) (hp0 : ∀ a, 0 ≤ p a)
+    (hq0 : ∀ a, 0 ≤ q a)
+    (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) (K : ℕ) (E : Finset (Fin K → α))
+    {C : ℝ} (hC : C ≤ ∑ u ∈ E, ∏ k, p (u k)) :
+    ∑ u ∈ E, ∏ k, q (u k) ≥ C - (K : ℝ) * tvDist p q := by
+  have hP1 : ∑ u : Fin K → α, (∏ k, p (u k)) = 1 := sum_prod_eq_one p hp K
+  have hQ1 : ∑ u : Fin K → α, (∏ k, q (u k)) = 1 := sum_prod_eq_one q hq K
+  have htrans := prob_ge_of_tvDist (fun u : Fin K → α => ∏ k, p (u k))
+    (fun u => ∏ k, q (u k)) hP1 hQ1 E
+  have hsub := tvDist_prod_le p q hp0 hq0 hp hq K
+  calc ∑ u ∈ E, ∏ k, q (u k)
+      ≥ (∑ u ∈ E, ∏ k, p (u k))
+          - tvDist (fun u : Fin K → α => ∏ k, p (u k)) (fun u => ∏ k, q (u k)) := htrans
+    _ ≥ C - (K : ℝ) * tvDist p q := by linarith
+
+end Transfer
+
 end QWEEG.QFT

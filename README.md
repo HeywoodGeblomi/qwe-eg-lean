@@ -623,6 +623,19 @@ We model the output register as `ZMod N` (`N = D`, the QFT modulus) and reuse Ma
   mechanism by which an ε-close identity would carry `regev_prob_recover`/`_union` from the
   `DualCosetModel` law `p` to the QFT law `q`, with loss `tvDist`.
 
+- **TV transfer into recovery (step 3, `Transfer` section).** Proved, fully general:
+  - `prob_ge_of_tvDist`: for two distributions summing to `1`, `∑_{E} q ≥ ∑_{E} p − tvDist(p,q)`.
+  - `l1_prod_le` / `tvDist_prod_le`: **K-fold product subadditivity** of TV,
+    `TV(⊗ᴷp, ⊗ᴷq) ≤ K·TV(p,q)` (hybrid/telescoping induction; `sum_prod_eq_one` gives `(∑q)ᴷ=1`).
+  - **Coupling map** `pushforward p f b = ∑_{a : f a = b} p a` (instantiate `f` as the residue map
+    `u ↦ u/D (mod ℤⁿ)`), with `pushforward_sum_one`, `pushforward_event` (event mass = preimage
+    mass), and `tvDist_pushforward_le` (the **data-processing inequality**: a deterministic map
+    cannot increase TV).
+  - `qft_recover_transfer`: if the reference `DualCosetModel`-style K-fold product law assigns a
+    recovery event probability `≥ C` (as `regev_prob_recover`/`regev_prob_recover_union` provide),
+    the QFT K-fold product law assigns it `≥ C − K·δ`, `δ = TV(p,q)` the single-sample TV distance —
+    the end-to-end QFT bound with loss `K·δ`, routed through `prob_ge_of_tvDist`.
+
 **Remaining gaps (honest — flagged, not hidden behind hypotheses).**
 - **Finite-register aliasing identity not proved.** The *continuous* dual-width is proved
   (`fourier_gaussianWeight`: FT of `ρ_R` is `Rⁿ·ρ_{1/R}`), and the convention/width algebra is
@@ -631,12 +644,16 @@ We model the output register as `ZMod N` (`N = D`, the QFT modulus) and reuse Ma
   is a truncation to `{0,…,D−1}`, not a genuinely periodic function, so finite Poisson summation
   holds only up to the Gaussian tail/wrap-around mass beyond the fundamental domain. Bounding that
   aliasing error is the missing analytic step.
-- **No fusion with `DualCosetModel`.** We do not prove an exact or `(1±ε)`/total-variation identity
-  between the finite register law `measP` and the continuous `DualCosetModel` law on `ℤⁿ×ℤⁿ`. Hence
-  the end-to-end transport is available only *conditionally*, via `prob_ge_of_tvDist` once the TV
-  bound is supplied. The dual-Gaussian widths (`dualWidthRho`/`dualWidthSqrtRho`) and grid spacing
-  (`gridWidthOf D = 1/D`) are the proved position/dual-domain dictionary; what remains for a full
-  fusion is the finite→continuous aliasing bound above plus the register-to-`ℤⁿ×ℤⁿ` coupling.
+- **The single-sample TV distance `δ` is not given a numeric bound.** Step 3 proves the whole
+  transfer machinery — product subadditivity (`≤ K·δ`), the coupling/pushforward map with its
+  data-processing inequality, and `qft_recover_transfer` (QFT event probability `≥ C − K·δ`) — with
+  `δ` the *genuine* single-sample TV distance (no hidden hypothesis: `δ = tvDist p q`). What is
+  *not* proved is a numeric upper bound on `δ` (e.g. in terms of the smoothing `ε`/`ε'`, the
+  Gaussian tail mass, or the finite-register wrap-around), which is exactly the finite-register
+  aliasing result flagged above, together with the explicit identification of the reference law `p`
+  as the register image of the `DualCosetModel` law on the common (pushforward) space. The
+  dual-Gaussian widths (`dualWidthRho`/`dualWidthSqrtRho`) and grid spacing (`gridWidthOf D = 1/D`)
+  are the proved position/dual-domain dictionary.
 - **n-dimensional register (`NDim` section).** `dftN`/`qftN`/`measPn`/`measPn_gauss` lift the
   single-coordinate transform to the product register `Fin n → ZMod D` via the tensor-product DFT
   (product characters `∏ᵢ stdAddChar(·)`). `prod_ortho` is product-character orthogonality

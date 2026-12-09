@@ -471,3 +471,9 @@ open QWEEG
 #print axioms QWEEG.QFT.fourier_gaussianWeight
 #print axioms QWEEG.QFT.ampRho_dual_sq
 #print axioms QWEEG.QFT.ampSqrtRho_dual_sq
+
+-- Item 3 step 3: TV product subadditivity, coupling map, transfer.
+#print axioms QWEEG.QFT.tvDist_prod_le
+#print axioms QWEEG.QFT.pushforward_event
+#print axioms QWEEG.QFT.tvDist_pushforward_le
+#print axioms QWEEG.QFT.qft_recover_transfer
