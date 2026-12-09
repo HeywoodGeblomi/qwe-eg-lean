@@ -593,3 +593,10 @@ open QWEEG
 #print axioms QWEEG.MarginProbReductionOracle.recover_of_spec
 #print axioms QWEEG.MarginProbReductionOracle.recover_sample
 #print axioms QWEEG.mem_qftEventM
+-- Part 1: v0-averaging over Z^n/L without D·L* ⊆ Z^n (AvgL.lean).
+#print axioms QWEEG.mem_of_dChar
+#print axioms QWEEG.sum_dChar_canon
+#print axioms QWEEG.label_eq_iff
+#print axioms QWEEG.avgIntL_eq
+#print axioms QWEEG.measAvgL_eq
+#print axioms QWEEG.measAvgL_sum

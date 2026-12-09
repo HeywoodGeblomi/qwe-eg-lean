@@ -32,6 +32,7 @@ public import QWEEG.QFTCoset
 public import QWEEG.PoissonMod
 public import QWEEG.Discharge
 public import QWEEG.Margin
+public import QWEEG.AvgL
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track

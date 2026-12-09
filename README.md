@@ -962,3 +962,23 @@ because the steps below are not formalized:
   perturbation, radius `r ≤ r + √n/(2D)`).
 - `qftEventM`: the QFT recovery event on centered register lifts.
 - `DualCosetModel`, `ProbReductionOracle` and `InvProbReductionOracle` are unchanged.
+
+**A2. Part 1: averaging over `v₀ ∈ ℤⁿ/L` without `D·L* ⊆ ℤⁿ` (`AvgL.lean`).**
+- `sum_dChar_canon`: character orthogonality over `ℤⁿ/L`, for any integral `B` and no `D`.
+  For `v ∈ ℤⁿ`, `∑_j e^{2πi⟨B^{-T}reps_j, v⟩} = |det B|·[v ∈ L]`, summed over the canonical
+  representatives of `L*/ℤⁿ`. Its key step is `mem_of_dChar` (`L** = L`).
+- The physical label-averaged law, for any `D`:
+  - the register holds signed integers `x̃ = liftZ x ∈ (−D/2, D/2]ⁿ`;
+  - the oracle label is `label B x = x̃ + L ∈ ℤⁿ/L` (`PrimQuot B`);
+  - `cutL B q Ψ` is the label-`q` branch;
+  - `avgIntL` sums `|dftN(cutL q Ψ)(u)|²` over all labels hit by the register, and `measAvgL`
+    normalizes it.
+- `avgIntL_eq`: the cross terms `w₁ − w₂ ∉ ℤⁿ` cancel for arbitrary `D`:
+  `∑_q |dftN(cutL q Ψ)(u)|² = (1/|det B|)·∑_j |dftN(modState B reps_j Ψ)(u)|²`, where
+  `modState B w Ψ x = e^{2πi⟨B^{-T}w, x̃⟩}Ψ(x)`.
+- `measAvgL_eq`: `measAvgL B Ψ = (1/|det B|)·∑_j measPn(modState B reps_j Ψ)`, the uniform
+  mixture over `L*/ℤⁿ` of the modulated laws (with Parseval: `sum_dftN_modState`).
+  `measAvgL_nonneg` and `measAvgL_sum` make it a probability law.
+- The identity is applied to the truncated register state directly. This is the physical state,
+  and it is exactly the label-cut version of `dftN_cosetPer_Lstar_general`'s state before
+  periodization.
