@@ -1,0 +1,71 @@
+# QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP (Lean 4 verification track)
+
+A Lean 4 + Mathlib scaffold that formalizes the **classical** half of the
+Regev / Ekerå–Gärtner quantum discrete-logarithm pipeline as a *verification*
+track, alongside [`qwe-lean`](https://github.com/HeywoodGeblomi/qwe-lean). Current
+state: **M0 scaffold + M1 (Theorem T5, encoding soundness) proved**.
+
+## Stack (mirrors qwe-lean exactly)
+
+- Lean toolchain: `leanprover/lean4:v4.36.0-rc2`
+- mathlib (inherited transitively, same rev as qwe-lean): `527b85abc1b6f08038d22339005d98d5233dc7e8`
+- `autoImplicit = false`, `relaxedAutoImplicit = false`
+- `QEC` (QECLean) is required only to pin the identical mathlib/toolchain the way
+  qwe-lean does; **qwe-eg-lean does not import QECLean**. No second conflicting
+  mathlib require is added.
+
+## Reproducible check
+
+```bash
+lake exe cache get   # mathlib oleans (from the shared on-box cache)
+lake build           # expected: zero `sorry`, no errors
+lake env lean scripts/Axioms.lean   # #print axioms for the key results
+```
+
+## What is proved
+
+- **T5 (encoding soundness, `QWEEG.T5_encoding_soundness`)**: for the explicit DLP
+  relation lattice `L` (last two coordinates in order `(x, g)`), the structured
+  vector `w_k = (0, …, 0, 1, -k)` satisfies `w_k ∈ L ↔ x = g ^ k`, for all `k : ℤ`
+  (`k` unique only modulo `r = orderOf g`). Supporting: `QWEEG.eval_wVec`.
+- **Toy witness (`QWEEG.Witness.*`)**: a `decide`-checked instance in
+  `Multiplicative (ZMod 5)` (`x = g ^ 3`), lifted through T5 to certify
+  `w_3 ∈ L`. Code412-style smoke test of the encoding.
+
+All of the above have `#print axioms ⊆ {propext, Classical.choice, Quot.sound}`,
+**zero `sorry`**, **no `native_decide`**, **no `axiom` declarations**.
+
+## Core definitions (M0)
+
+- `QWEEG.base`, `QWEEG.wVec`, `QWEEG.eval`, `QWEEG.relationLattice` — the lattice `L`.
+- `QWEEG.QuantumOutputModel` — the quantum sampling stage as a `structure` whose
+  `GoodSample : V → Prop` is an **explicit field, never an `axiom`**. This is the
+  single quantum↔classical seam.
+- `QWEEG.LatticeReductionOracle` — the LLL/BKZ oracle as a `structure` carrying its
+  approximation **guarantee as a field**; the general theorems are stated relative
+  to this hypothesis (certificate-checked, not re-implemented — the `qwe-lean`
+  Farkas pattern).
+
+## Non-claims
+
+> This is a standalone formalization of the *classical post-processing and
+> resource-budget* statements of the Regev / Ekerå–Gärtner quantum DLP. It is NOT
+> a classical DLP/factoring solver, and it does NOT formalize quantum circuit
+> execution. The quantum circuit's physical/gate-level execution is out of scope;
+> only its abstract output distribution / success model enters Lean, as an explicit
+> hypothesis (`QuantumOutputModel.GoodSample`), never as an `axiom`. LLL/BKZ/CVP are
+> treated as certificate-checked black boxes, not formalized algorithms. Nothing
+> here establishes any complexity-theoretic lower bound, nor that the asymptotic
+> `Õ(n^{3/2})` quantum gate bound is physically realized.
+
+See `../qwe-eg-lean-scope/SCOPING.md` for the full decomposition, theorem targets
+(T1–T5), mathlib gaps, and the staged plan.
+
+## Literature anchors
+
+- Regev (2023), *An Efficient Quantum Factoring Algorithm*, arXiv:2308.06572 (J. ACM 2025).
+- Ekerå & Gärtner (2024), *Extending Regev's factoring algorithm to compute discrete
+  logarithms*, arXiv:2311.05545 (PQCrypto 2024, LNCS 14772, 211–242).
+- Ragavan & Vaikuntanathan (2024), *Space-Efficient and Noise-Robust Quantum
+  Factoring*, arXiv:2310.00899 (CRYPTO 2024).
+- Ekerå & Håstad (2017), arXiv:1702.00249; Ekerå (2019), arXiv:1905.09084.

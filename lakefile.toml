@@ -1,0 +1,25 @@
+name = "QWEEG"
+version = "0.1.0"
+defaultTargets = ["QWEEG"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# ---------------------------------------------------------------------------
+# Stack: mirror qwe-lean EXACTLY (github.com/HeywoodGeblomi/qwe-lean).
+# qwe-lean pins mathlib transitively through QECLean; we inherit the SAME
+# mathlib rev (527b85ab...) the same way, so cache hashes match and no second
+# conflicting mathlib require is introduced (qwe-lean's lakefile warns about
+# exactly that). qwe-eg-lean does NOT import QECLean; the QEC require is present
+# only to pin the identical mathlib/toolchain that qwe-lean uses.
+#   Lean toolchain: leanprover/lean4:v4.36.0-rc2
+#   mathlib (inherited): 527b85abc1b6f08038d22339005d98d5233dc7e8
+# ---------------------------------------------------------------------------
+[[require]]
+name = "QEC"
+git = "https://github.com/QECLean/QECLean"
+rev = "47876ae4e0e204e850ae30993d12a3c22c6e4511"
+
+[[lean_lib]]
+name = "QWEEG"
