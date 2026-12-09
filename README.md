@@ -443,15 +443,59 @@ form `prob_eq`.
     - `classProb_mem`: every class mass lies in `[1−ε, 1+ε]·σⁿ/ρ_σ(L*)`;
     - `classProb_ratio`: any two class masses are within ratio `(1−ε)/(1+ε)`;
     - `classProb_avg`: each class mass is within `[(1−ε)/(1+ε), (1+ε)/(1−ε)]` of the average over
-      any finite nonempty family of classes, for instance a full set of representatives of `L*/ℤⁿ`.
+      any finite nonempty family of classes.
+  - **Finite form (`DualCosetFin.lean`), for an integral `L`:** see "Integral basis" below —
+    `classProb_uniform` sharpens the average to `1/|det B|` over the actual `|det B|` classes.
 
 **Weakenings, stated.**
 - No QFT amplitude model: the law `y + e` is the standard idealization of the Regev/EG output.
   The coupling between `σ`, `s` and the circuit parameters is not derived.
 - The perturbation is a discrete Gaussian on a grid coset, not a continuous Gaussian.
-- `classProb_avg` uses any finite family of classes. We do not prove that `L*/ℤⁿ` is finite with
-  `det L` classes.
+- `classProb_avg` uses any finite family of classes. For an **integral** `L` the finite,
+  `|det B|`-class form is proved in `DualCoset`Fin (`classProb_uniform`); see below.
 - Smoothing is a hypothesis (`IsSmooth …`), exactly the defining condition `ρ_{1/s}(Λ*) ≤ 1+ε`.
+
+
+## Integral basis, `ℤⁿ ⊆ L*`, and `|L*/ℤⁿ| = |det B|` (`IntegralBasis.lean`, `DualCosetFin.lean`)
+
+This ties the dual-coset geometry to the DLP relation lattice and makes the coset count exact.
+
+- **`IsIntegral B :⇔ ∀ z, ∃ y, B (intVec z) = intVec y`** — `L = B·ℤⁿ ⊆ ℤⁿ` is an integral lattice.
+  From it:
+  - `dualIdx B : (Fin n → ℤ) →ₗ[ℤ] (Fin n → ℤ)` is the integer matrix of `Bᵀ`, with
+    `intVec_dualIdx : B^{-T}` sends integer vectors to `intVec (dualIdx ·)` and
+    `det_dualIdx : (det (dualIdx B) : ℝ) = det B`.
+  - **`int_sub_dual : ∀ z, ∃ w, dualVec B w = intVec z`** — i.e. `ℤⁿ ⊆ L*`. This discharges the
+    `hZ` hypothesis of the dual-coset uniformity theorems.
+  - **`card_dual_quot : (Nat.card ((Fin n → ℤ) ⧸ range (dualIdx B)) : ℝ) = absDet B`** — the number
+    of classes of `L*/ℤⁿ` (in dual coordinates) is finite and equals `|det B|`, via mathlib's
+    `Submodule.natAbs_det_equiv` (Smith normal form). `classes_iff` identifies the classes:
+    `B^{-T}w − B^{-T}w' ∈ ℤⁿ ↔ w − w' ∈ range (dualIdx B)`.
+- **Finite coset uniformity (`DualCosetFin.lean`).** For a complete set of representatives
+  `reps : Fin N → ℤⁿ` of `ℤⁿ / range(Bᵀ)` (`IsReps`):
+  - `classProb_sum`: `∑ j, classProb (B^{-T} reps j) = 1`;
+  - `card_reps_eq_det`: `(N : ℝ) = |det B|`;
+  - **`classProb_uniform`**: with `σ` `ε`-smoothing for `ℤⁿ`, each class has probability in
+    `[(1−ε)/(1+ε)·1/|det B|, (1+ε)/(1−ε)·1/|det B|]`.
+- **`RelBasis a x g`** bundles an invertible `B` with `maps`/`onto` witnessing that `B` sends
+  `ℤ^{m+2}` **bijectively onto `relationLattice a x g`** (embedded by `intVec`). Then:
+  - `RelBasis.isIntegral` and `RelBasis.hZ` are derived (not assumed);
+  - `RelBasis.model σ … P c s …` is the dual-coset model whose primal lattice is the relation
+    lattice;
+  - `RelBasis.model_closeMod` / `RelBasis.model_uniform` are stage-1 (a)/(b) for that model, with
+    `hZ` discharged;
+  - `RelBasis.regev_dual_multi_recover` is the rewired multi-sample end-to-end theorem: the
+    `B`-to-relation-lattice link is now the structure `R`, not an unstated assumption.
+
+**Remaining hypotheses and weakenings (honest).**
+- `IsReps`/`RelBasis.model_uniform` take a complete set of representatives as input. We prove it has
+  `|det B|` members (`card_reps_eq_det`) but do not construct one; its existence is standard
+  (`ℤⁿ/range(Bᵀ)` is a finite group of order `|det B|`).
+- `RelBasis` asserts `B·ℤ^{m+2}` is exactly `relationLattice a x g`. We do not build such a `B` for a
+  given DLP instance; constructing the quantum-induced error basis is out of scope (the reduction
+  contract of `MultiSample` is still assumed — items 2 and 3).
+- Everything in the dual-coset modelling choice above (no QFT amplitudes, i.i.d. samples, discrete
+  grid perturbation, smoothing as a hypothesis) still applies.
 
 ## Multi-sample reduction (`MultiSample.lean`)
 
@@ -483,10 +527,14 @@ form `prob_eq`.
   satisfies `spec`. It asks for success on *every* `K`-tuple of good samples, which is
   stronger than the real (probabilistic, `K ≳ √n`-dependent) Regev/EG guarantee. The contract
   returns a structured `w_{k₀}`, not an arbitrary short vector of `L`.
-- **`B` and the relation lattice are not linked.** Nothing forces `L = B·ℤ^{m+2}` to be the
-  relation lattice `relationLattice a x g`. That link is part of the contract's content.
+- **`B` can be tied to the relation lattice.** The generic `DualCosetModel`/`ReductionOracle`
+  theorems do not force `L = B·ℤ^{m+2}` to equal `relationLattice a x g`. For the Regev path this
+  link is supplied by `RelBasis` (see "Integral basis" below), and the rewired theorems
+  (`RelBasis.regev_dual_multi_recover`) carry it structurally, with `hZ` derived.
 - **Independence is modelled.** Samples are i.i.d. from `DualCosetModel` (product measure). No
   quantum circuit is modelled (see the dual-coset modelling choice above).
-- **Discrete logs are recovered mod `ord g`.** We prove "returns a valid discrete log", not
-  `= some k` on the nose (as in T1).
 - `p ≤ 1` is needed only for the product form.
+
+**Not a weakening.** We report "returns a valid discrete log `k₀` with `x = g^{k₀}`" rather than
+`k₀ = k`. A discrete log is only defined modulo `ord g` — `g^k = g^{k'}` iff `k ≡ k' (mod ord g)` —
+so recovering `k` up to that ambiguity is exactly correct, not a loss (same convention as T1).
