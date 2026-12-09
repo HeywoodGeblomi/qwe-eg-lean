@@ -713,3 +713,24 @@ open QWEEG
 #print axioms QWEEG.regev_qft_recover_concrete_union
 #print axioms QWEEG.regev_qft_recover_concrete
 #print axioms QWEEG.regev_qft_recover_concrete_pos
+
+-- Item 2 step 2(a): geometric reduction (GeometricReduction.lean).
+#print axioms QWEEG.norm_sq_le_embSq
+#print axioms QWEEG.coord_sq_le_embSq
+#print axioms QWEEG.inner_dualVec_int
+#print axioms QWEEG.inner_dualVec_add_int
+#print axioms QWEEG.Sep.of_classes
+#print axioms QWEEG.sep_of_gen
+#print axioms QWEEG.canonE_spec
+#print axioms QWEEG.embSq_canon_le
+#print axioms QWEEG.short_mem_canon
+#print axioms QWEEG.span_of_canon
+#print axioms QWEEG.decodeW_spec
+#print axioms QWEEG.muE_sq
+#print axioms QWEEG.geomOracle
+#print axioms QWEEG.geomOracle_reduce
+#print axioms QWEEG.Sep.mono_gap
+#print axioms QWEEG.geomOracle_mem_S_of_gen
+#print axioms QWEEG.geomOracleC
+#print axioms QWEEG.regev_qft_recover_geom_union
+#print axioms QWEEG.regev_qft_recover_geom

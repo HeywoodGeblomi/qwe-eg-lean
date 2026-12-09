@@ -1034,9 +1034,15 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   - They have no `hdet`, no `hD`, no `DualDiv` and no `hinv`: `D` is arbitrary, e.g. a power of 2.
 
 **Remaining gaps and weakenings after Option A (honest).**
-1. **The margin contract is assumed.** `MarginProbReductionOracle.spec` asks the classical
-   post-processing to succeed for every input within `r + √n/(2D)` of `L* + ℤⁿ` whose latent
-   classes lie in `S`. That is a noise-tolerance assumption on the lattice step, not proved here.
+1. **The margin contract: instantiated from an abstract solver (A9).** `MarginProbReductionOracle.spec`
+   asks the classical post-processing to succeed for every input within `r + √n/(2D)` of
+   `L* + ℤⁿ` whose latent classes lie in `S`. `geomOracle` (A9) proves this spec from a
+   `γ`-approximate basis-reduction solver (`ApproxBasisSolver`, a contract, not an
+   implementation), the short-basis hypothesis `ShortBasisLe` (`λ_{m+2}(L) ≤ λ`) and the
+   parameter relation `γ·μ·(1/T + ρ) < δ₀ ≤ 1`. Still open: LLL in Lean (the solver), a lower
+   bound on `p_red = |S|/|det B|^K`, and a regime where the parameter relation is satisfiable
+   for realistic `γ·λ` (see A9). Note that the structure alone admits trivial instances whose
+   `reduce` consults `x`, `g`; `geomOracle_reduce` shows ours is `decodeW ∘ solve`.
    It is a different contract from `ProbReductionOracle.spec`, and neither implies the other.
 2. **`mismatchQFT` is not sharp; closed by `mismatchQFT'` (see A5).** The original
    `mismatchQFT` (`n·t^{3/2}/D`) is kept unchanged. The tightened `mismatchQFT' = O(√n·t/D)` is
@@ -1197,3 +1203,41 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   Banaszczyk bound, so the threshold only becomes small when `K ≪ 2^{m+2}`; the product form
   decays like `(1 − 2^{−(m+2)})^K`. The `1/25` budget is loose (the true mismatch term at
   `(20, 32)` is about `0.0018`).
+
+**A9. Geometric reduction: a concrete `MarginProbReductionOracle` (`GeometricReduction.lean`).**
+- **Embedding lattice.** Points `(z, e) ∈ EPt n K = ℤⁿ × ℤ^K` with
+  `embSq v T (z, e) = ‖z‖² + T²·∑ₖ (⟨z, v_k⟩ + e_k)²` (`K` samples `v_k`, scaling `T`).
+- **Integrality.** `inner_dualVec_int : z ∈ L → ⟨z, B^{-T}w⟩ ∈ ℤ` (`R : RelBasis`).
+- **Non-degeneracy.** `Sep B L λ δ₀ w`: every `z ∉ L` with `‖z‖ ≤ λ` has some `k` with
+  `dist(⟨z, B^{-T}w_k⟩, ℤ) ≥ δ₀`. `Sep.of_classes`: it depends only on the classes.
+  `sep_of_gen`: if the classes satisfy the rank condition (`⟨z, y_k⟩ ∈ ℤ ∀k ⇒ z ∈ L`, i.e. they
+  generate `L*/ℤⁿ`) and `N·L* ⊆ ℤⁿ`, then `Sep` holds at every radius with gap `1/N`.
+- **Short vectors.** With `Y_k ∈ B^{-T}w_k + ℤⁿ`, `‖v_k − Y_k‖ ≤ ρ`:
+  - `embSq_canon_le`: `z ∈ L`, `‖z‖ ≤ λ` ⇒ `embSq v T (z, canonE Y z) ≤ λ²(1 + T²Kρ²)`.
+  - `short_mem_canon` (**short embedding vectors project to `L`**): `Sep B L λ δ₀ w`, `T > 0`,
+    `λ(1/T + ρ) < δ₀ ≤ 1`, `embSq v T p ≤ λ²` ⇒ `p.1 ∈ L` and `p.2 k = −⟨p.1, Y_k⟩`.
+  - `span_of_canon`: `n` independent, primitive embedding points with canonical shifts project
+    to a spanning family of `L` (rank argument via `LinearIndependent.finCons'`).
+- **Solver contract.** `ApproxBasisSolver n K T γ`: `solve v : Fin n → EPt n K`, linearly
+  independent, primitive, and `γ`-short relative to `λₙ` of the embedding lattice (if `n`
+  independent points have `embSq ≤ μ²`, every output has `embSq ≤ γ²μ²`). LLL satisfies this
+  with `γ = 2^{(n+K−1)/2}`; that is not formalized.
+- **Oracle.** `geomOracle R hMB hB reps hreps Sol D λ δ₀ hT hγ hλ hδ hL hpar`, with
+  `hL : ShortBasisLe a x g λ` (`λ_{m+2}(L) ≤ λ`, named hypothesis) and
+  `hpar : γ·μ·(1/T + ρ) < δ₀`, `μ = muE λ T K ρ = λ√(1 + T²Kρ²)`, `ρ = M.marginRadius D`:
+  - `S` = class tuples with `Sep B L (γμ) δ₀`; `p_red = |S|/|det B|^K` (exact density).
+  - `reduce v = decodeW m (proj ∘ Sol.solve v)` (`geomOracle_reduce`); `decodeW` is the
+    analysis-only integer linear-algebra step returning some `w_k` in the span.
+  - `spec` is proved: solver output projects into `L` and spans it, so `w_{k₀} ∈ span`.
+  - `geomOracle_mem_S_of_gen`: non-degenerate tuples lie in `S` when `δ₀ ≤ 1/N'`, `N'·L* ⊆ ℤⁿ`.
+- **End to end.** `regev_qft_recover_geom_union` / `regev_qft_recover_geom` plug
+  `geomOracleC` into the step-1 regime:
+  `49/50·p_red − (101/100)·K·2^{−(m+2)} − 1/25 ≤ ∑_{u∈qftEventM O} ∏ₖ measAvgL B (psiTrunc tC) (u k)`.
+- **Honest caveats.**
+  - No lower bound on `p_red` is proved (the density of `Sep` tuples; Regev's argument bounds it
+    by a union over short `z ∉ L`).
+  - `ShortBasisLe` and `hpar` are named hypotheses. In the step-1 regime the margin radius is
+    `ρ = √(m+2)·(1/(8√2·√y) + 1/(2D)) ≈ 0.056` at `(m, K) = (20, 32)`, so `hpar` forces
+    `γ·λ ≲ 2` even with the best `T`: not satisfiable for realistic `γ·λ`. A regime with `t`
+    (hence `D`) scaled to `t ≫ γλ√(nK)` is needed.
+  - The solver is a contract; LLL in Lean (layer b) is not started.
