@@ -235,3 +235,49 @@ open QWEEG
 #print axioms QWEEG.readEmbed_refl
 #print axioms QWEEG.embedSep_refl
 #print axioms QWEEG.embed_recover_id
+
+-- Smoothing over the dual lattice (β elimination given the Poisson identity).
+#print axioms QWEEG.poisson_bounds
+#print axioms QWEEG.dualMap
+#print axioms QWEEG.dualMap_left
+#print axioms QWEEG.dualMap_right
+#print axioms QWEEG.dualEquiv
+#print axioms QWEEG.dualVec
+#print axioms QWEEG.dualPts
+#print axioms QWEEG.dualPts_zero
+#print axioms QWEEG.summable_dual
+#print axioms QWEEG.absDet
+#print axioms QWEEG.PoissonFor
+#print axioms QWEEG.dualSmoothing
+#print axioms QWEEG.IsSmooth
+#print axioms QWEEG.one_le_dualRho
+#print axioms QWEEG.absDet_pos
+#print axioms QWEEG.PoissonFor.bounds
+#print axioms QWEEG.PoissonFor.mass_zero
+#print axioms QWEEG.PoissonFor.mass_mem_Icc
+#print axioms QWEEG.PoissonFor.mass_ge
+#print axioms QWEEG.gaussianWeight_inv_anti
+#print axioms QWEEG.IsSmooth.mono
+#print axioms QWEEG.isSmooth_of_lt
+#print axioms QWEEG.IsSmooth.nonneg
+#print axioms QWEEG.smooth_beta_eq
+#print axioms QWEEG.smooth_beta_pos
+#print axioms QWEEG.LatticeSamplingModel.goodProb_ge_of_smooth
+#print axioms QWEEG.LatticeSamplingModel.recover_of_smooth
+#print axioms QWEEG.regev_recover_of_smooth
+
+-- Poisson identity for diagonal B (separable case).
+#print axioms QWEEG.poisson_shift_diag
+#print axioms QWEEG.diagLin
+#print axioms QWEEG.diagLin_comp
+#print axioms QWEEG.diagEquiv
+#print axioms QWEEG.diagEquiv_apply
+#print axioms QWEEG.diagEquiv_symm_apply
+#print axioms QWEEG.det_diagEquiv
+#print axioms QWEEG.absDet_diagEquiv
+#print axioms QWEEG.dualMap_diagEquiv
+#print axioms QWEEG.dualVec_diagEquiv
+#print axioms QWEEG.poissonFor_diag
+#print axioms QWEEG.LatticeSamplingModel.goodProb_ge_diag
+#print axioms QWEEG.mass_ge_diag
+#print axioms QWEEG.regev_recover_diag
