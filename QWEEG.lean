@@ -34,6 +34,7 @@ public import QWEEG.Discharge
 public import QWEEG.Margin
 public import QWEEG.AvgL
 public import QWEEG.Mismatch
+public import QWEEG.RecoverG
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track

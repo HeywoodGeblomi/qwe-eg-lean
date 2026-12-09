@@ -609,3 +609,21 @@ open QWEEG
 #print axioms QWEEG.norm_offPhase_sub_one_sq
 #print axioms QWEEG.tvDist_offState_le
 #print axioms QWEEG.tvDist_offState_ref
+-- Part 3: hD-free transfer with the margin oracle (RecoverG.lean).
+#print axioms QWEEG.modState_eq_offState
+#print axioms QWEEG.modVec_round_class
+#print axioms QWEEG.regImageG_eq
+#print axioms QWEEG.regLawG_sum
+#print axioms QWEEG.tvDist_mixG_le
+#print axioms QWEEG.tvDist_regLawG_mix
+#print axioms QWEEG.measAvgL_eq_mix
+#print axioms QWEEG.tvDist_regLawG_measAvgL
+#print axioms QWEEG.norm_offErr_le
+#print axioms QWEEG.lift_regMapG_close
+#print axioms QWEEG.jointProb_regG_eq
+#print axioms QWEEG.jointProb_all_ge_union_set
+#print axioms QWEEG.trigger_sub_qftEventM
+#print axioms QWEEG.margin_model_ge
+#print axioms QWEEG.margin_model_ge_union
+#print axioms QWEEG.regev_qft_recover_margin
+#print axioms QWEEG.regev_qft_recover_margin_union
