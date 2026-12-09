@@ -369,3 +369,39 @@ This section discharges both preconditions of `recover_prob_ge` (`hsep` and `hk`
 - **No coupling between `B` and the error lattice.** The error is `D_{L+shift,s}` over an arbitrary
   `GLattice` `L` of rank `n`. The theorem does not require the error lattice to be the specific
   one the quantum circuit induces.
+
+## Eliminating `β`: smoothing over the dual lattice (`Smoothing.lean`, `PoissonDiag.lean`)
+
+Convention: `ρ_s(r) = gaussianWeight s r = exp(-π r²/s²)`, so `ρ_{1/s}(w) = exp(-π s²‖w‖²)`. For
+`L = B·ℤⁿ` (`GLattice.ofEquiv B`), the dual is `L* = B^{-T}ℤⁿ`, with `dualVec B w = (B⁻¹)† w`
+(adjoint) and `dualPts B w = ‖B^{-T}w‖`. `absDet B = |det B|`.
+
+- **`PoissonFor B`** (a `Prop`) is the general-`B` Poisson identity:
+  `ρ_s(L + c) = sⁿ/|det B| · ∑_{w∈ℤⁿ} e^{2πi⟨B^{-T}w, c⟩} ρ_{1/s}(B^{-T}w)` for all `s > 0`, `c`.
+  It is the exact statement whose `B = id` case is `poisson_shift_Zn`.
+- **Smoothing.** `IsSmooth B ε s :⇔ ρ_{1/s}(L*) ≤ 1 + ε`, i.e. `ρ_{1/s}(L* ∖ {0}) ≤ ε`.
+  `dualSmoothing B ε = smoothingParam (dualPts B) ε` is the existing `η_ε` applied to the dual points.
+  `isSmooth_of_lt`: `η_ε < s` ⇒ `IsSmooth`, provided `η_ε`'s defining set is nonempty.
+  `IsSmooth.mono`: smoothing is upward closed in `s`.
+- **Consequences of `PoissonFor B`, all proved** (`poisson_bounds` is the generic
+  real-part argument):
+  - `PoissonFor.mass_zero`: `ρ_s(L) = sⁿ/|det B| · ρ_{1/s}(L*)`;
+  - `PoissonFor.mass_mem_Icc`: `ρ_s(L+c) ∈ [1−ε, 1+ε]·sⁿ/|det B|`;
+  - `PoissonFor.mass_ge`: `ρ_s(L+c) ≥ (1−ε)/(1+ε)·ρ_s(L)`, for every `c`.
+- **Wiring (no `β`).** `LatticeSamplingModel.goodProb_ge_of_smooth`, `…recover_of_smooth`, and
+  `regev_recover_of_smooth` give `≥ 1 − 2⁻ⁿ·(1+ε)/(1−ε)` for **every** shift. Their only extra
+  hypotheses are `PoissonFor B`, `ε < 1`, and `IsSmooth B ε s`.
+- **Discharged for diagonal `B`.** `poissonFor_diag b hb : PoissonFor (diagEquiv b hb)` for every
+  `b` with `bᵢ ≠ 0`. This covers ℤⁿ, scaled ℤⁿ and axis-aligned boxes. The proof:
+  - `poisson_shift_diag`, the separable identity with per-coordinate widths `s/|bᵢ|`;
+  - `det_diagEquiv`, `det = ∏ bᵢ`;
+  - `dualMap_diagEquiv`, `B^{-T} = diag(1/b)`.
+
+  So `goodProb_ge_diag`, `mass_ge_diag` and `regev_recover_diag` are fully `β`-free.
+
+**Remaining gaps (honest).**
+- `PoissonFor B` for **non-diagonal** `B` is not proved here (see the general-`B` note below, if
+  present). For such `B` the `β`-free theorems keep `PoissonFor B` as an explicit hypothesis.
+- `η_ε` bridge: `isSmooth_of_lt` needs the defining set of `η_ε` to be nonempty and gives only
+  `s > η_ε` (not `s ≥ η_ε`). The main theorems take `IsSmooth B ε s` directly, which is
+  exactly the defining condition.
