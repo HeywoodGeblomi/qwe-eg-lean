@@ -209,3 +209,29 @@ open QWEEG
 #print axioms QWEEG.intVec_image_sep
 #print axioms QWEEG.LatticeSamplingModel.recover_prob_ge_int
 #print axioms QWEEG.LatticeSamplingModel.recover_prob_ge_int_of_shift_mem
+
+-- Regev/EG coset instance: embedded relation lattice.
+#print axioms QWEEG.embed
+#print axioms QWEEG.readEmbed
+#print axioms QWEEG.embedSep
+#print axioms QWEEG.readEmbed_embed
+#print axioms QWEEG.embed_injective
+#print axioms QWEEG.embedSep_nonneg
+#print axioms QWEEG.embed_sub
+#print axioms QWEEG.embedSep_le
+#print axioms QWEEG.embed_image_sep
+#print axioms QWEEG.GLattice.sep_le
+#print axioms QWEEG.inv_sqrtK_le_embedSep
+#print axioms QWEEG.regevCoset
+#print axioms QWEEG.embed_wVec_mem
+#print axioms QWEEG.dlog_of_mem
+#print axioms QWEEG.regevModel
+#print axioms QWEEG.dlog_of_model
+#print axioms QWEEG.embed_recover
+#print axioms QWEEG.regev_recover
+#print axioms QWEEG.regev_recover_of_shift_mem
+#print axioms QWEEG.regev_recover_of_mass_ge
+#print axioms QWEEG.embed_refl
+#print axioms QWEEG.readEmbed_refl
+#print axioms QWEEG.embedSep_refl
+#print axioms QWEEG.embed_recover_id
