@@ -803,3 +803,40 @@ Generalizes the QFT transfer from `L* = ℤⁿ` to an integral lattice `L = Bℤ
     `|Ξ^⊥|` times, which is a uniform weight.
   - Each `v` gets weight `‖cut v Ψ‖²`, which is exactly the law after tracing out the oracle
     register.
+
+**Piece 3: the general-`B` model register law and the `hdual`-free transfer.**
+- `regMapB hD (w,z) = (D·B^{-T}w + z) mod D`.
+  `sample_eq_lift_addB`: every model sample is `liftReg (regMapB p) + intVec a`. This needs only
+  `hD : D·L* ⊆ ℤⁿ`, `P = (1/D)·I` and `c = 0`, with no `hdual`.
+- `regImageB_eq`: the model register law is the class mixture
+  `p_M(u) = ∑_j classProb(B^{-T}reps j)·pRef t (u − ξ_j)` (`regLawB`).
+- `tvDist_regLawB_shiftAvg`: with the same `L*`-smoothing hypothesis `hsm` as
+  `regev_prob_recover`, `TV(p_M, shiftAvg pRef) ≤ ε/(1−ε)`.
+  The proof uses `classProb_uniform`: `|classProb_j − 1/|det B|| ≤ 2ε/((1−ε)|det B|)`.
+- **Explicit `δ` for general `L`:** `deltaCoset n D t ε = deltaQFT n D t + ε/(1−ε)`.
+  `tvDist_regLawB_measAvg` gives `TV(p_M, measAvg Ψ_trunc) ≤ deltaCoset`.
+- **Final theorems** (`regev_qft_recover_coset`, `regev_qft_recover_coset_union`):
+  - Hypotheses: those of `regev_prob_recover`/`_union`, plus `hD : DualDiv M.B D`, `hP`, `hc`,
+    `hs` and `hinv`. **`hdual` is not needed.**
+  - Conclusion: `∑_{u∈qftEvent O} ∏ₖ measAvg_L Ψ_trunc (uₖ) ≥ [regev bound] − K·deltaCoset (m+2) D t ε`.
+  - `measAvg_L` is the `v₀`-averaged QFT law of the coset state over `L = Bℤⁿ`.
+  - The old `regev_qft_recover`/`_union` are unchanged.
+
+**Remaining gaps (honest).**
+- **`D·L* ⊆ ℤⁿ` (`DualDiv B D`, equivalently `Dℤⁿ ⊆ L`) is an explicit hypothesis.** For the
+  DLP relation lattice it holds when `D` is a multiple of the exponent of `ℤⁿ/L`, e.g. a
+  multiple of `|det B|`. Without it, the model samples `B^{-T}w + z/D` are not register-liftable,
+  and the finite-Fourier route over `Ξ` breaks down.
+  - The collapse lemma `dftN_cosetPer` itself needs no `DualDiv`.
+  - A **`DualDiv`-free** modulated general-`B` Poisson formula is not derived. The repo's
+    `PoissonFor B` covers only a real shift without modulation. The `L*` form
+    `dftN_cosetPer_dual` goes through the finite route under `DualDiv`.
+  - `dftN_cosetPer_dual` is written as a sum over class representatives `j` and `w ∈ ℤⁿ`. It is
+    not reindexed into a single sum over `w* ∈ L*` (a pure bijection `Fin N × ℤⁿ ≃ ℤⁿ`).
+- **The fixed-`v₀` bound** (via the off-zero dual tail `ρ_{1/t}(L*∖{0})`) is not done. Only
+  the `v₀`-averaged law, with the oracle register traced out, is bounded.
+- In `measAvg`, the truncated coset state is `1_{πv₀+L mod D}·Ψ_trunc`. That is the cut of the
+  centered truncated Gaussian, not a truncation of `ρ_t` restricted to `L+v₀` in some other
+  window.
+- `hinv` and `hgrid` remain explicit, as before.
+- Gate-level state preparation is still out of scope.

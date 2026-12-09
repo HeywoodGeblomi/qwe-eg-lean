@@ -642,4 +642,288 @@ theorem tvDist_avg_ref {t : ℝ} (ht : 0 < t) :
 
 end Average
 
+/-! ## Piece 3: the general-`B` model register law and the `hdual`-free transfer -/
+
+section ModelB
+
+open Real
+
+variable {D : ℕ} [NeZero D] {n : ℕ} {M : DualCosetModel n} (hD : DualDiv M.B D)
+  {hB : IsIntegral M.B} {N : ℕ} {reps : Fin N → (Fin n → ℤ)} (hreps : M.IsReps hB reps)
+
+/-- **General-`B` register readout** of a latent pair `(w, z)`: the sample `B^{-T}w + z/D` times `D`
+is the integer vector `D·B^{-T}w + z`; read it mod `D`. -/
+noncomputable def regMapB (p : (Fin n → ℤ) × (Fin n → ℤ)) : Fin n → ZMod D :=
+  modVec (hD.idx p.1 + p.2)
+
+theorem modVec_idx_class (w : Fin n → ℤ) :
+    modVec (D := D) (hD.idx w) = (latEnum hD hB hreps).ξ (M.classIdx hreps w) := by
+  exact (hD.modVec_idx_eq_iff hB _ _).mpr ((M.classIdx_eq_iff hreps w _).mp rfl)
+
+/-- With `D·L* ⊆ ℤⁿ`, `P = (1/D)·I`, `c = 0`, every model sample is the centered lift of its
+general-`B` register readout plus an integer vector (no `hdual`). -/
+theorem sample_eq_lift_addB (hP : ∀ x, M.P x = (D : ℝ)⁻¹ • x) (hc : M.c = 0)
+    (p : (Fin n → ℤ) × (Fin n → ℤ)) :
+    ∃ a : Fin n → ℤ, M.sample p = liftReg (regMapB hD p) + intVec a := by
+  have hD0 : (D : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne D
+  have hcz : ∀ i, ∃ c : ℤ, (hD.idx p.1 + p.2) i =
+      (((hD.idx p.1 + p.2) i : ZMod D)).valMinAbs + (D : ℤ) * c := by
+    intro i
+    have h1 : (((((hD.idx p.1 + p.2) i : ZMod D)).valMinAbs : ℤ) : ZMod D) =
+        ((hD.idx p.1 + p.2) i : ZMod D) := ZMod.coe_valMinAbs _
+    obtain ⟨c, hc⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp h1
+    exact ⟨c, by linarith⟩
+  choose c hc' using hcz
+  refine ⟨c, ?_⟩
+  have hdv : dualVec M.B p.1 = (D : ℝ)⁻¹ • intVec (hD.idx p.1) := by
+    rw [← hD.idx_spec, smul_smul, inv_mul_cancel₀ hD0, one_smul]
+  have hφ : M.grid.φ p.2 = M.P (intVec p.2) := rfl
+  rw [DualCosetModel.sample, hdv, hφ, hP, hc, add_zero, ← smul_add, ← intVec_add]
+  ext i
+  have hz : (((hD.idx p.1 + p.2) i : ℤ) : ℝ) =
+      ((((hD.idx p.1 + p.2) i : ZMod D)).valMinAbs : ℝ) + (D : ℝ) * (c i : ℝ) := by
+    exact_mod_cast hc' i
+  have e1 : (intVec (hD.idx p.1 + p.2)).ofLp i = (((hD.idx p.1 + p.2) i : ℤ) : ℝ) := rfl
+  have e2 : (liftReg (regMapB hD p) + intVec c).ofLp i =
+      ((((hD.idx p.1 + p.2) i : ZMod D)).valMinAbs : ℝ) / D + (c i : ℝ) := rfl
+  rw [PiLp.smul_apply, e1, e2, hz, smul_eq_mul]
+  field_simp
+
+/-- `Pr[z ∈ T] = D_{Λ+c,s}(T)`. -/
+theorem prob_snd_eq (T : Set (Fin n → ℤ)) :
+    M.prob {p | p.2 ∈ T} = M.grid.cosetProb M.s M.c T := by
+  rw [M.prob_eq]
+  change ∑' w, M.yW w * M.grid.cosetProb M.s M.c T = _
+  rw [tsum_mul_right, M.tsum_yW, one_mul]
+
+theorem cosetProb_reg {t : ℝ} (ht : 0 < t) (hP : ∀ x, M.P x = (D : ℝ)⁻¹ • x) (hc : M.c = 0)
+    (hs : M.s = dualWidthRho t) (v : Fin n → ZMod D) :
+    M.grid.cosetProb M.s M.c {z | modVec (D := D) z = v} = pRef t v := by
+  rw [← prob_snd_eq, ← regImage_eq ht hP hc hs v, DualCosetModel.prob]
+  refine tsum_congr (fun p => ?_)
+  have e : modVec (D := D) p.2 = regMap (D := D) p := rfl
+  by_cases h : regMap (D := D) p = v
+  · rw [Set.indicator_of_mem (show p ∈ {p : (Fin n → ℤ) × (Fin n → ℤ) | p.2 ∈
+      {z | modVec (D := D) z = v}} from by simp only [Set.mem_ofPred_eq]; rw [e]; exact h), ite_eq_left_of_eq_true _ _ (eq_true h)]
+  · rw [Set.indicator_of_notMem (show p ∉ {p : (Fin n → ℤ) × (Fin n → ℤ) | p.2 ∈
+      {z | modVec (D := D) z = v}} from by simp only [Set.mem_ofPred_eq]; rw [e]; exact h), ite_eq_right_of_eq_false _ _ (eq_false h)]
+
+/-- **The general-`B` model register law**: the class mixture
+`p_M(u) = ∑_j classProb(B^{-T}reps j)·pRef t (u − ξ_j)`. -/
+noncomputable def regLawB (t : ℝ) (u : Fin n → ZMod D) : ℝ :=
+  ∑ j, M.classProb (dualVec M.B (reps j)) * pRef t (u - (latEnum hD hB hreps).ξ j)
+
+/-- **Register image of `DualCosetModel` with general `B`:**
+`Pr[regMapB(w,z) = u] = ∑_j classProb_j · pRef t (u − ξ_j)`. -/
+theorem regImageB_eq {t : ℝ} (ht : 0 < t) (hP : ∀ x, M.P x = (D : ℝ)⁻¹ • x) (hc : M.c = 0)
+    (hs : M.s = dualWidthRho t) (u : Fin n → ZMod D) :
+    ∑' p : (Fin n → ℤ) × (Fin n → ℤ), (if regMapB hD p = u then M.wt p else 0) =
+      regLawB hD hreps t u := by
+  classical
+  set S := latEnum hD hB hreps
+  have hpt : ∀ p : (Fin n → ℤ) × (Fin n → ℤ), (if regMapB hD p = u then M.wt p else 0) =
+      ∑ j, {p : (Fin n → ℤ) × (Fin n → ℤ) | M.classIdx hreps p.1 = j ∧
+        p.2 ∈ {z | modVec (D := D) z = u - S.ξ j}}.indicator M.wt p := by
+    intro p
+    rw [Finset.sum_eq_single (M.classIdx hreps p.1)]
+    · have hiff : regMapB hD p = u ↔ modVec (D := D) p.2 = u - S.ξ (M.classIdx hreps p.1) := by
+        rw [regMapB, modVec_add, modVec_idx_class hD hreps, eq_sub_iff_add_eq, add_comm]
+      by_cases h : regMapB hD p = u
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true h), Set.indicator_of_mem]
+        exact ⟨rfl, hiff.mp h⟩
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false h), Set.indicator_of_notMem]
+        rintro ⟨_, h2⟩
+        exact h (hiff.mpr h2)
+    · intro j _ hj
+      rw [Set.indicator_of_notMem]
+      rintro ⟨h1, _⟩
+      exact hj h1.symm
+    · intro h; exact absurd (Finset.mem_univ _) h
+  rw [tsum_congr hpt, Summable.tsum_finsetSum (fun j _ => M.summable_wt.indicator _)]
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  change M.prob _ = _
+  rw [M.prob_classIdx_inter hreps j, cosetProb_reg ht hP hc hs]
+
+theorem regLawB_nonneg {t : ℝ} (ht : 0 < t) (hP : ∀ x, M.P x = (D : ℝ)⁻¹ • x) (hc : M.c = 0)
+    (hs : M.s = dualWidthRho t) (u : Fin n → ZMod D) : 0 ≤ regLawB hD hreps t u := by
+  rw [← regImageB_eq hD hreps ht hP hc hs u]
+  exact tsum_nonneg (fun p => by split_ifs; exacts [M.wt_nonneg p, le_rfl])
+
+theorem regLawB_sum {t : ℝ} (ht : 0 < t) : ∑ u, regLawB hD hreps t u = 1 := by
+  simp only [regLawB]
+  rw [Finset.sum_comm]
+  simp only [← Finset.mul_sum]
+  simp only [SubEnum.sum_shift (fun u => pRef t u), pRef_sum ht, mul_one]
+  exact M.classProb_sum hB hreps
+
+/-- **Class-uniformity term:** under `L*`-smoothing (`hsm`, as in `classProb_uniform`),
+`TV(p_M, shiftAvg pRef) ≤ ε/(1−ε)`. -/
+theorem tvDist_regLawB_shiftAvg {t : ℝ} (ht : 0 < t) {ε : ℝ} (hε : ε < 1)
+    (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc n)) ε M.σ) :
+    tvDist (regLawB hD hreps t) ((latEnum hD hB hreps).shiftAvg (pRef t)) ≤ ε / (1 - ε) := by
+  set S := latEnum hD hB hreps
+  have hε0 : 0 ≤ ε := hsm.nonneg M.σ_pos.ne'
+  have hN : (0 : ℝ) < N := by exact_mod_cast S.pos
+  have hdet : absDet M.B = N := (card_reps_eq_det hB hreps).symm
+  have h1e : 0 < 1 - ε := by linarith
+  have hcl : ∀ j, |M.classProb (dualVec M.B (reps j)) - 1 / N| ≤ 2 * ε / ((1 - ε) * N) := by
+    intro j
+    obtain ⟨hlo, hhi⟩ := M.classProb_uniform hB hreps hε hsm j
+    rw [hdet] at hlo hhi
+    rw [abs_sub_le_iff]
+    constructor
+    · have : (1 + ε) / (1 - ε) * (1 / (N : ℝ)) - 1 / N = 2 * ε / ((1 - ε) * N) := by
+        field_simp; ring
+      linarith
+    · have e : 1 / (N : ℝ) - (1 - ε) / (1 + ε) * (1 / N) = 2 * ε / ((1 + ε) * N) := by
+        field_simp; ring
+      have hle : 2 * ε / ((1 + ε) * N) ≤ 2 * ε / ((1 - ε) * N) :=
+        div_le_div_of_nonneg_left (by linarith) (by positivity)
+          (mul_le_mul_of_nonneg_right (by linarith) hN.le)
+      linarith
+  unfold tvDist
+  rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 2)]
+  calc ∑ u, |regLawB hD hreps t u - S.shiftAvg (pRef t) u|
+      = ∑ u, |∑ j, (M.classProb (dualVec M.B (reps j)) - 1 / N) * pRef t (u - S.ξ j)| := by
+        refine Finset.sum_congr rfl (fun u _ => ?_)
+        rw [regLawB, SubEnum.shiftAvg, Finset.mul_sum, ← Finset.sum_sub_distrib]
+        congr 1
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        ring
+    _ ≤ ∑ u, ∑ j, (2 * ε / ((1 - ε) * N)) * pRef t (u - S.ξ j) := by
+        refine Finset.sum_le_sum (fun u _ => (Finset.abs_sum_le_sum_abs _ _).trans
+          (Finset.sum_le_sum (fun j _ => ?_)))
+        rw [abs_mul, abs_of_nonneg (pRef_nonneg ht _)]
+        exact mul_le_mul_of_nonneg_right (hcl j) (pRef_nonneg ht _)
+    _ = 2 * ε / ((1 - ε) * N) * N := by
+        rw [Finset.sum_comm]
+        simp only [← Finset.mul_sum, SubEnum.sum_shift (fun u => pRef t u), pRef_sum ht, mul_one,
+          Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        ring
+    _ = ε / (1 - ε) * 2 := by field_simp
+
+/-- **The explicit `δ` for general `L`:** `δ_L(n, D, t, ε) = deltaQFT n D t + ε/(1−ε)`. -/
+noncomputable def deltaCoset (n D : ℕ) (t ε : ℝ) : ℝ := deltaQFT n D t + ε / (1 - ε)
+
+/-- **Single-sample bound for general `L`:** the `v₀`-averaged QFT law of the coset-cut truncated
+Gaussian is within `δ_L` of the general-`B` model register law. -/
+theorem tvDist_regLawB_measAvg {t : ℝ} (ht : 0 < t) {ε : ℝ} (hε : ε < 1)
+    (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc n)) ε M.σ) :
+    tvDist (regLawB hD hreps t) ((latEnum hD hB hreps).measAvg (psiTrunc t)) ≤
+      deltaCoset n D t ε := by
+  have h1 := tvDist_regLawB_shiftAvg hD hreps ht hε hsm
+  have h2 := tvDist_avg_ref (latEnum hD hB hreps) ht
+  rw [tvDist_comm] at h2
+  rw [deltaCoset]
+  linarith [tvDist_triangle (regLawB hD hreps t) ((latEnum hD hB hreps).shiftAvg (pRef t))
+    ((latEnum hD hB hreps).measAvg (psiTrunc t))]
+
+theorem measAvg_nonneg (S : SubEnum n D N) (Ψ : (Fin n → ZMod D) → ℂ) (hΨ : ∃ v, Ψ v ≠ 0)
+    (u : Fin n → ZMod D) : 0 ≤ S.measAvg Ψ u := by
+  rw [S.measAvg_eq Ψ hΨ]; exact S.shiftAvg_nonneg (measPn_nonneg Ψ) u
+
+theorem measAvg_sum (S : SubEnum n D N) (Ψ : (Fin n → ZMod D) → ℂ) (hΨ : ∃ v, Ψ v ≠ 0) :
+    ∑ u, S.measAvg Ψ u = 1 := by
+  rw [S.measAvg_eq Ψ hΨ]; exact S.shiftAvg_sum (measPn_sum_one Ψ hΨ)
+
+/-- **Register image of `K` i.i.d. model samples, general `B`.** -/
+theorem jointProb_regB_eq {t : ℝ} (ht : 0 < t) (hP : ∀ x, M.P x = (D : ℝ)⁻¹ • x) (hc : M.c = 0)
+    (hs : M.s = dualWidthRho t) {K : ℕ} (E : Finset (Fin K → Fin n → ZMod D)) :
+    M.jointProb K {ω | (fun k => regMapB hD (ω k)) ∈ E} =
+      ∑ u ∈ E, ∏ k, regLawB hD hreps t (u k) := by
+  classical
+  rw [DualCosetModel.jointProb, QWEEG.QFT.meas_pi_pushEvent]
+  refine Finset.sum_congr rfl fun u _ => Finset.prod_congr rfl fun k _ => ?_
+  rw [DualCosetModel.meas_apply, ENNReal.toReal_ofReal (M.prob_nonneg _), DualCosetModel.prob,
+    ← regImageB_eq hD hreps ht hP hc hs]
+  refine tsum_congr fun p => ?_
+  simp only [Set.indicator_apply, Set.mem_ofPred_eq]
+
+end ModelB
+
+section RecoverB
+
+variable {D : ℕ} [NeZero D] {G : Type*} [CommGroup G] {m : ℕ} {M : DualCosetModel (m + 2)}
+  {hB : IsIntegral M.B} {N : ℕ} {reps : Fin N → (Fin (m + 2) → ℤ)} {hreps : M.IsReps hB reps}
+  {a : Fin m → G} {x g : G} {K : ℕ}
+
+/-- Under `ℤⁿ`-invariance of the post-processing (`hinv`) and `D·L* ⊆ ℤⁿ`, every model
+configuration in the dlog event reads out, via `regMapB`, into `qftEvent` (no `hdual`). -/
+theorem dlogEvent_sub_regB (O : ProbReductionOracle M hB reps hreps a x g K)
+    (hD : DualDiv M.B D) (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) (hc : M.c = 0)
+    (hinv : ∀ (v : Fin K → Euc (m + 2)) (z : Fin K → Fin (m + 2) → ℤ),
+      O.reduce (fun k => v k + intVec (z k)) = O.reduce v) :
+    O.dlogEvent ⊆ {ω | (fun k => regMapB hD (ω k)) ∈ qftEvent (D := D) O} := by
+  intro ω hω
+  obtain ⟨k₀, hrec, hx⟩ := hω
+  have hsa : ∀ k, ∃ z, M.sample (ω k) = liftReg (regMapB hD (ω k)) + intVec z :=
+    fun k => sample_eq_lift_addB hD hP hc (ω k)
+  choose z hz using hsa
+  simp only [Set.mem_ofPred_eq, mem_qftEvent]
+  refine ⟨k₀, ?_, hx⟩
+  have hfun : (fun k => M.sample (ω k)) = fun k => liftReg (regMapB hD (ω k)) + intVec (z k) :=
+    funext hz
+  rw [hfun] at hrec
+  unfold ProbReductionOracle.recover at hrec ⊢
+  rw [hinv] at hrec
+  exact hrec
+
+/-- **`hdual`-free QFT-law recovery (product form), general integral `B`.**
+`K` i.i.d. outcomes of the `v₀`-averaged QFT law of the coset state over `L = Bℤⁿ`
+(`measAvg` of the `Ξ_L^⊥`-cut truncated Gaussian), post-processed on their centered lifts,
+recover a valid discrete log with probability
+`≥ ((1−ε)/(1+ε))^K·p_red·(1 − 2^{−(m+2)}(1+ε')/(1−ε'))^K − K·(deltaQFT + ε/(1−ε))`.
+Replaces `hdual` (`L* = ℤⁿ`) by the explicit `hD : D·L* ⊆ ℤⁿ`. -/
+theorem regev_qft_recover_coset (O : ProbReductionOracle M hB reps hreps a x g K)
+    (hsol : ∃ k : ℤ, x = g ^ k)
+    {ε : ℝ} (hε : ε < 1) (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc (m + 2))) ε M.σ)
+    {ε' : ℝ} (hε' : ε' < 1) (hgrid : IsSmooth M.P ε' M.s)
+    (hp : (1 / 2) ^ (m + 2) * ((1 + ε') / (1 - ε')) ≤ 1)
+    {t : ℝ} (ht : 0 < t) (hD : DualDiv M.B D)
+    (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) (hc : M.c = 0) (hs : M.s = dualWidthRho t)
+    (hinv : ∀ (v : Fin K → Euc (m + 2)) (z : Fin K → Fin (m + 2) → ℤ),
+      O.reduce (fun k => v k + intVec (z k)) = O.reduce v) :
+    ((1 - ε) / (1 + ε)) ^ K * O.p_red * (1 - (1 / 2) ^ (m + 2) * ((1 + ε') / (1 - ε'))) ^ K
+        - K * deltaCoset (m + 2) D t ε
+      ≤ ∑ u ∈ qftEvent (D := D) O,
+          ∏ k, (latEnum hD hB hreps).measAvg (psiTrunc t) (u k) := by
+  have h1 := regev_prob_recover O hsol hε hsm hε' hgrid hp
+  have h2 := QWEEG.jointProb_mono M (dlogEvent_sub_regB O hD hP hc hinv)
+  rw [jointProb_regB_eq hD hreps ht hP hc hs] at h2
+  have h3 := qft_recover_transfer (regLawB hD hreps t)
+    ((latEnum hD hB hreps).measAvg (psiTrunc t))
+    (regLawB_nonneg hD hreps ht hP hc hs) (measAvg_nonneg _ _ (psiTrunc_ne t))
+    (regLawB_sum hD hreps ht) (measAvg_sum _ _ (psiTrunc_ne t)) K
+    (qftEvent (D := D) O) (h1.trans h2)
+  have h4 := tvDist_regLawB_measAvg hD hreps ht hε hsm
+  have hK : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+  nlinarith
+
+/-- **`hdual`-free QFT-law recovery (union-bound form), general integral `B`.** -/
+theorem regev_qft_recover_coset_union (O : ProbReductionOracle M hB reps hreps a x g K)
+    (hsol : ∃ k : ℤ, x = g ^ k)
+    {ε : ℝ} (hε : ε < 1) (hsm : IsSmooth (ContinuousLinearEquiv.refl ℝ (Euc (m + 2))) ε M.σ)
+    {ε' : ℝ} (hε' : ε' < 1) (hgrid : IsSmooth M.P ε' M.s)
+    {t : ℝ} (ht : 0 < t) (hD : DualDiv M.B D)
+    (hP : ∀ v, M.P v = (D : ℝ)⁻¹ • v) (hc : M.c = 0) (hs : M.s = dualWidthRho t)
+    (hinv : ∀ (v : Fin K → Euc (m + 2)) (z : Fin K → Fin (m + 2) → ℤ),
+      O.reduce (fun k => v k + intVec (z k)) = O.reduce v) :
+    ((1 - ε) / (1 + ε)) ^ K * O.p_red - K * ((1 / 2) ^ (m + 2) * ((1 + ε') / (1 - ε')))
+        - K * deltaCoset (m + 2) D t ε
+      ≤ ∑ u ∈ qftEvent (D := D) O,
+          ∏ k, (latEnum hD hB hreps).measAvg (psiTrunc t) (u k) := by
+  have h1 := regev_prob_recover_union O hsol hε hsm hε' hgrid
+  have h2 := QWEEG.jointProb_mono M (dlogEvent_sub_regB O hD hP hc hinv)
+  rw [jointProb_regB_eq hD hreps ht hP hc hs] at h2
+  have h3 := qft_recover_transfer (regLawB hD hreps t)
+    ((latEnum hD hB hreps).measAvg (psiTrunc t))
+    (regLawB_nonneg hD hreps ht hP hc hs) (measAvg_nonneg _ _ (psiTrunc_ne t))
+    (regLawB_sum hD hreps ht) (measAvg_sum _ _ (psiTrunc_ne t)) K
+    (qftEvent (D := D) O) (h1.trans h2)
+  have h4 := tvDist_regLawB_measAvg hD hreps ht hε hsm
+  have hK : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+  nlinarith
+
+end RecoverB
+
 end QWEEG.QFT

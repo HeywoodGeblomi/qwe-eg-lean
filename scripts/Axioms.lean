@@ -534,3 +534,15 @@ open QWEEG
 #print axioms QWEEG.QFT.SubEnum.tvDist_shiftAvg_le
 #print axioms QWEEG.QFT.SubEnum.measAvg_eq
 #print axioms QWEEG.QFT.tvDist_avg_ref
+-- Coset generalization, piece 3: general-B register law, class-uniformity term, hdual-free transfer.
+#print axioms QWEEG.QFT.modVec_idx_class
+#print axioms QWEEG.QFT.sample_eq_lift_addB
+#print axioms QWEEG.QFT.cosetProb_reg
+#print axioms QWEEG.QFT.regImageB_eq
+#print axioms QWEEG.QFT.regLawB_sum
+#print axioms QWEEG.QFT.tvDist_regLawB_shiftAvg
+#print axioms QWEEG.QFT.tvDist_regLawB_measAvg
+#print axioms QWEEG.QFT.jointProb_regB_eq
+#print axioms QWEEG.QFT.dlogEvent_sub_regB
+#print axioms QWEEG.QFT.regev_qft_recover_coset
+#print axioms QWEEG.QFT.regev_qft_recover_coset_union
