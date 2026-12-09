@@ -627,3 +627,20 @@ open QWEEG
 #print axioms QWEEG.margin_model_ge_union
 #print axioms QWEEG.regev_qft_recover_margin
 #print axioms QWEEG.regev_qft_recover_margin_union
+-- Tightened grid mismatch O(√n·t/D) (MismatchTight.lean).
+#print axioms QWEEG.tvDist_measPn_le_of_l2_eq
+#print axioms QWEEG.sum_wTr_ge
+#print axioms QWEEG.sum_centered_zero
+#print axioms QWEEG.centered_var_le
+#print axioms QWEEG.cross_centered_zero
+#print axioms QWEEG.diag_centered_le
+#print axioms QWEEG.quad_centered_le
+#print axioms QWEEG.measPn_const_mul
+#print axioms QWEEG.norm_cPhase_offPhase_sub_one_sq
+#print axioms QWEEG.tvDist_offState_le'
+#print axioms QWEEG.tvDist_offState_ref'
+#print axioms QWEEG.tsum_gauss_eq_theta
+#print axioms QWEEG.mismatchQFT'_le
+#print axioms QWEEG.tvDist_regLawG_measAvgL'
+#print axioms QWEEG.regev_qft_recover_margin'
+#print axioms QWEEG.regev_qft_recover_margin_union'

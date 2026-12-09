@@ -197,7 +197,8 @@ theorem second_moment_le {t : ℝ} (ht : 0 < t) (i : Fin n) :
         rw [Finset.prod_mul_distrib, Finset.prod_ite_eq']
         simp
 
-/-- **The explicit grid-mismatch term**
+/-- **Superseded by `mismatchQFT'` (`MismatchTight.lean`, `O(√n·t/D)`); kept for the original
+`regev_qft_recover_margin`.** **The explicit grid-mismatch term**
 `mismatchQFT n D t = 2·√(π n² t² ρ_t(ℤ)/(e D²)) = 2·(n t/D)·√(π ρ_t(ℤ)/e)`. -/
 noncomputable def mismatchQFT (n D : ℕ) (t : ℝ) : ℝ :=
   2 * √(π * (n : ℝ) ^ 2 * t ^ 2 * (∑' k : ℤ, gaussianWeight t (k : ℝ)) / (Real.exp 1 * D ^ 2))
