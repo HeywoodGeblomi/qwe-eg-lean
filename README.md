@@ -636,7 +636,9 @@ We model the output register as `ZMod N` (`N = D`, the QFT modulus) and reuse Ma
     the QFT K-fold product law assigns it `≥ C − K·δ`, `δ = TV(p,q)` the single-sample TV distance —
     the end-to-end QFT bound with loss `K·δ`, routed through `prob_ge_of_tvDist`.
 
-**Remaining gaps (honest — flagged, not hidden behind hypotheses).**
+**Remaining gaps (honest — flagged, not hidden behind hypotheses).** *Update:* the first two
+bullets (aliasing, numeric `δ`) are now closed for the `ℤⁿ` Gaussian register state in the next
+section (`QFTWrap.lean`, `QFTRecover.lean`); they are kept here as the record of step 3.
 - **Finite-register aliasing identity not proved.** The *continuous* dual-width is proved
   (`fourier_gaussianWeight`: FT of `ρ_R` is `Rⁿ·ρ_{1/R}`), and the convention/width algebra is
   proved. What is *not* proved is the exact rewrite of the **finite**-register `measP_gauss`
@@ -730,3 +732,36 @@ piece by piece. Everything is proved; hypotheses are stated explicitly.
   `ε = ρ_{2/t}(ℤ∖0) = ∑_{z≠0} exp(−π t² z²/4)`. Every quantity is an explicit Gaussian mass; no
   smoothing hypothesis is needed for this bound. Numerically, `ε ≈ 2e^{−πt²/4}` and
   `ρ_{2t/D}(ℤ∖0) ≈ 2e^{−πD²/(4t²)}`, so `δ` is small when `t ≳ 3` and `D ≫ t`.
+
+**Piece 4 — closing the transfer (`QFTRecover.lean`).**
+- `meas_pi_pushEvent`: for `K` i.i.d. draws, `μ^K{(f ωₖ)ₖ ∈ S} = ∑_{t∈S} ∏ₖ μ{f = tₖ}` (any `f`,
+  finite `S`); `jointProb_reg_eq`: the model's `K`-sample register image is the product law,
+  `M.jointProb K {(regMap ωₖ)ₖ ∈ E} = ∑_{u∈E} ∏ₖ pRef t (uₖ)` (via `regImage_eq`).
+- `liftReg u = ũ/D` (centered lift); `sample_eq_lift_add`: with `dualVec M.B = intVec`
+  (`L* = ℤⁿ`; holds for `B = id`, `dualVec_refl`), `P = (1/D)·I`, `c = 0`, every model sample is
+  `liftReg (regMap p) + intVec a` for some `a ∈ ℤⁿ`.
+- `qftEvent O`: register outcomes whose centered lifts make `O.recover` return a valid dlog;
+  `dlogEvent_sub_reg`: `O.dlogEvent ⊆ {(regMap ωₖ)ₖ ∈ qftEvent O}` provided `O.reduce` is
+  `ℤⁿ`-invariant per sample (`hinv`, explicit).
+- **Final theorems** (`regev_qft_recover`, `regev_qft_recover_union`): under the hypotheses of
+  `regev_prob_recover`/`_union` plus the explicit model-shape hypotheses `hdual`, `hP`, `hc`,
+  `hs : M.s = dualWidthRho t` and `hinv`,
+  `∑_{u ∈ qftEvent O} ∏ₖ measPn Ψ_trunc (uₖ) ≥ [regev bound] − K·deltaQFT (m+2) D t`.
+  The left side is the probability that `K` i.i.d. QFT measurements of the centered truncated
+  Gaussian register state, post-processed on their centered lifts, recover a valid discrete log.
+
+**Remaining gaps (honest).**
+- **`L* = ℤⁿ` only.** The register state is a Gaussian on `ℤⁿ` with no oracle/coset structure,
+  so its QFT law lives near `ℤⁿ/ℤⁿ`, and the final theorems require `dualVec M.B = intVec`
+  (`L* = ℤⁿ`, e.g. `B = id`, one class). For a nontrivial DLP relation lattice `L = Bℤⁿ`, the
+  state must be the post-oracle coset state `∝ ρ_t(v)·1[v ∈ L + v₀]` (mod `D`), whose QFT law sits
+  near `L*/ℤⁿ`. Modelling that state and redoing pieces 2–3 over `L*` (with `poissonFor_general`)
+  is not done here.
+- **`ℤⁿ`-invariance of the post-processing (`hinv`) is an explicit hypothesis**, not derived from
+  `ProbReductionOracle.spec`; it holds for any reduction that reads samples only mod `ℤⁿ`.
+- `hgrid : IsSmooth M.P ε' M.s` (grid smoothing of `(1/D)ℤⁿ` at `s = 1/(√2 t)`) is carried over
+  unchanged from `regev_prob_recover`; it needs `1/(√2 t)` above the smoothing parameter of
+  `(1/D)ℤⁿ` (i.e. `t ≲ D`), which is consistent with `δ` small (`t ≳ 3`, `D ≫ t`) but not
+  discharged numerically here.
+- Gate-level state preparation and circuit semantics remain out of scope; the old theorems are
+  unchanged.

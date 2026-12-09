@@ -506,3 +506,11 @@ open QWEEG
 #print axioms QWEEG.QFT.fiber_sum
 #print axioms QWEEG.QFT.grid_mass_eq
 #print axioms QWEEG.QFT.regImage_eq
+-- Wrap-around piece 4: register pushforward, lift, QFT-law recovery with loss K·δ.
+#print axioms QWEEG.QFT.meas_pi_pushEvent
+#print axioms QWEEG.QFT.jointProb_reg_eq
+#print axioms QWEEG.QFT.sample_eq_lift_add
+#print axioms QWEEG.QFT.dualVec_refl
+#print axioms QWEEG.QFT.dlogEvent_sub_reg
+#print axioms QWEEG.QFT.regev_qft_recover
+#print axioms QWEEG.QFT.regev_qft_recover_union
