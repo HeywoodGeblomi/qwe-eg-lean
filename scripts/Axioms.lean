@@ -60,3 +60,19 @@ open QWEEG
 #print axioms QWEEG.T2_recover_prob_robust
 #print axioms QWEEG.T3_robust_filtering
 #print axioms QWEEG.T3_robust_recovers_dlog
+
+-- M5 / dual-lattice API.
+#print axioms QWEEG.mem_dualLattice
+#print axioms QWEEG.dualLattice_antitone
+#print axioms QWEEG.self_le_flip_dualLattice_dualLattice
+#print axioms QWEEG.self_le_dualLattice_dualLattice_of_flip
+#print axioms QWEEG.dualLattice_dualLattice_of_basis
+#print axioms QWEEG.dualQuotientMk_surjective
+
+-- M5 / discrete-Gaussian layer + discharge.
+#print axioms QWEEG.closeToCoset_of_mem
+#print axioms QWEEG.closeToCoset_mono
+#print axioms QWEEG.gaussianWeight_pos
+#print axioms QWEEG.gaussianWeight_le_one
+#print axioms QWEEG.SamplingModel.goodSample_of_sampling
+#print axioms QWEEG.proxy_of_sampling

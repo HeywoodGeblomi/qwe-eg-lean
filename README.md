@@ -6,7 +6,8 @@ track, alongside [`qwe-lean`](https://github.com/HeywoodGeblomi/qwe-lean). Curre
 state: **M0 scaffold + M1 (T5, encoding soundness) + M2 (T4, resource & error-budget
 inequalities) + M3 (T1, recovery
 correctness relative to the oracle) + M4 (T2 success
-probability + T3 robustness) proved**.
+probability + T3 robustness) + M5 (dual-lattice
+API + discrete-Gaussian discharge of GoodSample) proved**.
 
 ## Stack (mirrors qwe-lean exactly)
 
@@ -74,6 +75,22 @@ All of the above have `#print axioms ⊆ {propext, Classical.choice, Quot.sound}
   **Weakenings:** oracle guarantee stays assumed (M3); `GoodSample` is the proxy `v (xIdx n) = 1`;
   EG's `p/4` factor (conditioning on a short augmented-lattice basis) is left as a separate
   hypothesis, not proved — our robust bound is the clean `1 − C(m,t+1)(1−p)^(t+1)`.
+
+- **M5 / dual-lattice + sampling (`QWEEG/DualLattice.lean`, `QWEEG/Sampling.lean`)**:
+  - Dual lattice on mathlib's `BilinForm.dualSubmodule`: `dualLattice`, `mem_dualLattice`,
+    `dualLattice_antitone`, the `⊆` double-dual (`self_le_flip_dualLattice_dualLattice`,
+    `self_le_dualLattice_dualLattice_of_flip`), the **full** `(L*)*=L` for basis lattices
+    (`dualLattice_dualLattice_of_basis`), and the coset quotient `M ⧸ L*` (`dualQuotient`,
+    `dualQuotientMk_surjective`). All mathlib-backed, proved.
+  - Faithful `GoodSample` = closeness to a dual coset (`CloseToCoset`, `closeToCoset_of_mem/_mono`);
+    `gaussianWeight` with proved `pos`/`≤ 1`.
+  - **Analytic frontier as typed hypotheses** (never `axiom`): `DiscreteGaussianModel` (ρ_s(L),
+    η_ε(L), smoothing bound) and `SamplingModel` (Banaszczyk-type `close` field).
+  - **Discharge theorem** `SamplingModel.goodSample_of_sampling`: the `close` field ⇒ the
+    `QuantumOutputModel.GoodSample` predicate; `proxy_of_sampling` bridges to M4's `modelOf`
+    proxy under an explicit named `hdecode` (rounding) hypothesis.
+  **Honest gap:** discrete Gaussian `ρ_s(L)`/`η_ε(L)`, Banaszczyk tail, and the rounding `hdecode`
+  are *not* derived from mathlib (it lacks them) — they are the crisply-isolated named hypotheses.
 
 ## Core definitions (M0)
 
