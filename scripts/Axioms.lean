@@ -97,3 +97,12 @@ open QWEEG
 #print axioms QWEEG.hdecode_of_structured
 #print axioms QWEEG.proxy_of_sampling_structured
 #print axioms QWEEG.goodSample_roundVec
+
+-- Poisson summation for the Gaussian on Z^n and mass doubling.
+#print axioms QWEEG.theta1_summable
+#print axioms QWEEG.theta1_quarter_le
+#print axioms QWEEG.thetaN_spec
+#print axioms QWEEG.thetaN_quarter_le
+#print axioms QWEEG.rhoSum_eucl
+#print axioms QWEEG.rhoSum_eucl_summable
+#print axioms QWEEG.rhoSum_two_mul_le
