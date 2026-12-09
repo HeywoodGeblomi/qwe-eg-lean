@@ -11,6 +11,11 @@ M3/M4 `GoodSample` predicate from a `SamplingModel`. Frontier update: the discre
 now the **proved** `rhoSum`/`smoothingParam` from `QWEEG.DiscreteGaussian` (so `ρ_s(L) > 0` and
 `η_ε ≥ 0` are theorems, not fields); only summability and the Banaszczyk-type closeness remain named.
 
+**Update (rounding + Banaszczyk):** `hdecode` is discharged in `QWEEG.Rounding`
+(`hdecode_of_structured`, `proxy_of_sampling_structured`), and `close` is a theorem for the
+Gaussian-error model in `QWEEG.Banaszczyk` (`GaussianSamplingModel.toSamplingModel`,
+`goodProb_ge`). The general structure below is kept for backward compatibility.
+
 No `axiom`, no `sorry`, no `native_decide`.
 -/
 

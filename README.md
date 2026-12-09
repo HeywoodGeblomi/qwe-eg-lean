@@ -89,8 +89,9 @@ All of the above have `#print axioms ⊆ {propext, Classical.choice, Quot.sound}
   - **Discharge theorem** `SamplingModel.goodSample_of_sampling`: the `close` field ⇒ the
     `QuantumOutputModel.GoodSample` predicate; `proxy_of_sampling` bridges to M4's `modelOf`
     proxy under an explicit named `hdecode` (rounding) hypothesis.
-  **Honest gap:** discrete Gaussian `ρ_s(L)`/`η_ε(L)`, Banaszczyk tail, and the rounding `hdecode`
-  are *not* derived from mathlib (it lacks them) — they are the crisply-isolated named hypotheses.
+  **Status update:** `hdecode` is now discharged (`QWEEG/Rounding.lean`) and the Banaszczyk tail is
+  proved for `ℤⁿ` (`QWEEG/Poisson.lean`, `QWEEG/Banaszczyk.lean`); see "Closing the analytic gap"
+  below for exactly what was proved and what remains for general lattices.
 
 ## Core definitions (M0)
 
@@ -145,4 +146,45 @@ Proved: `gaussianWeight_pos`, `gaussianWeight_le_one`, `gaussianWeight_zero`, `r
 Non-claims: `pts` is a family of *norms* of lattice points (we don't prove it enumerates a
 `ZLattice`). `smoothingParam` uses `ρ_{1/s}` over the given points, the primal-side stand-in for
 Micciancio–Regev's dual-lattice `ρ_{1/s}(L*∖{0}) ≤ ε`; it is not tied to `dualLattice`. Nothing
-proves `η_ε` is finite or that the set is nonempty for a real lattice. Items (2) and (3) stay open.
+proves `η_ε` is finite or that the set is nonempty for a real lattice. Items (2) and (3) were open after this step; see the next section.
+
+## Closing the analytic gap: rounding + Banaszczyk (`Rounding.lean`, `Poisson.lean`, `Banaszczyk.lean`)
+
+| Item | Before | After |
+|---|---|---|
+| (3) `hdecode` (rounding) in `proxy_of_sampling` | named hypothesis | **discharged.** `hdecode_of_structured` proves it from (i) every coset representative is structured (`c (xIdx n) = 1`) and (ii) `δ < 1` (the packing bound for `ℤ`: distinct integers are at distance `≥ 1`). `proxy_of_sampling_structured` is `proxy_of_sampling` with no `hdecode`. Also proved: nearest-integer rounding `round_eq_of_abs_sub_lt_half`, vector rounding `roundVec_eq_of_norm_sub_lt_half` (sup-distance `< 1/2` ⇒ rounds to exactly `c`), decoding uniqueness under `2δ`-separation `closeToCoset_unique`, and the real-sample bridge `goodSample_roundVec`. (i)/(ii) are explicit preconditions: without them the statement is false. |
+| (2) `SamplingModel.close` (Banaszczyk tail) | named field | **proved for `ℤⁿ`; general lattices reduce to one named inequality.** See below. |
+| (1') full-lattice `summable` | assumed for infinite index | **proved for `ℤⁿ`** (`rhoSum_eucl_summable`; `zLatticeModel` has no assumed field). Still a field for an abstract `pts`. |
+
+**Poisson summation (`Poisson.lean`).** From mathlib's 1-D Gaussian Poisson summation
+`Real.tsum_exp_neg_mul_int_sq` (Fourier self-duality of the Gaussian): `θ(a/4) ≤ 2θ(a)`
+(`theta1_quarter_le`); the `n`-dimensional Euclidean theta sum over `ℤⁿ` is summable and equals
+`θ(a)ⁿ` (`thetaN_spec`, induction over `Fin.consEquiv`); hence **`ρ_{2s}(ℤⁿ) ≤ 2ⁿ ρ_s(ℤⁿ)`**
+(`rhoSum_two_mul_le`).
+
+**Banaszczyk (`Banaszczyk.lean`).** With `farSet n s pts = {x : n·s² < ‖x‖²}` and
+`tailMass n s pts = ρ_s(L \ √n·s·B)`:
+- `tailMass_le_of_doubling` / `banaszczyk_of_doubling`: for **any** family of lattice-point norms
+  satisfying `MassDoubling n s pts` (`ρ_{2s}(L) ≤ 2ⁿ ρ_s(L)` + summability at `2s`),
+  `ρ_s(L \ √n·s·B) ≤ (2e^{-3π/4})ⁿ ρ_s(L) ≤ 2⁻ⁿ ρ_s(L)` (scaling trick with `t = 1/4`).
+- `banaszczyk_Zn`: **`ρ_s(ℤⁿ \ √n·s·B) ≤ 2⁻ⁿ ρ_s(ℤⁿ)` for every `s > 0`, fully proved.**
+- `gaussProb_not_far_ge`: `Pr_{e∼D_{ℤⁿ,s}}[‖e‖₂ ≤ √n·s] ≥ 1 − 2⁻ⁿ`.
+- `GaussianSamplingModel` (sample = `center + e`, `e ∼ D_{ℤⁿ,s}`, no analytic field):
+  `goodProb_ge` (`Pr[CloseToCoset D (√n·s) sample] ≥ 1 − 2⁻ⁿ`), `toSamplingModel` (a
+  `SamplingModel` whose `close` field is **proved**: `sampled` is the typical set `‖e‖₂ ≤ √n·s`),
+  `sampled_prob_ge` (that set has probability `≥ 1 − 2⁻ⁿ`), and `proxy_prob_ge` (end-to-end with
+  the rounding discharge: structured representatives and `√(n+2)·s < 1` ⇒ the M4 `GoodSample`
+  proxy holds with probability `≥ 1 − 2^{-(n+2)}`).
+
+**Honest scope / what remains.**
+- The original `close` field said *every* sample is close. For a Gaussian error that is false
+  (unbounded support), so it is not literally provable. It is replaced by the probabilistic
+  theorem, and `close` holds as a theorem on the typical set, which has probability `≥ 1 − 2⁻ⁿ`.
+  The generic `SamplingModel` structure keeps its field for backward compatibility.
+- The fully proved case is the error lattice `ℤⁿ` (Euclidean norm, centered Gaussian). For a
+  general full-rank lattice `L` the single residue is `MassDoubling n s pts`
+  (`ρ_{2s}(L) ≤ 2ⁿ ρ_s(L)`). It follows from `n`-dimensional Poisson summation over `L`
+  (`ρ_s(L) = sⁿ·det(L*)·ρ_{1/s}(L*)`), which mathlib lacks beyond the separable `ℤⁿ` case.
+- Not done: the shifted-coset bound `ρ_s(L + c) ≤ ρ_s(L)` and the Micciancio–Regev coset tail
+  variant. In the toy proxy, `√(n+2)·s < 1` makes the integer error almost always `0`. That
+  condition is what the integer rounding needs; it does not describe Regev's real-valued regime.

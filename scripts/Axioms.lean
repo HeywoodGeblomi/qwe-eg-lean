@@ -106,3 +106,22 @@ open QWEEG
 #print axioms QWEEG.rhoSum_eucl
 #print axioms QWEEG.rhoSum_eucl_summable
 #print axioms QWEEG.rhoSum_two_mul_le
+
+-- Banaszczyk tail bound and the discharge of SamplingModel.close.
+#print axioms QWEEG.gaussianWeight_le_of_far
+#print axioms QWEEG.two_mul_exp_neg_three_pi_div_four_le
+#print axioms QWEEG.tailMass_le_of_doubling
+#print axioms QWEEG.banaszczyk_of_doubling
+#print axioms QWEEG.DiscreteGaussianModel.banaszczyk
+#print axioms QWEEG.massDoubling_Zn
+#print axioms QWEEG.banaszczyk_Zn
+#print axioms QWEEG.zLatticeModel
+#print axioms QWEEG.gaussProb_mono
+#print axioms QWEEG.gaussProb_not_far_ge
+#print axioms QWEEG.norm_le_eucl
+#print axioms QWEEG.eucl_le_of_not_far
+#print axioms QWEEG.closeToCoset_add_of_not_far
+#print axioms QWEEG.GaussianSamplingModel.goodProb_ge
+#print axioms QWEEG.GaussianSamplingModel.toSamplingModel
+#print axioms QWEEG.GaussianSamplingModel.sampled_prob_ge
+#print axioms QWEEG.GaussianSamplingModel.proxy_prob_ge

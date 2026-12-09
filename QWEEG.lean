@@ -11,6 +11,7 @@ public import QWEEG.DiscreteGaussian
 public import QWEEG.Sampling
 public import QWEEG.Rounding
 public import QWEEG.Poisson
+public import QWEEG.Banaszczyk
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track
@@ -21,7 +22,9 @@ inequalities) + M3 (**T1**, recovery correctness relative to the oracle)
 + M5 (**dual-lattice API** + **discrete-Gaussian discharge** of `GoodSample`)
 + frontier (**real `rhoSum` ρ_s(L)** + smoothing parameter, shrinking the `GoodSample` assumption)
 + rounding (**`hdecode` discharged**: nearest-integer rounding + decoding uniqueness)
-+ Poisson (**Gaussian Poisson summation on ℤⁿ**: `ρ_{2s}(ℤⁿ) ≤ 2ⁿ ρ_s(ℤⁿ)`, full-lattice summability).
++ Poisson (**Gaussian Poisson summation on ℤⁿ**: `ρ_{2s}(ℤⁿ) ≤ 2ⁿ ρ_s(ℤⁿ)`, full-lattice summability)
++ Banaszczyk (**tail bound `ρ_s(ℤⁿ \ √n·s·B) ≤ 2⁻ⁿ ρ_s(ℤⁿ)` proved**; `SamplingModel.close` proved for the
+  Gaussian-error model; general lattices reduce to the named `MassDoubling` inequality).
 See `README.md` for scope and non-claims, and `../qwe-eg-lean-scope/SCOPING.md`
 for the full plan. This is a *verification* track for the classical half of the
 pipeline; it is NOT a classical DLP solver and does NOT model quantum execution.
