@@ -102,7 +102,7 @@ noncomputable def instanceOf {n : ℕ} (S : RecoverySetup G n) {m : ℕ} (ω : F
     intro _ hcount
     refine ⟨S.k, ?_, (T5_encoding_soundness S.a S.x S.g S.k).mpr S.hk⟩
     unfold candidateOf
-    rw [if_pos hcount]
+    rw [ite_eq_left hcount]
 
 /-- **Key bridge.** If there are `≥ ⌈√n⌉+4` good samples, recovery returns exactly `some k`. -/
 theorem recover_eq_of_count {n : ℕ} (S : RecoverySetup G n) {m : ℕ} (ω : Fin m → Bool)
@@ -112,7 +112,7 @@ theorem recover_eq_of_count {n : ℕ} (S : RecoverySetup G n) {m : ℕ} (ω : Fi
   unfold recover
   rw [hc]
   unfold candidateOf
-  rw [if_pos hcount]
+  rw [ite_eq_left hcount]
   exact recoverVec_wVec n S.k
 
 /-- Enough good *runs* ⇒ enough good *samples* (`goodCount` hypothesis of T1). -/
