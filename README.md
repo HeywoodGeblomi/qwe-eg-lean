@@ -315,3 +315,57 @@ specialization of the new theorems, because it measures closeness in the `ℤ`-v
   and proved (`λ = 1`) for integer coset points.
 - `hk : read center = w_k`: what the readout of the true center means. It is definitional for the
   integer instance (`readRound_intVec`).
+
+## The Regev/EG coset, instantiated (`RegevCoset.lean`)
+
+This section discharges both preconditions of `recover_prob_ge` (`hsep` and `hk`) for a
+**real-valued embedding of the DLP relation lattice** `L = relationLattice a x g ⊆ ℤ^{m+2}`.
+
+- **Embedding.** `embed B t u = B·u + t ∈ ℝ^{m+2}`, for any invertible linear `B` (a scaling `R·I`,
+  a basis matrix, …) and offset `t`. The coset set is
+  `regevCoset a x g B t = embed B t '' relationLattice a x g`, and the center is `embed B t (wVec m k)`.
+- **`hk`, proved.** The readout is `readEmbed B t v = round(B⁻¹(v − t))` (inverse basis, then
+  rounding), and `readEmbed_embed : readEmbed B t (embed B t u) = u`. So
+  `read center = wVec m k` holds exactly.
+- **`hsep`, proved with an explicit `λ`.** `embedSep B = ‖B⁻¹‖⁻¹`, and `embedSep_le` /
+  `embed_image_sep` show that distinct embedded points are `≥ ‖B⁻¹‖⁻¹` apart. This uses
+  `‖u − u'‖₂ ≥ 1` for distinct integer vectors and `‖u − u'‖ ≤ ‖B⁻¹‖·‖B(u − u')‖`. For a general
+  `GLattice` coset, coercivity gives `1/√K` (`GLattice.sep_le`). For `ofEquiv B`, the bound
+  `1/√(‖B⁻¹‖²+1) ≤ ‖B⁻¹‖⁻¹` (`inv_sqrtK_le_embedSep`) shows that the operator-norm `λ` is the sharper one.
+- **Membership and T5.** `embed_wVec_mem`: `x = g^k ⇒ center ∈ regevCoset`. `dlog_of_mem` /
+  `dlog_of_model`: conversely, any model with this coset and center has `x = g^k` (T5 plus
+  injectivity of `embed`).
+- **Model.** `regevModel B t a x g L shift hx s hs eps heps`: error `D_{L+shift,s}` over any
+  `GLattice` `L` of rank `n`, with the coset set and center above.
+- **End to end.** `regev_recover`: if `2·√n·s < ‖B⁻¹‖⁻¹`, then
+  `Pr[recoverReal (regevCoset …) (√n·s) (readEmbed B t) sample = some k] ≥ 1 − 2⁻ⁿ·massRatio`.
+  - `_of_shift_mem`: centered or lattice shift gives `≥ 1 − 2⁻ⁿ`;
+  - `_of_mass_ge`: `ρ_s(L+shift) ≥ β·ρ_s(L)` gives `≥ 1 − 2⁻ⁿ/β`.
+- **The general-`S` form** is `embed_recover`, for any coset `embed B t '' S`. The case `B = id`,
+  `t = 0` gives `embed_recover_id`, which has exactly the statement of `recover_prob_ge_int`
+  (`embedSep id = 1`, `readEmbed id 0 = readRound`).
+
+**Remaining hypotheses.**
+- `2·√n·s < ‖B⁻¹‖⁻¹`: the decoding-radius condition, with explicit `λ`.
+- The mass ratio. It is `1` for a centered or lattice shift. Otherwise it is the `β` hypothesis,
+  pending the general-`B` Poisson/smoothing work.
+- `hx : x = g^k`: the model-level fact that `k` is the discrete log being recovered. It is needed
+  only to build the model (so that the center lies in the coset set), and `dlog_of_model` shows
+  that it is forced by any such model anyway.
+- The center being `embed B t (wVec m k)`. This is the definition of the encoding, so it holds by
+  `rfl` in `regevModel`; in `embed_recover` it is the hypothesis `hc`.
+
+**Weakenings relative to the real Regev/EG setting (honest scope).**
+- **Single-sample decoding onto the primal relation lattice.** In Regev/EG the quantum samples lie
+  near points of `L*/ℤ^{d+1}` (the dual lattice mod `ℤ`). `L`, and then `w_k` as a short vector in
+  `L`, are recovered from many samples by lattice reduction. Here one sample is modeled as
+  `embed(w_k) + e` and decoded onto the embedded **primal** relation lattice: this is the M4
+  `GoodSample` abstraction made real-valued. The multi-sample reduction step is still the LLL/BKZ
+  oracle hypothesis in `Recovery.lean` (`RecoveryInstance.guarantee`). The dual-coset geometry is
+  not modeled here.
+- **Conservative spacing.** `λ = ‖B⁻¹‖⁻¹` lower-bounds the minimum distance of all of
+  `B·ℤ^{m+2}`, not of the sparser `B·L`. It is valid but can be far from `λ₁(B·L)`. It uses no group
+  structure beyond T5.
+- **No coupling between `B` and the error lattice.** The error is `D_{L+shift,s}` over an arbitrary
+  `GLattice` `L` of rank `n`. The theorem does not require the error lattice to be the specific
+  one the quantum circuit induces.
