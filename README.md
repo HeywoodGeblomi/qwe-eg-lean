@@ -751,12 +751,9 @@ piece by piece. Everything is proved; hypotheses are stated explicitly.
   Gaussian register state, post-processed on their centered lifts, recover a valid discrete log.
 
 **Remaining gaps (honest).**
-- **`L* = ℤⁿ` only.** The register state is a Gaussian on `ℤⁿ` with no oracle/coset structure,
-  so its QFT law lives near `ℤⁿ/ℤⁿ`, and the final theorems require `dualVec M.B = intVec`
-  (`L* = ℤⁿ`, e.g. `B = id`, one class). For a nontrivial DLP relation lattice `L = Bℤⁿ`, the
-  state must be the post-oracle coset state `∝ ρ_t(v)·1[v ∈ L + v₀]` (mod `D`), whose QFT law sits
-  near `L*/ℤⁿ`. Modelling that state and redoing pieces 2–3 over `L*` (with `poissonFor_general`)
-  is not done here.
+- **`L* = ℤⁿ` only (for this section's final theorems).** `regev_qft_recover`/`_union` require
+  `dualVec M.B = intVec`. The coset generalization to `L = Bℤⁿ` is in the next section
+  (`QFTCoset.lean`), under the explicit, much weaker hypothesis `D·L* ⊆ ℤⁿ`.
 - **`ℤⁿ`-invariance of the post-processing (`hinv`) is an explicit hypothesis**, not derived from
   `ProbReductionOracle.spec`; it holds for any reduction that reads samples only mod `ℤⁿ`.
 - `hgrid : IsSmooth M.P ε' M.s` (grid smoothing of `(1/D)ℤⁿ` at `s = 1/(√2 t)`) is carried over
@@ -765,3 +762,44 @@ piece by piece. Everything is proved; hypotheses are stated explicitly.
   discharged numerically here.
 - Gate-level state preparation and circuit semantics remain out of scope; the old theorems are
   unchanged.
+
+## Coset state over `L = Bℤⁿ` and `L*` (`QFTCoset.lean`)
+
+Generalizes the QFT transfer from `L* = ℤⁿ` to an integral lattice `L = Bℤⁿ`
+(`IsIntegral B`) and its dual `L*`. Every new hypothesis is explicit.
+
+**Piece 1: the periodized coset state, its collapse, and the `L*` form.**
+- `cosetPer B t v₀ x = ∑_{y ∈ ℤⁿ} 1[y ∈ L+v₀ ∧ y ≡ x (mod D)]·ρ_t(y)`, where `InCoset B v₀ y` means
+  `∃ z, y = Bz + v₀`, `v₀ ∈ ℤⁿ` and `ρ_t = gaussZ t`.
+- `dftN_cosetPer` (the collapse, **no** `Dℤⁿ ⊆ L` needed):
+  `dftN Ψ_per(u) = ∑_{y∈L+v₀} ρ_t(y)·e^{−2πi⟨y, ũ/D⟩}`.
+- Abstract finite Fourier layer. `SubEnum` is an injective enumeration `ξ : Fin N → (ZMod D)ⁿ`
+  of a subgroup `Ξ`, closed under translation, with annihilator `annih = Ξ^⊥`.
+  - `sum_char_annih`: `∑_j χ(ξ_j·y) = N·[y ∈ Ξ^⊥]`.
+  - `cut v Ψ = 1_{v+Ξ^⊥}·Ψ`.
+  - `dftN_cut`: `dftN(cut v Ψ)(u) = (1/N)∑_j χ(−ξ_j·v)·dftN Ψ(u − ξ_j)`.
+- Lattice instance (`latEnum`). It uses the explicit hypothesis **`DualDiv B D` : `D·L* ⊆ ℤⁿ`**
+  (equivalently `Dℤⁿ ⊆ L`), which is much weaker than `hdual` (`L* = ℤⁿ`).
+  - Definition: `ξ_j = D·B^{-T}(reps j) mod D`, with one point per class of `L*/ℤⁿ`, so
+    `N = |det B|` (`card_reps_eq_det`).
+  - `latEnum_annih_iff`: `π(y) ∈ Ξ^⊥ ↔ y ∈ L`. The proof uses `L** = L`.
+  - `latEnum_phase`: `χ(−ξ_j·πv₀) = e^{−2πi⟨B^{-T}reps j, v₀⟩}`.
+- `cosetPer_eq_cut`: under `DualDiv`, `Ψ_per^{L+v₀} = cut (πv₀) Ψ_per^{ℤⁿ}`.
+- `dftN_cosetPer_dual` (the general-`B` Poisson form over `L*`):
+  `dftN Ψ_per^{L+v₀}(u) = (tⁿ/|det B|)·∑_j e^{−2πi⟨B^{-T}reps j, v₀⟩}·∑_{w∈ℤⁿ} exp(−πt²‖w − (u−ξ_j)~/D‖²)`.
+  This is a sum over the `|det B|` classes `ξ_j/D + ℤⁿ` of `L*/ℤⁿ`.
+
+**Piece 2: averaging over `v₀ ∈ ℤⁿ/L`, which traces out the oracle register.**
+- `avgInt_eq` (the cross terms cancel exactly):
+  `∑_v |dftN(cut v Ψ)(u)|² = (Dⁿ/N²)·∑_j |dftN Ψ(u − ξ_j)|²`.
+  Every cross term with `ξ_j ≠ ξ_k` cancels, i.e. `w₁ − w₂ ∉ ℤⁿ` (`sum_char_pair`).
+- `measAvg_eq`: the averaged QFT law equals `shiftAvg (measPn Ψ)`, where
+  `shiftAvg p u = (1/N)∑_j p(u − ξ_j)`.
+- `tvDist_shiftAvg_le`: TV contracts under the `Ξ`-mixture (convexity). This carries the
+  truncation step and the remaining `ℤⁿ`-shift cross terms (the `tvDist_cross_1d` terms inside
+  `deltaQFT`).
+- `tvDist_avg_ref`: `TV(measAvg Ψ_trunc, shiftAvg pRef) ≤ deltaQFT n D t`.
+  - The `v`-sum runs over all `v ∈ (ZMod D)ⁿ`. Each class of `ℤⁿ/L ≅ (ZMod D)ⁿ/Ξ^⊥` is counted
+    `|Ξ^⊥|` times, which is a uniform weight.
+  - Each `v` gets weight `‖cut v Ψ‖²`, which is exactly the law after tracing out the oracle
+    register.

@@ -514,3 +514,23 @@ open QWEEG
 #print axioms QWEEG.QFT.dlogEvent_sub_reg
 #print axioms QWEEG.QFT.regev_qft_recover
 #print axioms QWEEG.QFT.regev_qft_recover_union
+-- Coset generalization, piece 1: subgroup enumeration Ξ, coset cut, L = B·ℤⁿ coset state, collapse, L* form.
+#print axioms QWEEG.QFT.sum_char_dot
+#print axioms QWEEG.QFT.SubEnum.sum_char_annih
+#print axioms QWEEG.QFT.SubEnum.dftN_cut
+#print axioms QWEEG.QFT.DualDiv.modVec_idx_eq_iff
+#print axioms QWEEG.QFT.latEnum
+#print axioms QWEEG.QFT.latEnum_annih_iff
+#print axioms QWEEG.QFT.latEnum_phase
+#print axioms QWEEG.QFT.summable_gaussZ
+#print axioms QWEEG.QFT.psiPer_fiber
+#print axioms QWEEG.QFT.dftN_cosetPer
+#print axioms QWEEG.QFT.cosetPer_eq_cut
+#print axioms QWEEG.QFT.dftN_cosetPer_dual
+-- Coset generalization, piece 2: averaging over v₀ (cross terms cancel), TV contraction, δ.
+#print axioms QWEEG.QFT.SubEnum.sum_char_pair
+#print axioms QWEEG.QFT.SubEnum.avgInt_eq
+#print axioms QWEEG.QFT.SubEnum.shiftAvg_sum
+#print axioms QWEEG.QFT.SubEnum.tvDist_shiftAvg_le
+#print axioms QWEEG.QFT.SubEnum.measAvg_eq
+#print axioms QWEEG.QFT.tvDist_avg_ref
