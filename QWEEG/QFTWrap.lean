@@ -254,4 +254,168 @@ theorem tvDist_measPn_trunc_per {t : ℝ} (ht : 0 < t) :
 
 end States
 
+/-! ## Piece 2: exact Poisson rewrite of `dftN Ψ_per` -/
+
+section Poisson
+
+open Real Complex
+
+variable {D : ℕ} [NeZero D]
+
+theorem summable_gauss_int {t : ℝ} (ht : 0 < t) :
+    Summable (fun x : ℤ => gaussianWeight t (x : ℝ)) := by
+  simpa using summable_gauss_shiftD (D := 1) ht 0
+
+theorem norm_stdAddChar (j : ZMod D) : ‖ZMod.stdAddChar j‖ = 1 := by
+  rw [ZMod.stdAddChar_apply, Circle.norm_coe]
+
+/-- **Unfolding:** the register DFT of the periodized 1-D Gaussian is the full-lattice
+character sum `∑_{x∈ℤ} ρ_t(x)·χ(−x·u)`. -/
+theorem dft1_psiPer_unfold {t : ℝ} (ht : 0 < t) (u : ZMod D) :
+    ∑ v : ZMod D, ZMod.stdAddChar (-(v * u)) *
+        ((∑' z : ℤ, gaussianWeight t ((v.valMinAbs : ℝ) + (D : ℝ) * (z : ℝ)) : ℝ) : ℂ)
+      = ∑' x : ℤ, ((gaussianWeight t (x : ℝ) : ℝ) : ℂ) *
+          ZMod.stdAddChar (-((x : ZMod D) * u)) := by
+  classical
+  set h : ℤ → ℂ := fun x =>
+    ((gaussianWeight t (x : ℝ) : ℝ) : ℂ) * ZMod.stdAddChar (-((x : ZMod D) * u)) with hh
+  set H : ZMod D → ℤ → ℂ := fun v x => if (x : ZMod D) = v then h x else 0 with hH
+  have hsum : ∀ v, Summable (H v) := by
+    intro v
+    refine Summable.of_norm_bounded (summable_gauss_int ht) (fun x => ?_)
+    simp only [H, h]
+    split_ifs
+    · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (gaussianWeight_pos _ _),
+        norm_stdAddChar, mul_one]
+    · rw [norm_zero]; exact (gaussianWeight_pos _ _).le
+  have hv : ∀ v : ZMod D,
+      ∑' z : ℤ, ((gaussianWeight t ((v.valMinAbs : ℝ) + (D : ℝ) * (z : ℝ)) : ℝ) : ℂ) *
+        ZMod.stdAddChar (-(v * u)) = ∑' x, H v x := by
+    intro v
+    have hinj : Function.Injective (fun z : ℤ => v.valMinAbs + (D : ℤ) * z) := by
+      intro a b hab
+      have hD : (D : ℤ) ≠ 0 := by exact_mod_cast NeZero.ne D
+      exact mul_left_cancel₀ hD (by simpa using hab)
+    have hsupp : Function.support (H v) ⊆ Set.range (fun z : ℤ => v.valMinAbs + (D : ℤ) * z) := by
+      intro x hx
+      simp only [Function.mem_support, H] at hx
+      split_ifs at hx with hxv
+      · have hc : ((v.valMinAbs : ℤ) : ZMod D) = (x : ZMod D) := by rw [ZMod.coe_valMinAbs, hxv]
+        obtain ⟨c, hc⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp hc
+        exact ⟨c, by simp only; linarith⟩
+      · exact absurd rfl hx
+    rw [← hinj.tsum_eq hsupp]
+    refine tsum_congr (fun z => ?_)
+    have hcast : (((v.valMinAbs + (D : ℤ) * z : ℤ)) : ZMod D) = v := by
+      push_cast; simp
+    simp only [H, h, hcast, ite_true]
+    push_cast
+    rfl
+  calc ∑ v : ZMod D, ZMod.stdAddChar (-(v * u)) *
+        ((∑' z : ℤ, gaussianWeight t ((v.valMinAbs : ℝ) + (D : ℝ) * (z : ℝ)) : ℝ) : ℂ)
+      = ∑ v : ZMod D, ∑' z : ℤ,
+          ((gaussianWeight t ((v.valMinAbs : ℝ) + (D : ℝ) * (z : ℝ)) : ℝ) : ℂ) *
+            ZMod.stdAddChar (-(v * u)) := by
+        refine Finset.sum_congr rfl (fun v _ => ?_)
+        rw [Complex.ofReal_tsum, ← tsum_mul_left]
+        exact tsum_congr (fun z => mul_comm _ _)
+    _ = ∑ v : ZMod D, ∑' x, H v x := Finset.sum_congr rfl (fun v _ => hv v)
+    _ = ∑' x, ∑ v : ZMod D, H v x := (Summable.tsum_finsetSum (fun v _ => hsum v)).symm
+    _ = ∑' x, h x := tsum_congr (fun x => by simp [H])
+
+/-- **Exact 1-D Poisson rewrite** of the full-lattice character sum:
+`∑_{x∈ℤ} ρ_t(x)·χ(−x·u) = t · ∑_{k∈ℤ} ρ_{1/t}(k − ũ/D)`, `ũ = u.valMinAbs`. -/
+theorem tsum_gauss_char_poisson {t : ℝ} (ht : 0 < t) (u : ZMod D) :
+    ∑' x : ℤ, ((gaussianWeight t (x : ℝ) : ℝ) : ℂ) * ZMod.stdAddChar (-((x : ZMod D) * u))
+      = (t : ℂ) * ((∑' k : ℤ, gaussianWeight (1 / t) ((k : ℝ) - (u.valMinAbs : ℝ) / D) : ℝ) : ℂ) := by
+  have hD : (0 : ℝ) < D := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
+  have hP := poisson_shift_1d (s := 1 / t) (by positivity) (-(u.valMinAbs : ℝ) / D)
+  have hL : ∀ x : ℤ, ((gaussianWeight t (x : ℝ) : ℝ) : ℂ) *
+      ZMod.stdAddChar (-((x : ZMod D) * u)) =
+      Complex.exp (2 * π * I * ((-(u.valMinAbs : ℝ) / D : ℝ) : ℂ) * x) *
+        (Real.exp (-π * (1 / t) ^ 2 * (x : ℝ) ^ 2) : ℂ) := by
+    intro x
+    have hc : -((x : ZMod D) * u) = ((-(x * u.valMinAbs) : ℤ) : ZMod D) := by
+      simp [ZMod.coe_valMinAbs]
+    rw [hc, ZMod.stdAddChar_coe, mul_comm, gaussianWeight]
+    congr 1
+    · congr 1; push_cast; field_simp
+    · congr 2; field_simp
+  have hR : ∀ k : ℤ, (Real.exp (-π * ((k : ℝ) + (-(u.valMinAbs : ℝ) / D)) ^ 2 / (1 / t) ^ 2) : ℂ)
+      = ((gaussianWeight (1 / t) ((k : ℝ) - (u.valMinAbs : ℝ) / D) : ℝ) : ℂ) := by
+    intro k; rw [gaussianWeight]; congr 3; ring
+  have ht0 : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht.ne'
+  calc ∑' x : ℤ, ((gaussianWeight t (x : ℝ) : ℝ) : ℂ) * ZMod.stdAddChar (-((x : ZMod D) * u))
+      = ∑' w : ℤ, Complex.exp (2 * π * I * ((-(u.valMinAbs : ℝ) / D : ℝ) : ℂ) * w) *
+          (Real.exp (-π * (1 / t) ^ 2 * (w : ℝ) ^ 2) : ℂ) := tsum_congr hL
+    _ = (t : ℂ) * (((1 / t : ℝ) : ℂ) * ∑' w : ℤ,
+          Complex.exp (2 * π * I * ((-(u.valMinAbs : ℝ) / D : ℝ) : ℂ) * w) *
+            (Real.exp (-π * (1 / t) ^ 2 * (w : ℝ) ^ 2) : ℂ)) := by
+        rw [← mul_assoc, show (t : ℂ) * ((1 / t : ℝ) : ℂ) = 1 by push_cast; field_simp, one_mul]
+    _ = (t : ℂ) * ∑' k : ℤ,
+          (Real.exp (-π * ((k : ℝ) + (-(u.valMinAbs : ℝ) / D)) ^ 2 / (1 / t) ^ 2) : ℂ) := by
+        rw [← hP]
+    _ = _ := by rw [Complex.ofReal_tsum]; exact congrArg _ (tsum_congr hR)
+
+/-- 1-D register DFT of the periodized Gaussian, exact: `t · ∑_{k∈ℤ} ρ_{1/t}(k − ũ/D)`. -/
+theorem dft1_psiPer_poisson {t : ℝ} (ht : 0 < t) (u : ZMod D) :
+    ∑ v : ZMod D, ZMod.stdAddChar (-(v * u)) *
+        ((∑' z : ℤ, gaussianWeight t ((v.valMinAbs : ℝ) + (D : ℝ) * (z : ℝ)) : ℝ) : ℂ)
+      = (t : ℂ) * ((∑' k : ℤ, gaussianWeight (1 / t) ((k : ℝ) - (u.valMinAbs : ℝ) / D) : ℝ) : ℂ) :=
+  (dft1_psiPer_unfold ht u).trans (tsum_gauss_char_poisson ht u)
+
+/-- The register DFT of a product state is the product of the 1-D DFTs. -/
+theorem dftN_prod {n : ℕ} (f : ZMod D → ℂ) (u : Fin n → ZMod D) :
+    dftN (fun v : Fin n → ZMod D => ∏ i, f (v i)) u =
+      ∏ i, ∑ v : ZMod D, ZMod.stdAddChar (-(v * u i)) * f v := by
+  rw [dftN_apply, Finset.prod_univ_sum, Fintype.piFinset_univ]
+  refine Finset.sum_congr rfl (fun v _ => ?_)
+  rw [Finset.prod_mul_distrib]
+
+/-- **Piece 2 (exact Poisson rewrite, product form).**
+`dftN Ψ_per (u) = tⁿ · ∏ᵢ ∑_{k∈ℤ} ρ_{1/t}(k − ũᵢ/D)`. -/
+theorem dftN_psiPer_poisson {n : ℕ} {t : ℝ} (ht : 0 < t) (u : Fin n → ZMod D) :
+    dftN (psiPer t) u = (t : ℂ) ^ n *
+      ∏ i, ((∑' k : ℤ, gaussianWeight (1 / t) ((k : ℝ) - ((u i).valMinAbs : ℝ) / D) : ℝ) : ℂ) := by
+  have hF : (psiPer t : (Fin n → ZMod D) → ℂ) = fun v => ∏ i,
+      (fun w : ZMod D => ((∑' z : ℤ, gaussianWeight t ((w.valMinAbs : ℝ) + (D : ℝ) * (z : ℝ)) : ℝ) : ℂ))
+        (v i) := rfl
+  rw [hF]
+  have h2 := dftN_prod (D := D) (n := n)
+    (fun w : ZMod D => ((∑' z : ℤ, gaussianWeight t ((w.valMinAbs : ℝ) + (D : ℝ) * (z : ℝ)) : ℝ) : ℂ)) u
+  rw [h2]
+  simp only [dft1_psiPer_poisson ht, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin]
+
+/-- **Piece 2 (exact Poisson rewrite, lattice-sum form).** The register DFT of `Ψ_per` is exactly
+the dual Gaussian `ρ_{1/t}` summed over `L* = ℤⁿ`, evaluated at the grid point `ũ/D`:
+`dftN Ψ_per (u) = tⁿ · ∑_{w∈ℤⁿ} exp(−π t² ‖w − ũ/D‖²)`. -/
+theorem dftN_psiPer_lattice {n : ℕ} {t : ℝ} (ht : 0 < t) (u : Fin n → ZMod D) :
+    dftN (psiPer t) u = (t : ℂ) ^ n *
+      ((∑' w : Fin n → ℤ,
+        Real.exp (-π * t ^ 2 * ∑ i, ((w i : ℝ) - ((u i).valMinAbs : ℝ) / D) ^ 2) : ℝ) : ℂ) := by
+  rw [dftN_psiPer_poisson ht]
+  congr 1
+  set f : Fin n → ℤ → ℂ := fun i k =>
+    ((gaussianWeight (1 / t) ((k : ℝ) - ((u i).valMinAbs : ℝ) / D) : ℝ) : ℂ)
+  have hf : ∀ i, Summable (fun k => ‖f i k‖) := fun i =>
+    (summable_shift_1d (by positivity : 0 < 1 / t) (-(((u i).valMinAbs : ℝ) / D))).congr
+      fun k => by
+        simp only [f, Complex.norm_real, Real.norm_eq_abs, gaussianWeight, Real.abs_exp]
+        congr 1
+  calc ∏ i, ((∑' k : ℤ, gaussianWeight (1 / t) ((k : ℝ) - ((u i).valMinAbs : ℝ) / D) : ℝ) : ℂ)
+      = ∏ i, ∑' k, f i k :=
+        Finset.prod_congr rfl (fun i _ => Complex.ofReal_tsum _)
+    _ = ∑' w : Fin n → ℤ, ∏ i, f i (w i) := (tsum_pi_prod f hf).2.symm
+    _ = _ := by
+      rw [Complex.ofReal_tsum]
+      refine tsum_congr (fun w => ?_)
+      simp only [f, gaussianWeight, ← Complex.ofReal_prod, ← Real.exp_sum]
+      congr 2
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      field_simp
+
+end Poisson
+
 end QWEEG.QFT

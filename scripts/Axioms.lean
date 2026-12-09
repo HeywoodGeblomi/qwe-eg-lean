@@ -485,3 +485,10 @@ open QWEEG
 #print axioms QWEEG.QFT.tvDist_measPn_le
 #print axioms QWEEG.QFT.psiPer_eq_tsum
 #print axioms QWEEG.QFT.tvDist_measPn_trunc_per
+-- Wrap-around piece 2: exact Poisson rewrite of dftN Ψ_per.
+#print axioms QWEEG.QFT.dft1_psiPer_unfold
+#print axioms QWEEG.QFT.tsum_gauss_char_poisson
+#print axioms QWEEG.QFT.dft1_psiPer_poisson
+#print axioms QWEEG.QFT.dftN_prod
+#print axioms QWEEG.QFT.dftN_psiPer_poisson
+#print axioms QWEEG.QFT.dftN_psiPer_lattice

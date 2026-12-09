@@ -688,3 +688,16 @@ piece by piece. Everything is proved; hypotheses are stated explicitly.
   `TV(measPn Ψ_trunc, measPn Ψ_per) ≤ 2‖Ψ_trunc − Ψ_per‖₂/‖Ψ_per‖₂` (for `t > 0`).
 - Note: the step-1 state `gaussAmp`/`gaussAmpN` (uncentered `v.val`) is kept unchanged; the
   wrap-around analysis uses the centered `psiTrunc`.
+
+**Piece 2 — exact Poisson rewrite of `dftN Ψ_per`.**
+- `dft1_psiPer_unfold`: unfolding the `D·ℤ` periodization against the register character,
+  `∑_{v∈ℤ/D} χ(−v·u)·∑_z ρ_t(ṽ + D z) = ∑_{x∈ℤ} ρ_t(x)·χ(−x·u)` (bijection `ℤ/D × ℤ ≅ ℤ`, done by
+  `Function.Injective.tsum_eq` on each residue class and a finite/infinite sum swap).
+- `tsum_gauss_char_poisson` (modulated Poisson, from `poisson_shift_1d` with `s = 1/t`,
+  `c = −ũ/D`): `∑_{x∈ℤ} ρ_t(x)·χ(−x·u) = t·∑_{k∈ℤ} ρ_{1/t}(k − ũ/D)`.
+- `dftN_prod` (DFT of a product state is the product of 1-D DFTs) and
+  `dftN_psiPer_poisson`: `dftN Ψ_per (u) = tⁿ·∏ᵢ ∑_{k∈ℤ} ρ_{1/t}(k − ũᵢ/D)`;
+  `dftN_psiPer_lattice`: `dftN Ψ_per (u) = tⁿ·∑_{w∈ℤⁿ} exp(−π t²‖w − ũ/D‖²)` — the dual Gaussian
+  `ρ_{1/t}` summed over `L* = ℤⁿ`, evaluated at the grid point `ũ/D`. This is exact (no error term).
+- Scope: the register state is a Gaussian on `ℤⁿ`, so the primal lattice is `ℤⁿ` and `L* = ℤⁿ`
+  (one dual class). A general `B·ℤⁿ` primal state is not modelled here.
