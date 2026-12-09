@@ -623,6 +623,104 @@ theorem dftN_cosetPer_dual {t : ℝ} (ht : 0 < t) (v₀ : Fin n → ℤ) (u : Fi
   rw [latEnum_phase hD hB hreps j v₀, dftN_psiPer_lattice ht]
   ring
 
+
+/-- `D·L* ⊆ ℤⁿ` in coordinates: `(B^{-T}w)ᵢ = (D·B^{-T}w)ᵢ / D`. -/
+theorem dualVec_coord (w : Fin n → ℤ) (i : Fin n) :
+    (dualVec B w).ofLp i = (hD.idx w i : ℝ) / D := by
+  have hD0 : (D : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne D
+  have h := congrArg (fun x : Euc n => x.ofLp i) (hD.idx_spec w)
+  simp only [PiLp.smul_apply, smul_eq_mul, intVec_apply] at h
+  rw [← h]; field_simp
+
+/-- The bijection `Fin N × ℤⁿ ≃ ℤⁿ`, `(j, z) ↦ reps j + Bᵀz` (classes of `L*/ℤⁿ` times `ℤⁿ`). -/
+noncomputable def classEquivZ : Fin N × (Fin n → ℤ) ≃ (Fin n → ℤ) :=
+  Equiv.ofBijective (fun q => reps q.1 + hB.dualIdx q.2) (by
+    constructor
+    · rintro ⟨j, z⟩ ⟨j', z'⟩ h
+      simp only at h
+      have hj : j = j' := reps_eq_of_mem hB hreps ⟨z' - z, by
+        rw [map_sub]; linear_combination -h⟩
+      subst hj
+      have hz : hB.dualIdx z = hB.dualIdx z' := add_left_cancel h
+      rw [hB.dualIdx_injective hz]
+    · intro w
+      obtain ⟨j, ⟨z, hz⟩, _⟩ := hreps w
+      exact ⟨(j, z), by simp only; rw [hz]; abel⟩)
+
+include hD hB hreps in
+/-- **General-`B` Poisson form, a single sum over `L*`.** Under `D·L* ⊆ ℤⁿ`:
+`dftN Ψ_per^{L+v₀}(u) = (tⁿ/|det B|)·∑_{w∈ℤⁿ} e^{−2πi⟨B^{-T}w, v₀⟩}·ρ_{1/t}(B^{-T}w − ũ/D)`,
+i.e. the modulated Poisson sum over the dual lattice `L* = B^{-T}ℤⁿ`. -/
+theorem dftN_cosetPer_Lstar {t : ℝ} (ht : 0 < t) (v₀ : Fin n → ℤ) (u : Fin n → ZMod D) :
+    dftN (cosetPer B t v₀) u = ((t : ℂ) ^ n / (absDet B : ℂ)) *
+      ∑' w : Fin n → ℤ, Complex.exp (-(2 * π * Complex.I *
+          (inner ℝ (dualVec B w) (intVec v₀) : ℝ))) *
+        ((gaussianWeight (1 / t) ‖dualVec B w - liftReg u‖ : ℝ) : ℂ) := by
+  have hD0 : (D : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne D
+  set Φ : (Fin n → ℤ) → ℂ := fun w => Complex.exp (-(2 * π * Complex.I *
+      (inner ℝ (dualVec B w) (intVec v₀) : ℝ))) *
+    ((gaussianWeight (1 / t) ‖dualVec B w - liftReg u‖ : ℝ) : ℂ) with hΦ
+  have hsumΦ : Summable Φ := by
+    refine Summable.of_norm_bounded
+      ((dualLat B).summable_mass (by positivity : (1 / t) ≠ 0) (-liftReg u)) (fun w => ?_)
+    rw [hΦ, norm_mul, Complex.norm_exp, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (gaussianWeight_pos _ _), dualLat_phi, ← sub_eq_add_neg]
+    have : (-(2 * π * Complex.I * (inner ℝ (dualVec B w) (intVec v₀) : ℝ) : ℂ)).re = 0 := by
+      simp
+    rw [this, Real.exp_zero, one_mul]
+  rw [dftN_cosetPer_dual hD hB hreps ht]
+  congr 1
+  have hs1 : Summable (fun q => Φ (classEquivZ hB hreps q)) :=
+    (classEquivZ hB hreps).summable_iff.mpr hsumΦ
+  rw [← (classEquivZ hB hreps).tsum_eq Φ,
+    Summable.tsum_prod' (f := fun q => Φ (classEquivZ hB hreps q)) hs1
+      (fun j => hs1.comp_injective (Prod.mk_right_injective j)), tsum_fintype]
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  -- the centered representative of `u − ξ_j` differs from `ũ − r_j` by `D·k`
+  set r := hD.idx (reps j) with hr
+  have hk : ∀ i, ∃ k : ℤ, (((u - (latEnum hD hB hreps).ξ j) i).valMinAbs : ℤ)
+      = (u i).valMinAbs - r i - (D : ℤ) * k := by
+    intro i
+    have h1 : (((u i).valMinAbs - r i : ℤ) : ZMod D) =
+        ((((u - (latEnum hD hB hreps).ξ j) i).valMinAbs : ℤ) : ZMod D) := by
+      rw [ZMod.coe_valMinAbs, latEnum_xi]
+      push_cast
+      rw [← hr]
+      rfl
+    obtain ⟨c, hc⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp h1
+    exact ⟨-c, by linarith⟩
+  choose k hk using hk
+  rw [Complex.ofReal_tsum, ← tsum_mul_left]
+  rw [← (Equiv.subRight k).tsum_eq]
+  have hsub : ∀ w, (Equiv.subRight k) w = w - k := fun w => rfl
+  refine tsum_congr (fun w => ?_)
+  simp only [hsub, hΦ, classEquivZ, Equiv.ofBijective_apply]
+  congr 1
+  · -- phase: `⟨Bᵀz, v₀⟩ ∈ ℤ`
+    rw [dualVec_add, hB.dualVec_dualIdx, inner_add_left, inner_intVec]
+    push_cast
+    rw [mul_add, neg_add, Complex.exp_add]
+    have : Complex.exp (-(2 * π * Complex.I * ((∑ i, w i * v₀ i : ℤ) : ℂ))) = 1 := by
+      rw [show -(2 * (π : ℂ) * Complex.I * ((∑ i, w i * v₀ i : ℤ) : ℂ)) =
+          ((-(∑ i, w i * v₀ i) : ℤ) : ℂ) * (2 * π * Complex.I) by push_cast; ring]
+      exact Complex.exp_int_mul_two_pi_mul_I _
+    push_cast at this
+    rw [this, mul_one]
+  · -- Gaussian: `‖B^{-T}(reps j + Bᵀz) − ũ/D‖² = ∑ᵢ (wᵢ − (u−ξ_j)~ᵢ/D)²`
+    congr 1
+    rw [gaussianWeight, EuclideanSpace.real_norm_sq_eq]
+    congr 1
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_div]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [PiLp.sub_apply, dualVec_coord hD, hD.idx_add, hD.idx_dualIdx hB, ← hr]
+    have hki : ((((u i - (latEnum hD hB hreps).ξ j i)).valMinAbs : ℤ) : ℝ)
+        = ((u i).valMinAbs : ℝ) - (r i : ℝ) - (D : ℝ) * (k i : ℝ) := by exact_mod_cast hk i
+    simp only [liftReg, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    rw [hki]
+    push_cast
+    field_simp
+    ring
+
 end CosetState
 
 /-! ## Piece 2: averaging over `v₀ ∈ ℤⁿ/L` and the explicit `δ` -/

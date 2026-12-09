@@ -546,3 +546,7 @@ open QWEEG
 #print axioms QWEEG.QFT.dlogEvent_sub_regB
 #print axioms QWEEG.QFT.regev_qft_recover_coset
 #print axioms QWEEG.QFT.regev_qft_recover_coset_union
+-- Coset generalization, piece 1 addendum: single-sum L* Poisson form.
+#print axioms QWEEG.QFT.dualVec_coord
+#print axioms QWEEG.QFT.classEquivZ
+#print axioms QWEEG.QFT.dftN_cosetPer_Lstar

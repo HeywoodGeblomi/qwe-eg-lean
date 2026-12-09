@@ -788,6 +788,10 @@ Generalizes the QFT transfer from `L* = ℤⁿ` to an integral lattice `L = Bℤ
 - `dftN_cosetPer_dual` (the general-`B` Poisson form over `L*`):
   `dftN Ψ_per^{L+v₀}(u) = (tⁿ/|det B|)·∑_j e^{−2πi⟨B^{-T}reps j, v₀⟩}·∑_{w∈ℤⁿ} exp(−πt²‖w − (u−ξ_j)~/D‖²)`.
   This is a sum over the `|det B|` classes `ξ_j/D + ℤⁿ` of `L*/ℤⁿ`.
+- `dftN_cosetPer_Lstar` (the same identity as one modulated Poisson sum over `L*`):
+  `dftN Ψ_per^{L+v₀}(u) = (tⁿ/|det B|)·∑_{w∈ℤⁿ} e^{−2πi⟨B^{-T}w, v₀⟩}·ρ_{1/t}(‖B^{-T}w − ũ/D‖)`.
+  It is obtained by reindexing through the bijection `classEquivZ : Fin N × ℤⁿ ≃ ℤⁿ`,
+  `(j, z) ↦ reps j + Bᵀz`.
 
 **Piece 2: averaging over `v₀ ∈ ℤⁿ/L`, which traces out the oracle register.**
 - `avgInt_eq` (the cross terms cancel exactly):
@@ -831,8 +835,6 @@ Generalizes the QFT transfer from `L* = ℤⁿ` to an integral lattice `L = Bℤ
   - A **`DualDiv`-free** modulated general-`B` Poisson formula is not derived. The repo's
     `PoissonFor B` covers only a real shift without modulation. The `L*` form
     `dftN_cosetPer_dual` goes through the finite route under `DualDiv`.
-  - `dftN_cosetPer_dual` is written as a sum over class representatives `j` and `w ∈ ℤⁿ`. It is
-    not reindexed into a single sum over `w* ∈ L*` (a pure bijection `Fin N × ℤⁿ ≃ ℤⁿ`).
 - **The fixed-`v₀` bound** (via the off-zero dual tail `ρ_{1/t}(L*∖{0})`) is not done. Only
   the `v₀`-averaged law, with the oracle register traced out, is bounded.
 - In `measAvg`, the truncated coset state is `1_{πv₀+L mod D}·Ψ_trunc`. That is the cut of the
