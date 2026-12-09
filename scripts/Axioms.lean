@@ -644,3 +644,20 @@ open QWEEG
 #print axioms QWEEG.tvDist_regLawG_measAvgL'
 #print axioms QWEEG.regev_qft_recover_margin'
 #print axioms QWEEG.regev_qft_recover_margin_union'
+-- Explicit relation-lattice basis for a DLP instance (RelBasisExplicit.lean).
+#print axioms QWEEG.eval_base_eq
+#print axioms QWEEG.mem_relationLattice_iff
+#print axioms QWEEG.dot_intShear
+#print axioms QWEEG.shearEquiv_intVec
+#print axioms QWEEG.det_shearEquiv
+#print axioms QWEEG.relBasisOfExp
+#print axioms QWEEG.relBasisOfExp_B
+#print axioms QWEEG.absDet_relBasisOfExp
+#print axioms QWEEG.relBasisOfZpowers
+#print axioms QWEEG.absDet_relBasisOfZpowers
+#print axioms QWEEG.canonN_relBasisOfZpowers
+#print axioms QWEEG.gridP_apply
+#print axioms QWEEG.regev_qft_recover_margin'_rel
+#print axioms QWEEG.regev_qft_recover_margin_union'_rel
+#print axioms QWEEG.regev_qft_recover_margin'_explicit
+#print axioms QWEEG.regev_qft_recover_margin_union'_explicit
