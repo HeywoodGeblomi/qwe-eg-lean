@@ -174,7 +174,9 @@ proves `η_ε` is finite or that the set is nonempty for a real lattice. Items (
   `SamplingModel` whose `close` field is **proved**: `sampled` is the typical set `‖e‖₂ ≤ √n·s`),
   `sampled_prob_ge` (that set has probability `≥ 1 − 2⁻ⁿ`), and `proxy_prob_ge` (end-to-end with
   the rounding discharge: structured representatives and `√(n+2)·s < 1` ⇒ the M4 `GoodSample`
-  proxy holds with probability `≥ 1 − 2^{-(n+2)}`).
+  proxy holds with probability `≥ 1 − 2^{-(n+2)}`). **Superseded** by the real-valued
+  decoder (`RealDecoder.lean`, `recover_prob_ge` / `recover_prob_ge_int`); kept unchanged under
+  its old name.
 
 **Honest scope / what remains.**
 - The original `close` field said *every* sample is close. For a Gaussian error that is false
@@ -185,6 +187,7 @@ proves `η_ε` is finite or that the set is nonempty for a real lattice. Items (
   **Both are now closed for every `L = B·ℤⁿ`**, along with the shifted-coset bound and the coset
   tail (see the next section). In the toy proxy, `√(n+2)·s < 1` makes the integer error almost always `0`. That
   condition is what the integer rounding needs; it does not describe Regev's real-valued regime.
+  (Since replaced: see "Real-valued decoding" below.)
 
 ## General lattices: coset bound, mass doubling, Banaszczyk (`LatticeGaussian.lean`, `PoissonZn.lean`)
 
@@ -228,8 +231,8 @@ have `ρ_{1/s}(w) = exp(-π s²‖w‖²)`, `det ℤⁿ = 1` and `(ℤⁿ)* = �
   `n`-D Poisson summation for non-separable Gaussians (Fourier series on the `n`-torus, or the
   Fourier transform of `exp(-π xᵀQx)`). Nothing in this repo depends on it now.
 - (Since closed: the probability layer now runs over general lattices; see the next section.)
-- The toy-regime condition `√(n+2)·s < 1` in `proxy_prob_ge` is unchanged; replacing it is
-  scheduled after this step.
+- (Since closed: the toy-regime condition `√(n+2)·s < 1` is replaced by the real-valued
+  decoding radius `√n·s < λ/2`; see "Real-valued decoding" below.)
 
 ## Probability layer over general lattices (`LatticeSampling.lean`)
 
@@ -270,3 +273,45 @@ statements, so nothing downstream changed. The `ℤⁿ` model still measures clo
 requires a smoothing-parameter lower bound `ρ_s(L+c) ≥ β·ρ_s(L)` (for `s ≥ η_ε(L)`,
 `β = (1−ε)/(1+ε)`). That needs the Poisson identity for general `L`, which is not proved here,
 so it is an explicit hypothesis (`…_of_mass_ge`), never assumed.
+
+## Real-valued decoding, end to end (`RealDecoder.lean`)
+
+The sample is `v = center + e ∈ E` with a **real-valued** error `e ∼ D_{L+shift,s}` over any
+`GLattice` (e.g. `B·ℤⁿ`). It is decoded by a bounded-distance decoder, read out to an integer
+vector, and turned into `k` by `recoverVec`.
+
+- `bddDecode D δ v`: some `c ∈ D` with `‖v − c‖ ≤ δ` if one exists (`Classical.choose`), else `none`.
+  `bddDecode_some` / `bddDecode_spec` give its specification.
+- `bddDecode_eq_of_close` (**decoder correctness**): if distinct points of `D` are `≥ λ` apart and
+  `2δ < λ`, then every `v` with `‖v − c‖ ≤ δ`, `c ∈ D`, decodes to exactly `c`
+  (via `closeToCoset_unique`).
+- `decodeRead D δ read v = (bddDecode D δ v).map read`, `recoverReal = decodeRead … >>= recoverVec m`.
+- `LatticeSamplingModel.decode_sample` / `decode_prob_ge`: on the typical set
+  `‖e‖ ≤ √n·s` the decoder returns the true center, so
+  `Pr[bddDecode = some center] ≥ 1 − 2⁻ⁿ·massRatio`.
+- `LatticeSamplingModel.recover_prob_ge` (**end to end**): with `hsep` (separation `λ` of
+  `dualCoset`), `hrad : 2·radius < λ` (i.e. **`√n·s < λ/2`**) and `hk : read center = w_k`,
+  `Pr[recoverReal … sample = some k] ≥ 1 − 2⁻ⁿ·ρ_s(L)/ρ_s(L+shift)`.
+  - `…_of_shift_mem`: centered or lattice shift gives `≥ 1 − 2⁻ⁿ`;
+  - `…_of_mass_ge`: given `ρ_s(L+shift) ≥ β·ρ_s(L)`, gives `≥ 1 − 2⁻ⁿ/β`.
+- `LatticeSamplingModel.proxy_prob_ge_real`: wired through `prob_ge_of_decode`. If every coset
+  point reads out with `x`-coordinate `1`, the decoded readout satisfies the M4
+  `(modelOf m).GoodSample` proxy with probability `≥ 1 − 2⁻ⁿ·massRatio`. No separation is needed.
+- **Integer coset points** in `ℝ^{m+2}` (`dualCoset = intVec '' S`, `readRound` = coordinatewise
+  rounding): separation `λ = 1` is **proved** (`one_le_norm_intVec_sub`, `intVec_image_sep`), and
+  `readRound (intVec w) = w`. `recover_prob_ge_int` (+ `_of_shift_mem`) then needs only
+  `√n·s < 1/2` and `center = intVec w_k`. The lattice error is genuinely real-valued: it is never
+  assumed to be integral or almost always `0`.
+
+**What this supersedes.** `GaussianSamplingModel.proxy_prob_ge` (integer errors,
+`√(n+2)·s < 1`, which forces the error to be `0` almost always) is superseded by
+`recover_prob_ge_int` / `recover_prob_ge`. It is kept under its old name and is not a
+specialization of the new theorems, because it measures closeness in the `ℤ`-vector sup norm.
+
+**Residual hypotheses (all explicit).**
+- The mass ratio. It is `1` for lattice shifts; otherwise it is the hypothesis
+  `ρ_s(L+shift) ≥ β·ρ_s(L)` (`…_of_mass_ge`), not proved for general `L` (see "Gap" above).
+- `hsep`: the minimum separation `λ` of the coset set. It is a hypothesis in the general theorem
+  and proved (`λ = 1`) for integer coset points.
+- `hk : read center = w_k`: what the readout of the true center means. It is definitional for the
+  integer instance (`readRound_intVec`).
