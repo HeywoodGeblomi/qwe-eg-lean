@@ -163,7 +163,7 @@ theorem LatticeSamplingModel.goodProb_ge_diag (M : LatticeSamplingModel (Euc n) 
 theorem mass_ge_diag {ε s : ℝ} (hs : 0 < s) (hsm : IsSmooth (diagEquiv b hb) ε s) (c : Euc n) :
     (1 - ε) / (1 + ε) * (GLattice.ofEquiv (diagEquiv b hb)).mass s 0 ≤
       (GLattice.ofEquiv (diagEquiv b hb)).mass s c :=
-  (poissonFor_diag b hb).mass_ge hs hsm c
+  PoissonFor.mass_ge (poissonFor_diag b hb) hs hsm c
 
 variable {m : ℕ} {G : Type*} [CommGroup G]
 
