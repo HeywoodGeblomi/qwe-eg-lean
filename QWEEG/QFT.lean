@@ -226,4 +226,172 @@ theorem prob_ge_of_tvDist {α : Type*} [Fintype α] [DecidableEq α] (p q : α �
     linarith [b1, b2, htot, hEq]
   linarith [key]
 
+
+/-! ## n-dimensional register `(ZMod D)ⁿ = Fin n → ZMod D` (tensor-product DFT)
+
+Lift of `qft`, `qft_unitary`, `measP`, `measP_gauss` to the product register via product characters
+`∏ᵢ stdAddChar(·)` and product Parseval. -/
+
+section NDim
+
+variable {n D : ℕ} [NeZero D]
+
+/-- Product-character orthogonality: `∑ᵤ ∏ᵢ χ(wᵢuᵢ)·χ(−vᵢuᵢ) = D^n·[w = v]`. -/
+theorem prod_ortho (w v : Fin n → ZMod D) :
+    ∑ u : Fin n → ZMod D, ∏ i, (ZMod.stdAddChar (w i * u i) * ZMod.stdAddChar (-(v i * u i)))
+      = if w = v then (D : ℂ) ^ n else 0 := by
+  have hcomb : ∀ (u : Fin n → ZMod D) (i : Fin n),
+      ZMod.stdAddChar (w i * u i) * ZMod.stdAddChar (-(v i * u i))
+        = ZMod.stdAddChar (u i * (w i - v i)) := by
+    intro u i; rw [← AddChar.map_add_eq_mul]; congr 1; ring
+  simp_rw [hcomb]
+  have key := Finset.prod_univ_sum (fun _ : Fin n => (univ : Finset (ZMod D)))
+    (fun i x => ZMod.stdAddChar (x * (w i - v i)))
+  rw [Fintype.piFinset_univ] at key
+  rw [← key]
+  have hfac : ∀ i : Fin n, (∑ x : ZMod D, ZMod.stdAddChar (x * (w i - v i)))
+      = if w i = v i then (D : ℂ) else 0 := by
+    intro i
+    rw [AddChar.sum_mulShift (w i - v i) (ZMod.isPrimitive_stdAddChar D)]
+    simp only [sub_eq_zero]
+    split_ifs <;> simp [ZMod.card D]
+  simp_rw [hfac]
+  by_cases h : w = v
+  · subst h; simp [Finset.prod_const, Finset.card_univ]
+  · obtain ⟨i, hi⟩ := Function.ne_iff.mp h
+    have hz : ∏ i, (if w i = v i then (D : ℂ) else 0) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
+    rw [hz]; simp [h]
+
+/-- The **tensor-product (n-dimensional) DFT** on the register `Fin n → ZMod D`. -/
+noncomputable def dftN (Ψ : (Fin n → ZMod D) → ℂ) (u : Fin n → ZMod D) : ℂ :=
+    ∑ v : Fin n → ZMod D, (∏ i, ZMod.stdAddChar (-(v i * u i))) * Ψ v
+
+theorem dftN_apply (Ψ : (Fin n → ZMod D) → ℂ) (u : Fin n → ZMod D) :
+    dftN Ψ u = ∑ v : Fin n → ZMod D, (∏ i, ZMod.stdAddChar (-(v i * u i))) * Ψ v := rfl
+
+set_option maxHeartbeats 4000000 in
+/-- Complex product-Plancherel: `∑ᵤ conj(dftN Ψ u)·dftN Ψ u = D^n·∑ᵥ conj(Ψ v)·Ψ v`. -/
+theorem parsevalN_C (Ψ : (Fin n → ZMod D) → ℂ) :
+    ∑ u : Fin n → ZMod D, conj (dftN Ψ u) * dftN Ψ u
+      = (D : ℂ) ^ n * ∑ v : Fin n → ZMod D, conj (Ψ v) * Ψ v := by
+  calc ∑ u : Fin n → ZMod D, conj (dftN Ψ u) * dftN Ψ u
+      = ∑ u : Fin n → ZMod D,
+          (∑ w : Fin n → ZMod D, (∏ i, ZMod.stdAddChar (w i * u i)) * conj (Ψ w))
+            * (∑ v : Fin n → ZMod D, (∏ i, ZMod.stdAddChar (-(v i * u i))) * Ψ v) := by
+        refine Finset.sum_congr rfl (fun u _ => ?_)
+        rw [dftN_apply, map_sum]
+        congr 1
+        refine Finset.sum_congr rfl (fun w _ => ?_)
+        rw [map_mul, map_prod]
+        congr 1
+        refine Finset.prod_congr rfl (fun i _ => ?_)
+        rw [← AddChar.map_neg_eq_conj, neg_neg]
+    _ = ∑ u : Fin n → ZMod D, ∑ w : Fin n → ZMod D, ∑ v : Fin n → ZMod D,
+          ((∏ i, ZMod.stdAddChar (w i * u i)) * (∏ i, ZMod.stdAddChar (-(v i * u i))))
+            * (conj (Ψ w) * Ψ v) := by
+        refine Finset.sum_congr rfl (fun u _ => ?_)
+        rw [Finset.sum_mul_sum]
+        refine Finset.sum_congr rfl (fun w _ => ?_)
+        refine Finset.sum_congr rfl (fun v _ => ?_)
+        ring
+    _ = ∑ w : Fin n → ZMod D, ∑ v : Fin n → ZMod D,
+          (∑ u : Fin n → ZMod D,
+            (∏ i, ZMod.stdAddChar (w i * u i)) * (∏ i, ZMod.stdAddChar (-(v i * u i))))
+            * (conj (Ψ w) * Ψ v) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun w _ => ?_)
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun v _ => ?_)
+        rw [Finset.sum_mul]
+    _ = ∑ w : Fin n → ZMod D, ∑ v : Fin n → ZMod D,
+          (if w = v then (D : ℂ) ^ n else 0) * (conj (Ψ w) * Ψ v) := by
+        refine Finset.sum_congr rfl (fun w _ => ?_)
+        refine Finset.sum_congr rfl (fun v _ => ?_)
+        congr 1
+        rw [← prod_ortho w v]
+        refine Finset.sum_congr rfl (fun u _ => ?_)
+        rw [Finset.prod_mul_distrib]
+    _ = (D : ℂ) ^ n * ∑ v : Fin n → ZMod D, conj (Ψ v) * Ψ v := by
+        rw [Finset.mul_sum, Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun v _ => ?_)
+        rw [Finset.sum_eq_single v]
+        · simp
+        · intro w _ hwv; simp [hwv]
+        · intro h; simp at h
+
+set_option maxHeartbeats 4000000 in
+/-- **Product Parseval:** `∑ᵤ ‖dftN Ψ u‖² = D^n·∑ᵥ ‖Ψ v‖²`. -/
+theorem parsevalN (Ψ : (Fin n → ZMod D) → ℂ) :
+    ∑ u : Fin n → ZMod D, ‖dftN Ψ u‖ ^ 2 = (D : ℝ) ^ n * ∑ v : Fin n → ZMod D, ‖Ψ v‖ ^ 2 := by
+  have e : ∀ z : ℂ, conj z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
+    intro z; rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  have h := parsevalN_C Ψ
+  simp_rw [e] at h
+  exact_mod_cast h
+
+/-- The `1/√(D^n)`-normalised n-dimensional QFT. -/
+noncomputable def qftN (Ψ : (Fin n → ZMod D) → ℂ) : (Fin n → ZMod D) → ℂ :=
+    fun u => ((Real.sqrt ((D : ℝ) ^ n) : ℝ) : ℂ)⁻¹ * dftN Ψ u
+
+theorem qftN_apply (Ψ : (Fin n → ZMod D) → ℂ) (u : Fin n → ZMod D) :
+    qftN Ψ u = ((Real.sqrt ((D : ℝ) ^ n) : ℝ) : ℂ)⁻¹ * dftN Ψ u := rfl
+
+/-- **Unitarity of the n-dimensional QFT:** `∑ᵤ ‖qftN Ψ u‖² = ∑ᵥ ‖Ψ v‖²`. -/
+theorem qftN_unitary (Ψ : (Fin n → ZMod D) → ℂ) :
+    ∑ u : Fin n → ZMod D, ‖qftN Ψ u‖ ^ 2 = ∑ v : Fin n → ZMod D, ‖Ψ v‖ ^ 2 := by
+  have hD : (0 : ℝ) < D := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
+  have hDn : (0 : ℝ) < (D : ℝ) ^ n := by positivity
+  have hone : ∀ u : Fin n → ZMod D, ‖qftN Ψ u‖ ^ 2 = ((D : ℝ) ^ n)⁻¹ * ‖dftN Ψ u‖ ^ 2 := by
+    intro u
+    rw [qftN_apply, norm_mul, mul_pow, norm_inv, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.sqrt_pos.mpr hDn), inv_pow, Real.sq_sqrt hDn.le]
+  simp_rw [hone, ← Finset.mul_sum, parsevalN, ← mul_assoc]
+  rw [inv_mul_cancel₀ hDn.ne', one_mul]
+
+/-- The **n-dimensional measurement distribution**. -/
+noncomputable def measPn (Ψ : (Fin n → ZMod D) → ℂ) (u : Fin n → ZMod D) : ℝ :=
+    ‖dftN Ψ u‖ ^ 2 / ∑ k : Fin n → ZMod D, ‖dftN Ψ k‖ ^ 2
+
+theorem measPn_eq_parseval (Ψ : (Fin n → ZMod D) → ℂ) (u : Fin n → ZMod D) :
+    measPn Ψ u = ‖dftN Ψ u‖ ^ 2 / ((D : ℝ) ^ n * ∑ v : Fin n → ZMod D, ‖Ψ v‖ ^ 2) := by
+  rw [measPn, parsevalN]
+
+theorem measPn_nonneg (Ψ : (Fin n → ZMod D) → ℂ) (u : Fin n → ZMod D) : 0 ≤ measPn Ψ u :=
+  div_nonneg (by positivity) (Finset.sum_nonneg (fun _ _ => by positivity))
+
+theorem measPn_sum_one (Ψ : (Fin n → ZMod D) → ℂ) (hΨ : ∃ v, Ψ v ≠ 0) :
+    ∑ u : Fin n → ZMod D, measPn Ψ u = 1 := by
+  have hpos : 0 < ∑ v : Fin n → ZMod D, ‖Ψ v‖ ^ 2 := by
+    obtain ⟨v, hv⟩ := hΨ
+    refine Finset.sum_pos' (fun i _ => by positivity) ⟨v, Finset.mem_univ v, ?_⟩
+    have : (0 : ℝ) < ‖Ψ v‖ := by simpa using hv
+    positivity
+  have hDn : (0 : ℝ) < (D : ℝ) ^ n := by
+    have : (0 : ℝ) < D := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
+    positivity
+  have hZ : (0 : ℝ) < ∑ k : Fin n → ZMod D, ‖dftN Ψ k‖ ^ 2 := by rw [parsevalN]; positivity
+  simp_rw [measPn, ← Finset.sum_div]
+  rw [div_self hZ.ne']
+
+/-- The **n-dimensional Gaussian state** `∏ᵢ ρ_t(vᵢ)` (= `ρ_t(v)` on the integer vector `v`). -/
+noncomputable def gaussAmpN (t : ℝ) (v : Fin n → ZMod D) : ℂ := ∏ i, gaussAmp t (v i)
+
+omit [NeZero D] in
+theorem gaussAmpN_ne_zero (t : ℝ) : ∃ v : Fin n → ZMod D, gaussAmpN t v ≠ 0 := by
+  refine ⟨fun _ => 0, ?_⟩
+  simp only [gaussAmpN, gaussAmp, ne_eq, Finset.prod_eq_zero_iff, not_exists, not_and]
+  intro i _
+  simp only [Complex.ofReal_eq_zero]
+  exact (gaussianWeight_pos t _).ne'
+
+/-- **n-dimensional Gaussian measurement law** in explicit product-char (Poisson) form. -/
+theorem measPn_gauss (t : ℝ) (u : Fin n → ZMod D) :
+    measPn (gaussAmpN t) u =
+      ‖∑ v : Fin n → ZMod D, (∏ i, ZMod.stdAddChar (-(v i * u i))) * gaussAmpN t v‖ ^ 2
+        / ((D : ℝ) ^ n * ∑ v : Fin n → ZMod D, ‖gaussAmpN t v‖ ^ 2) := by
+  rw [measPn_eq_parseval, dftN_apply]
+
+end NDim
+
 end QWEEG.QFT

@@ -626,8 +626,13 @@ We model the output register as `ZMod N` (`N = D`, the QFT modulus) and reuse Ma
   the end-to-end transport is available only *conditionally*, via `prob_ge_of_tvDist` once the TV
   bound is supplied. The constants `σ = 1/s₀`, `s = 1/D` are the intended, not yet verified, outcome
   of that identity.
-- **One coordinate only.** The register is `ZMod N` (a single coordinate). The `n`-dimensional
-  product register `(ZMod N)ⁿ` and its product Parseval are routine but not formalised here.
+- **n-dimensional register (`NDim` section).** `dftN`/`qftN`/`measPn`/`measPn_gauss` lift the
+  single-coordinate transform to the product register `Fin n → ZMod D` via the tensor-product DFT
+  (product characters `∏ᵢ stdAddChar(·)`). `prod_ortho` is product-character orthogonality
+  (`∑ᵤ ∏ᵢ χ(wᵢuᵢ)χ(−vᵢuᵢ) = D^n·[w=v]`), `parsevalN`/`parsevalN_C` the product Parseval
+  (`∑ᵤ ‖dftN Ψ u‖² = D^n·∑ᵥ ‖Ψ v‖²`), `qftN_unitary` the n-D unitarity, `measPn_sum_one`/`measPn_nonneg`
+  that `measPn` is a probability distribution, and `gaussAmpN t v = ∏ᵢ ρ_t(vᵢ)` the product Gaussian
+  state with `measPn_gauss` its product-char measurement law.
 - **No quantum circuit semantics.** `qft`/`gaussAmp` are the amplitude functions; no state
   preparation gate sequence or circuit model is formalised — only the resulting discrete transform
   and its measurement law.

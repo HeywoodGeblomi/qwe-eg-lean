@@ -457,3 +457,10 @@ open QWEEG
 #print axioms QWEEG.QFT.measP_sum_one
 #print axioms QWEEG.QFT.measP_gauss
 #print axioms QWEEG.QFT.prob_ge_of_tvDist
+
+-- Item 3 step 1: n-dimensional register (ZMod D)^n.
+#print axioms QWEEG.QFT.prod_ortho
+#print axioms QWEEG.QFT.parsevalN
+#print axioms QWEEG.QFT.qftN_unitary
+#print axioms QWEEG.QFT.measPn_sum_one
+#print axioms QWEEG.QFT.measPn_gauss
