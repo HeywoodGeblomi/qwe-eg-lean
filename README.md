@@ -227,8 +227,46 @@ have `ρ_{1/s}(w) = exp(-π s²‖w‖²)`, `det ℤⁿ = 1` and `(ℤⁿ)* = �
 - The Poisson identity itself is proved only for `ℤⁿ`. For a non-orthogonal `B` it would need
   `n`-D Poisson summation for non-separable Gaussians (Fourier series on the `n`-torus, or the
   Fourier transform of `exp(-π xᵀQx)`). Nothing in this repo depends on it now.
-- The probabilistic sampling layer (`GaussianSamplingModel`, `gaussProb`) is still stated for
-  `ℤⁿ` errors. The general-lattice results are in the `tailMass`/`rhoSum` form and have not been
-  re-wired into a `D_{L,s}` sampling model.
+- (Since closed: the probability layer now runs over general lattices; see the next section.)
 - The toy-regime condition `√(n+2)·s < 1` in `proxy_prob_ge` is unchanged; replacing it is
   scheduled after this step.
+
+## Probability layer over general lattices (`LatticeSampling.lean`)
+
+The error of a sample is a discrete Gaussian `D_{L+c,s}` over a coset of any `GLattice`, in
+particular `L = B·ℤⁿ` via `GLattice.ofEquiv B` / `LatticeSamplingModel.ofEquiv`. An index
+`z ∈ ℤⁿ` gives the error `φ z + c`, with weight `exp(-π‖φ z + c‖²/s²)`.
+
+**Interface (the shape later steps build on).**
+- `GLattice.cosetProb L s c S`: the probability of an index set `S` under `D_{L+c,s}`.
+  `GLattice.farIdx L s c` is the far set `{z : ‖φ z + c‖ > √n·s}`.
+- `LatticeSamplingModel E n`:
+  - fields: `L` (a `GLattice`), `shift`, `dualCoset : Set E`, `center ∈ dualCoset`, `s > 0`, `eps > 0`;
+  - derived: `sample z = center + (φ z + shift)`, `radius = √n·s`, `prob = L.cosetProb s shift`,
+    `massRatio = ρ_s(L)/ρ_s(L+shift) ≥ 1`, and the typical set `typical = (farIdx)ᶜ`.
+
+**Theorems (no analytic hypotheses).**
+- `GLattice.cosetProb_not_far_ge`: `Pr_{D_{L+c,s}}[‖e‖ ≤ √n·s] ≥ 1 − 2⁻ⁿ·ρ_s(L)/ρ_s(L+c)`, from
+  `GLattice.banaszczyk_coset`.
+- Clean forms:
+  - `…_zero` (centered `D_{L,s}`: `≥ 1 − 2⁻ⁿ`);
+  - `…_of_mem` (shift in `L`: `≥ 1 − 2⁻ⁿ`);
+  - `…_of_mass_ge` (given `ρ_s(L+c) ≥ β·ρ_s(L)`: `≥ 1 − 2⁻ⁿ/β`).
+- `LatticeSamplingModel`:
+  - `goodProb_ge`, `goodProb_ge_of_shift_zero`, `goodProb_ge_of_shift_mem`, `goodProb_ge_of_mass_ge`;
+  - `toSamplingModel`, whose `close` field is **proved**, and `sampled_prob_ge`;
+  - the decoder-generic `prob_ge_of_decode`: any `Good : E → Prop` implied by
+    `CloseToCoset dualCoset radius` holds with probability `≥ 1 − 2⁻ⁿ·massRatio`.
+
+**`ℤⁿ` layer = specialization.** `GLattice.std n = GLattice.ofEquiv (refl)`. Then
+`gaussProb_eq_cosetProb : gaussProb n s S = (GLattice.std n).cosetProb s 0 S`, and
+`gaussProb_not_far_ge` is now derived from `cosetProb_not_far_ge_zero`. `GaussianSamplingModel`,
+`goodProb_ge`, `toSamplingModel`, `sampled_prob_ge` and `proxy_prob_ge` keep their names and
+statements, so nothing downstream changed. The `ℤⁿ` model still measures closeness in the
+`ℤ`-vector sup norm that the integer-rounding step `hdecode_of_structured` needs. The regime
+(`√(n+2)·s < 1`, integer errors) is unchanged.
+
+**Gap.** For a shift `c ∉ L`, the bound carries the factor `ρ_s(L)/ρ_s(L+c) ≥ 1`. Removing it
+requires a smoothing-parameter lower bound `ρ_s(L+c) ≥ β·ρ_s(L)` (for `s ≥ η_ε(L)`,
+`β = (1−ε)/(1+ε)`). That needs the Poisson identity for general `L`, which is not proved here,
+so it is an explicit hypothesis (`…_of_mass_ge`), never assumed.
