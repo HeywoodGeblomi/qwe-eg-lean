@@ -588,3 +588,8 @@ open QWEEG
 #print axioms QWEEG.mFourierCoeff_perTM
 #print axioms QWEEG.poissonMod_general
 #print axioms QWEEG.dftN_cosetPer_Lstar_general
+-- Option A: radius-margin oracle (Margin.lean).
+#print axioms QWEEG.DualCosetModel.marginRadius_eq
+#print axioms QWEEG.MarginProbReductionOracle.recover_of_spec
+#print axioms QWEEG.MarginProbReductionOracle.recover_sample
+#print axioms QWEEG.mem_qftEventM

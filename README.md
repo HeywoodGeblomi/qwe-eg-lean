@@ -944,3 +944,21 @@ because the steps below are not formalized:
      `CloseMod` radius margin in `spec`), or a model whose dual samples are pre-rounded to the
      grid.
    - This is a design choice that is not made here.
+
+## Option A: radius-margin oracle and the `hD`-free route (`Margin.lean`, …)
+
+**A1. The margin oracle interface (`Margin.lean`).**
+- `DualCosetModel.marginRadius M D := M.radius + √n/(2D)`. By `marginRadius_eq`, on the recovery
+  path this is `√(m+2)·(s + 1/(2D))`.
+- `structure MarginProbReductionOracle M hB reps hreps a x g K D` has the same `S` / `p_red` /
+  `density` / `reduce` data as `ProbReductionOracle`. Its `spec` is a noise-tolerant contract:
+  for every latent tuple `w` with classes in `S` and every real input `v` with
+  `∀ k, ∃ z, ‖v k − (B^{-T}w_k + z)‖ ≤ marginRadius D`, `reduce v` returns a valid relation
+  vector.
+  - The `ℤⁿ` slack `z` is part of the contract, so no separate `hinv` is needed.
+  - The extra `√n/(2D)` absorbs the rounding of off-grid dual points `B^{-T}w ∉ (1/D)ℤⁿ` on the
+    register.
+- `recover_sample`: the margin contract also covers the model's own exact samples (typical
+  perturbation, radius `r ≤ r + √n/(2D)`).
+- `qftEventM`: the QFT recovery event on centered register lifts.
+- `DualCosetModel`, `ProbReductionOracle` and `InvProbReductionOracle` are unchanged.
