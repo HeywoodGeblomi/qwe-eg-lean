@@ -50,3 +50,13 @@ open QWEEG
 #print axioms QWEEG.T1_recovers_discrete_log
 #print axioms QWEEG.RecoveryWitness.recover_toy
 #print axioms QWEEG.RecoveryWitness.recover_toy_eq
+
+-- M4 / T2 + T3: success probability and robustness (wired to recover).
+#print axioms QWEEG.good_iff
+#print axioms QWEEG.goodCount_eq
+#print axioms QWEEG.recover_eq_of_count
+#print axioms QWEEG.count_bridge
+#print axioms QWEEG.T2_recover_prob_nonrobust
+#print axioms QWEEG.T2_recover_prob_robust
+#print axioms QWEEG.T3_robust_filtering
+#print axioms QWEEG.T3_robust_recovers_dlog

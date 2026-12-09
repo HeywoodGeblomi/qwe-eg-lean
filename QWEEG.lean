@@ -5,12 +5,14 @@ public import QWEEG.EncodingSoundness
 public import QWEEG.Examples.Witness
 public import QWEEG.ResourceBudget
 public import QWEEG.Recovery
+public import QWEEG.SuccessProbability
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track
 
 Scaffold (M0) + M1 (**T5**, encoding soundness) + M2 (**T4**, resource & error-budget
-inequalities) + M3 (**T1**, recovery correctness relative to the oracle).
+inequalities) + M3 (**T1**, recovery correctness relative to the oracle)
++ M4 (**T2** success-probability lower bound + **T3** robust post-processing).
 See `README.md` for scope and non-claims, and `../qwe-eg-lean-scope/SCOPING.md`
 for the full plan. This is a *verification* track for the classical half of the
 pipeline; it is NOT a classical DLP solver and does NOT model quantum execution.

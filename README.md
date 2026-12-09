@@ -5,7 +5,8 @@ Regev / Ekerå–Gärtner quantum discrete-logarithm pipeline as a *verification
 track, alongside [`qwe-lean`](https://github.com/HeywoodGeblomi/qwe-lean). Current
 state: **M0 scaffold + M1 (T5, encoding soundness) + M2 (T4, resource & error-budget
 inequalities) + M3 (T1, recovery
-correctness relative to the oracle) proved**.
+correctness relative to the oracle) + M4 (T2 success
+probability + T3 robustness) proved**.
 
 ## Stack (mirrors qwe-lean exactly)
 
@@ -60,6 +61,19 @@ All of the above have `#print axioms ⊆ {propext, Classical.choice, Quot.sound}
   **Weakening (explicit):** the oracle `guarantee` *assumes* LLL/BKZ surfaces the structured vector
   `w_{k₀}` — the standard Ekerå–Gärtner post-processing hypothesis — it is not derived; and "returns
   `k`" means up to the mod-`r` ambiguity (`r = orderOf g`), never `k₀ = k` on the nose.
+
+- **M4 / T2 + T3 (`QWEEG/SuccessProbability.lean`)**: over the run-outcome space `bernoulliProd m p`,
+  with per-outcome instance `instanceOf S ω` (samples, good count and oracle candidate all depend on
+  `ω`; `goodCount_eq`, `recover_eq_of_count`, `count_bridge`):
+  - `T2_recover_prob_nonrobust`: `p^m ≤ P(recover = some k)` (all runs good, Regev).
+  - `T2_recover_prob_robust`: `1 − C(m,t+1)(1−p)^(t+1) ≤ P(recover = some k)` (tolerates `t` bad, EG/RV).
+  - `T3_robust_filtering`: `≥ ⌈√n⌉+4` good (others adversarial) ⇒ `recover = some k` (deterministic);
+    `T3_robust_recovers_dlog` ties it to a genuine discrete log.
+  **Wiring:** the probability is literally over run outcomes; recovery success is *driven by* the
+  good-count event (`candidateOf` surfaces `w_k` only when `≥ d+4` good), not hard-wired.
+  **Weakenings:** oracle guarantee stays assumed (M3); `GoodSample` is the proxy `v (xIdx n) = 1`;
+  EG's `p/4` factor (conditioning on a short augmented-lattice basis) is left as a separate
+  hypothesis, not proved — our robust bound is the clean `1 − C(m,t+1)(1−p)^(t+1)`.
 
 ## Core definitions (M0)
 
