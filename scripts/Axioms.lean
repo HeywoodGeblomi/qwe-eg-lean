@@ -600,3 +600,12 @@ open QWEEG
 #print axioms QWEEG.avgIntL_eq
 #print axioms QWEEG.measAvgL_eq
 #print axioms QWEEG.measAvgL_sum
+-- Parts 2-3: off-grid modulation shift, second moment, grid-mismatch TV (Mismatch.lean).
+#print axioms QWEEG.dftN_offState_shift
+#print axioms QWEEG.measPn_offState_shift
+#print axioms QWEEG.tvDist_shift
+#print axioms QWEEG.moment_pt
+#print axioms QWEEG.second_moment_le
+#print axioms QWEEG.norm_offPhase_sub_one_sq
+#print axioms QWEEG.tvDist_offState_le
+#print axioms QWEEG.tvDist_offState_ref

@@ -982,3 +982,30 @@ because the steps below are not formalized:
 - The identity is applied to the truncated register state directly. This is the physical state,
   and it is exactly the label-cut version of `dftN_cosetPer_Lstar_general`'s state before
   periodization.
+
+**A3. Part 2: off-grid centers, uniform over `δ ∈ [−1/2, 1/2]ⁿ`, and the grid-mismatch TV bound
+(`Mismatch.lean`).** The `j`-th component of `measAvgL` is the QFT law of `Ψ_trunc` modulated by
+the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unless `D·L* ⊆ ℤⁿ`. Write
+`a = r + δ` with `r = round a ∈ ℤⁿ` and `|δᵢ| ≤ 1/2`.
+- `dftN_offState_shift` / `measPn_offState_shift`: the integer part is an exact register shift,
+  `measPn(e^{2πi⟨r+δ,x̃⟩/D}Ψ)(u) = measPn(e^{2πi⟨δ,x̃⟩/D}Ψ)(u − r mod D)`. Also `tvDist_shift`:
+  TV is invariant under a common shift.
+- `tvDist_offState_le`, the grid-mismatch TV bound, uniform over every `δ` with `|δᵢ| ≤ 1/2`:
+  `TV(measPn(e^{2πi⟨δ,x̃⟩/D}Ψ_trunc), measPn Ψ_trunc) ≤ mismatchQFT n D t`, where
+  `mismatchQFT n D t = 2·√(π n² t² ρ_t(ℤ)/(e D²))`, i.e. `2(nt/D)·√(πρ_t(ℤ)/e)`. The proof
+  combines:
+  - the primal ℓ² bound (`tvDist_measPn_le`);
+  - `|e^{iθ} − 1| ≤ |θ|` with Cauchy–Schwarz (`norm_offPhase_sub_one_sq`);
+  - a per-coordinate second moment `∑ₓ x̃ᵢ²|Ψ_trunc|² ≤ (t²ρ_t(ℤ)/(πe))∑ₓ|Ψ_trunc|²`
+    (`second_moment_le`, from `y e^{−y} ≤ 1/e`).
+
+  This is the TV bound for the off-grid shift at width `D/(√2t)`: it is small exactly when
+  `t ≪ D`.
+- `tvDist_offState_ref`, the off-grid cross-term + truncation bound, uniform in `δ`:
+  `TV(measPn(e^{2πi⟨δ,x̃⟩/D}Ψ_trunc), pRef t) ≤ deltaQFT n D t + mismatchQFT n D t`.
+  - Rather than re-deriving the cross-term (`tvDist_cross_1d`) and truncation
+    (`tvDist_trunc_per_explicit`) bounds with a real center offset, the off-grid law is compared
+    to the on-grid one. The existing `deltaQFT` then applies unchanged, and the offset costs only
+    `mismatchQFT`.
+  - Slack, stated honestly: the second-moment step bounds `∑_box ρ_{t/√2}` below by `1`, so
+    `mismatchQFT` scales like `n·t^{3/2}/D` rather than the sharp `√n·t/D`.
