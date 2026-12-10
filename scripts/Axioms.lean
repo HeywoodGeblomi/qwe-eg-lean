@@ -803,3 +803,18 @@ open QWEEG
 #print axioms QWEEG.kS_lll16
 #print axioms QWEEG.p_red_lll16
 #print axioms QWEEG.regev_qft_recover_lll16
+
+-- LLLReduced: Gram-Schmidt facts and the LLL approximation bound.
+#print axioms QWEEG.gs_expand
+#print axioms QWEEG.norm_sq_sum_orth
+#print axioms QWEEG.norm_sq_eq_gs
+#print axioms QWEEG.inner_b_gso_lt
+#print axioms QWEEG.inner_b_gso_self
+#print axioms QWEEG.gs_le_norm_of_coeff
+#print axioms QWEEG.siegel_of_lll
+#print axioms QWEEG.siegel_chain
+#print axioms QWEEG.sum_Iio_two_pow
+#print axioms QWEEG.lll_norm_le_self
+#print axioms QWEEG.lll_norm_le
+#print axioms QWEEG.exists_coeff_high
+#print axioms QWEEG.lll_approx

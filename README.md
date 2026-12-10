@@ -1240,7 +1240,7 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
     `ρ = √(m+2)·(1/(8√2·√y) + 1/(2D)) ≈ 0.056` at `(m, K) = (20, 32)`, so `hpar` forces
     `γ·λ ≲ 2` even with the best `T`: not satisfiable for realistic `γ·λ`. A regime with `t`
     (hence `D`) scaled to `t ≫ γλ√(nK)` is needed.
-  - The solver is a contract; LLL in Lean (layer b) is not started.
+  - The solver is a contract; LLL in Lean (layer b) is in progress, see A14.
 
 **A10. The rescaled regime: `hpar` proved for any `γ` (`ScaledRegime.lean`).**
 - **Formulas** (`n = m+2`, `y = n+K`, `K ≥ 1`, scale `M_s ≥ 1` with `γ·λ ≤ δ₀·M_s`):
@@ -1326,4 +1326,18 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   `log₂ D = 3⌈log₂ y⌉ + 2⌈log₂ M_s⌉ + 14 = O(n² + n log λ)` when `K = O(n² + n log λ)`.
 - **Prime order.** `regev_qft_recover_prime` uses `d_min = |im φ|`, so `d_min ≥ 2^{n/2+3}` only
   asks for `|im φ| ≥ 2^{n/2+3}`.
-- The LLL algorithm itself is still a contract (`ApproxBasisSolver`).
+- The LLL algorithm itself is still a contract (`ApproxBasisSolver`); progress in A14.
+
+**A14. LLL in Lean (layer b, in progress).**
+- **Done, (a) + (c), `LLLReduced.lean`** (abstract, any real inner product space; Mathlib `gramSchmidt`):
+  - `gs_expand`: `b_j = b*_j + ∑_{i<j} μ_{ji} b*_i`; `norm_sq_eq_gs`: `‖b_j‖² = ‖b*_j‖² + ∑_{i<j} μ_{ji}²‖b*_i‖²`.
+  - `gs_le_norm_of_coeff`: if `x = ∑ c_i b_i` (integer `c`) has top nonzero coefficient at `k`, then
+    `‖b*_k‖ ≤ ‖x‖`.
+  - `SizeReduced`, `Lovasz` (`δ = 3/4`), `LLLReduced`, `Siegel`; `siegel_of_lll`.
+  - `lll_norm_le`: size-reduced + Siegel ⇒ `‖b_j‖² ≤ 2^k‖b*_k‖²` for `j ≤ k`.
+  - **`lll_approx`**: for `n ≤ d` lattice vectors `f_i = ∑ C_{il} b_l` with `ℤ`-independent `C`
+    and `‖f_i‖ ≤ μ`, every `b_j` with `j < n` has `‖b_j‖² ≤ 2^{d−1}μ²`. With `d = n+K` this is
+    exactly the `approx` field's `γ² = 2^{n+K−1}`. No real independence of `b` is needed.
+- **Open:** (b) unimodular size-reduction/swap steps and their Gram–Schmidt effect; (d)
+  existence of an LLL-reduced basis of `ℤ^{n+K}` for `embSq` (termination); (e) the
+  `ApproxBasisSolver` instance and the rewired corollaries.
