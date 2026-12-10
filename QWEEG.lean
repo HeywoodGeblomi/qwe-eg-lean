@@ -46,6 +46,7 @@ public import QWEEG.DminBound
 public import QWEEG.LLLGamma
 public import QWEEG.LLLReduced
 public import QWEEG.LLLExists
+public import QWEEG.LLLSolver
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track

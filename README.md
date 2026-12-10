@@ -1240,7 +1240,7 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
     `ρ = √(m+2)·(1/(8√2·√y) + 1/(2D)) ≈ 0.056` at `(m, K) = (20, 32)`, so `hpar` forces
     `γ·λ ≲ 2` even with the best `T`: not satisfiable for realistic `γ·λ`. A regime with `t`
     (hence `D`) scaled to `t ≫ γλ√(nK)` is needed.
-  - The solver is a contract; LLL in Lean (layer b) is in progress, see A14.
+  - The solver contract is now met by `lllSolver` (A14).
 
 **A10. The rescaled regime: `hpar` proved for any `γ` (`ScaledRegime.lean`).**
 - **Formulas** (`n = m+2`, `y = n+K`, `K ≥ 1`, scale `M_s ≥ 1` with `γ·λ ≤ δ₀·M_s`):
@@ -1326,9 +1326,9 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   `log₂ D = 3⌈log₂ y⌉ + 2⌈log₂ M_s⌉ + 14 = O(n² + n log λ)` when `K = O(n² + n log λ)`.
 - **Prime order.** `regev_qft_recover_prime` uses `d_min = |im φ|`, so `d_min ≥ 2^{n/2+3}` only
   asks for `|im φ| ≥ 2^{n/2+3}`.
-- The LLL algorithm itself is still a contract (`ApproxBasisSolver`); progress in A14.
+- The `ApproxBasisSolver` contract is discharged by `lllSolver` (A14; non-executable, classical choice).
 
-**A14. LLL in Lean (layer b, in progress).**
+**A14. LLL in Lean (layer b, done).**
 - **Done, (a) + (c), `LLLReduced.lean`** (abstract, any real inner product space; Mathlib `gramSchmidt`):
   - `gs_expand`: `b_j = b*_j + ∑_{i<j} μ_{ji} b*_i`; `norm_sq_eq_gs`: `‖b_j‖² = ‖b*_j‖² + ∑_{i<j} μ_{ji}²‖b*_i‖²`.
   - `gs_le_norm_of_coeff`: if `x = ∑ c_i b_i` (integer `c`) has top nonzero coefficient at `k`, then
@@ -1350,7 +1350,19 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
     potential argument: lexicographic minimization of `(‖b*_i‖²)_i` over the *finite* set
     of size-reduced spanning families with `‖b*_i‖² ≤ R₀`. A Lovász failure gives a smaller
     swap. There is no fuel and no executable algorithm (the solver is noncomputable anyway).
-- **Open:** (e) instantiate for `EPt n K` with `embSq` (embedding into a Euclidean space,
-  finiteness of balls, the standard basis), the `ApproxBasisSolver` instance (`indep`,
-  `primitive` from being the first `n` vectors of a basis, `approx` from `lll_approx`), and
-  the rewired corollaries.
+- **Done, (e), `LLLSolver.lean`** (the concrete solver):
+  - `embMap v T : EPt n K →ₗ[ℤ] ℓ²(Fin n ⊕ Fin K)`, `(z, e) ↦ (z, T(⟨z, v_k⟩ + e_k))`, with
+    `embMap_norm_sq : ‖embMap v T p‖² = embSq v T p`; `embMap_finite` (`T > 0`): every
+    `embSq`-ball has finitely many points.
+  - `stdBasis`, `linInd_of_spans` (a spanning `d`-family in `ℤ^d` is a basis, via the Orzech
+    property), `primitive_castAdd` (the first `n` vectors of a basis are primitive).
+  - **`lllSolver (hT : 0 < T) : ApproxBasisSolver n K T (√(2^{n+K−1}))`**: `solve v` = the first
+    `n` vectors of an LLL-reduced basis of `ℤ^{n+K}` under `embSq v T` (classical choice from
+    `exists_lll_reduced`). `γ² = 2^{n+K−1}` exactly (`lllSolver_gamma_sq`), `1 ≤ γ`. The contract
+    is met as stated; no field was changed.
+  - **`regev_qft_recover_lllC`** and **`regev_qft_recover_lll16C`**: `regev_qft_recover_lll(16)`
+    with `Sol := lllSolS` (`lllSolver` at `T = TS m K Ms`). No solver hypothesis is left; the
+    `n = 16` result needs only `ShortBasisLe a x g 16` and `2^11 ≤ minFac |im φ|`.
+- **Caveat (not a gap in the proofs):** the solver is not executable. It is defined by
+  classical choice, and "termination" is the finite-set potential argument above, not a
+  run-time bound on an algorithm. A polynomial-time step count is not formalized.

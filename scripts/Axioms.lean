@@ -836,3 +836,17 @@ open QWEEG
 #print axioms QWEEG.exists_size_reduced
 #print axioms QWEEG.norm_sq_le_of_size_reduced
 #print axioms QWEEG.exists_lll_reduced
+#print axioms QWEEG.embMap_norm_sq
+#print axioms QWEEG.mem_shortBox_of_abs
+#print axioms QWEEG.embMap_finite
+#print axioms QWEEG.spans_stdBasis
+#print axioms QWEEG.linInd_of_spans
+#print axioms QWEEG.coe_basisOfSpans
+#print axioms QWEEG.primitive_castAdd
+#print axioms QWEEG.lllBasis_spec
+#print axioms QWEEG.lllSolver
+#print axioms QWEEG.lllSolver_gamma_sq
+#print axioms QWEEG.one_le_lllGamma
+#print axioms QWEEG.regev_qft_recover_lllC
+#print axioms QWEEG.lllGamma16_sq
+#print axioms QWEEG.regev_qft_recover_lll16C
