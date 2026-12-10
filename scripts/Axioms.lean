@@ -818,3 +818,21 @@ open QWEEG
 #print axioms QWEEG.lll_norm_le
 #print axioms QWEEG.exists_coeff_high
 #print axioms QWEEG.lll_approx
+
+-- LLLExists: unimodular steps and existence of LLL-reduced bases.
+#print axioms QWEEG.gso_sub_mem
+#print axioms QWEEG.inner_gso_span
+#print axioms QWEEG.gso_unique
+#print axioms QWEEG.gso_congr
+#print axioms QWEEG.span_eq_of_tri
+#print axioms QWEEG.gso_tri
+#print axioms QWEEG.gso_swap_lt
+#print axioms QWEEG.gso_swap_gt
+#print axioms QWEEG.gso_swap_k
+#print axioms QWEEG.norm_gso_swap_k
+#print axioms QWEEG.norm_gso_swap_k1_le
+#print axioms QWEEG.exists_row_reduce
+#print axioms QWEEG.spans_swap
+#print axioms QWEEG.exists_size_reduced
+#print axioms QWEEG.norm_sq_le_of_size_reduced
+#print axioms QWEEG.exists_lll_reduced

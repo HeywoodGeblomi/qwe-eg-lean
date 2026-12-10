@@ -1338,6 +1338,19 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   - **`lll_approx`**: for `n ≤ d` lattice vectors `f_i = ∑ C_{il} b_l` with `ℤ`-independent `C`
     and `‖f_i‖ ≤ μ`, every `b_j` with `j < n` has `‖b_j‖² ≤ 2^{d−1}μ²`. With `d = n+K` this is
     exactly the `approx` field's `γ² = 2^{n+K−1}`. No real independence of `b` is needed.
-- **Open:** (b) unimodular size-reduction/swap steps and their Gram–Schmidt effect; (d)
-  existence of an LLL-reduced basis of `ℤ^{n+K}` for `embSq` (termination); (e) the
-  `ApproxBasisSolver` instance and the rewired corollaries.
+- **Done, (b) + (d), `LLLExists.lean`** (lattice `M` with `φ : M →ₗ[ℤ] E`):
+  - `gso_unique`: `u = b*_j` iff `u − b_j ∈ span(b_{<j})` and `u ⟂ b_{<j}`. Consequences:
+    `gso_tri` (triangular unimodular changes keep `b*`) and `gso_congr`.
+  - Swap of `b_k, b_{k+1}`: `gso_swap_lt` and `gso_swap_gt` (`b*` unchanged off `k, k+1`), `gso_swap_k`
+    (`b*'_k = b*_{k+1} + μ b*_k`), `norm_gso_swap_k`, and `norm_gso_swap_k1_le` (`‖b*'_{k+1}‖ ≤ ‖b*_k‖`).
+  - `exists_row_reduce` and `exists_size_reduced`: integer triangular size reduction keeps `Spans`
+    (`span_ℤ = ⊤`) and `b*`, and gives `SizeReduced`. `spans_swap`.
+  - **`exists_lll_reduced`**: if `{x : ‖φ x‖² ≤ R}` is finite for every `R` and some family spans,
+    an LLL-reduced (`δ = 3/4`) spanning family exists. Termination is replaced by the
+    potential argument: lexicographic minimization of `(‖b*_i‖²)_i` over the *finite* set
+    of size-reduced spanning families with `‖b*_i‖² ≤ R₀`. A Lovász failure gives a smaller
+    swap. There is no fuel and no executable algorithm (the solver is noncomputable anyway).
+- **Open:** (e) instantiate for `EPt n K` with `embSq` (embedding into a Euclidean space,
+  finiteness of balls, the standard basis), the `ApproxBasisSolver` instance (`indep`,
+  `primitive` from being the first `n` vectors of a basis, `approx` from `lll_approx`), and
+  the rewired corollaries.
