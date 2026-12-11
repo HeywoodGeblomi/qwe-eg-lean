@@ -852,3 +852,8 @@ open QWEEG
 #print axioms QWEEG.regev_qft_recover_lll16C
 #print axioms QWEEG.regev_qft_recover_prime_lll
 #print axioms QWEEG.regev_qft_recover_prime_lll16
+#print axioms QWEEG.isOfFinOrder_of_orderOf_prime
+#print axioms QWEEG.isOfFinOrder_of_mem_zpowers'
+#print axioms QWEEG.regev_qft_recover_cyclic_lll
+#print axioms QWEEG.regev_qft_recover_cyclic_lll16
+#print axioms QWEEG.canonN_relBasisOfZpowers_eq_relC

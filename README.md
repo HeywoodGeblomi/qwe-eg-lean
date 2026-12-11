@@ -1372,3 +1372,9 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   `d_min = |im φ|` (from `|im φ|` prime). `regev_qft_recover_prime_lll16` (`n = 16`, `K = 160`,
   `λ = 16`, `δ₀ = 2^{−11}`, `M_s = 2^{103}`): `P[success] ≥ 0.937` from only `|im φ|` prime,
   `2^{11} ≤ |im φ|` and `ShortBasisLe a x g 16` (plus finite order of `aᵢ`, `g` and `x ∈ ⟨g⟩`).
+- **Cyclic DLP + LLL.** `regev_qft_recover_cyclic_lll(16)`: hypotheses `aᵢ ∈ ⟨g⟩`, `x ∈ ⟨g⟩`,
+  `ord g` prime (and, for `n = 16`, `2^{11} ≤ ord g` and `ShortBasisLe a x g 16`). Finite order
+  of `aᵢ`, `g` is derived; `|im φ| = ord g` is `imCard_eq_orderOf`. The oracle still runs on
+  `modelS = dlpModel (relC …)` (the general basis); `canonN_relBasisOfZpowers_eq_relC` shows
+  the cyclic basis `relBasisOfZpowers` has the same `ord g` classes, but the pipeline is not
+  re-instantiated on it (not needed: the lattice and the class count are the same).
