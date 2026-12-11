@@ -48,6 +48,7 @@ public import QWEEG.LLLReduced
 public import QWEEG.LLLExists
 public import QWEEG.LLLSolver
 public import QWEEG.LLLCorollaries
+public import QWEEG.LLLGeneral
 
 /-!
 # QWEEG — Ekerå–Gärtner / Regev lattice-assisted quantum DLP: Lean 4 verification track

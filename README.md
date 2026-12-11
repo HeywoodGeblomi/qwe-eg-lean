@@ -1314,7 +1314,8 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
 - `regev_qft_recover_lll` (parametric): add `1 ≤ γ`, `γ² ≤ 2^{n+K−1}`,
   `2^n(2δ₀+1/d_min)² ≤ q²` and `(2√2λ+1)^{2n}·2^{n(n−1)}·q^{2K} ≤ ε²`. Then
   `P[success] ≥ 49/50·(1 − ε) − 101/100·K·2^{−n} − 1/25`. The last hypothesis holds once
-  `K·log₂(1/q²) ≥ 2n·log₂(2√2λ+1) + n(n−1) + 2log₂(1/ε)`, so `K = O(n² + n log λ)` suffices.
+  `K·log₂(1/q²) ≥ 2n·log₂(2√2λ+1) + n(n−1) + 2log₂(1/ε)`, so `K = O(n² + n log λ)` suffices
+  (now a theorem: `loss_Kn` / `regev_qft_recover_lllN`, A15).
 - **Concrete check** (`n = 16`, `K = 160`, `λ = 16`, `γ² ≤ 2^{175}` (so `γ = 2^{87.5}` is allowed),
   `δ₀ = 2^{−11}`, `d_min = 2^{11}`, `M_s = 2^{103}`). Everything is proved with `norm_num`:
   - `loss_lll16`: `b = 3·2^{−11}` and `(2⌊16√2γ⌋+1)^{16}·b^{160} < 2^{−17}`, via `⌊16√2γ⌋ ≤ 2^{92}`.
@@ -1323,7 +1324,8 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   - `kS_lll16`: `log₂ D = 244`, i.e. 3904 qubits.
   - `M_s = 2^{103}` satisfies `γλ ≤ δ₀M_s` (`hM_lll16`).
 - **Polynomial size.** `log₂ M_s ≈ (n+K)/2 + n/2 + log₂ λ + 3`, so
-  `log₂ D = 3⌈log₂ y⌉ + 2⌈log₂ M_s⌉ + 14 = O(n² + n log λ)` when `K = O(n² + n log λ)`.
+  `log₂ D = 3⌈log₂ y⌉ + 2⌈log₂ M_s⌉ + 14 = O(n² + n log λ)` when `K = O(n² + n log λ)`
+  (proved for the explicit choice: `kS_le_gen`, A15).
 - **Prime order.** `regev_qft_recover_prime` uses `d_min = |im φ|`, so `d_min ≥ 2^{n/2+3}` only
   asks for `|im φ| ≥ 2^{n/2+3}`.
 - The `ApproxBasisSolver` contract is discharged by `lllSolver` (A14; non-executable, classical choice).
@@ -1378,3 +1380,21 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
   `modelS = dlpModel (relC …)` (the general basis); `canonN_relBasisOfZpowers_eq_relC` shows
   the cyclic basis `relBasisOfZpowers` has the same `ord g` classes, but the pipeline is not
   re-instantiated on it (not needed: the lattice and the class count are the same).
+- **General `n` (`LLLGeneral.lean`).** Explicit parameters for `n = m + 2`, `λ ≤ 2^l`, target
+  `ε = 2^{−r}`: `K = Kn n l r = n(l+2) + n² + r`, `δ₀ = 2^{−(n+3)}`, `q = 1/2`,
+  `M_s = 2^{sMs}`, `sMs = 2n + K + l + 3`.
+  - `loss_Kn`: `(2√2λ+1)^{2n}·2^{n(n−1)}·(1/4)^K ≤ 2^{−2r}`, i.e. `K = O(n² + n log λ)` is a theorem.
+  - `hM_gen` (`γλ ≤ δ₀M_s` with `γ = √(2^{n+K−1})`), `hbq_gen` (`2^n(2δ₀+1/d)² ≤ 1/4` from
+    `16·2^n ≤ d²`, i.e. `d ≥ 2^{n/2+2}`).
+  - `kS_gen_eq`: `log₂ D = kS = 3⌈log₂(n+K)⌉ + 2·sMs + 14`; `kS_le_gen`: `≤ 7n + 5K + 2l + 20`.
+  - **`regev_qft_recover_lllN`**: `P[success] ≥ 49/50·(1 − 2^{−r}) − 101/100·K·2^{−n} − 1/25` from
+    `ShortBasisLe a x g λ`, `λ ≤ 2^l`, `0 < d_min ≤ minFac |im φ|`, `16·2^n ≤ d_min²`.
+    `regev_qft_recover_prime_lllN` (`|im φ|` prime, `16·2^n ≤ |im φ|²`) and
+    `regev_qft_recover_cyclic_lllN` (`aᵢ ∈ ⟨g⟩`, `ord g` prime, `16·2^n ≤ (ord g)²`).
+  - Non-vacuity: `lllN_example_bound` (`n = 16`, `l = 4`, `r = 10`, `K = 362`): bound `≥ 0.93`;
+    `lllN_example_kS`: `log₂ D ≤ 1950` (the hand-tuned `n = 16` route has `244`).
+  - **Caveat:** the `K·2^{−n}` term is not absorbed. The bound is non-trivial only while
+    `K = n(l+2) + n² + r ≪ 2^n`, so large `λ` relative to `2^n/n` makes it vacuous.
+- **Remaining hypotheses** for the end-to-end results: `ShortBasisLe` (a short basis of the relation
+  lattice exists, `λ` bound), the `d_min` / primality condition, finite order (or `aᵢ ∈ ⟨g⟩`),
+  `x ∈ ⟨g⟩`. The solver is non-executable (A14).
