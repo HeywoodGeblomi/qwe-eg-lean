@@ -850,3 +850,5 @@ open QWEEG
 #print axioms QWEEG.regev_qft_recover_lllC
 #print axioms QWEEG.lllGamma16_sq
 #print axioms QWEEG.regev_qft_recover_lll16C
+#print axioms QWEEG.regev_qft_recover_prime_lll
+#print axioms QWEEG.regev_qft_recover_prime_lll16

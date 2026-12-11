@@ -1366,3 +1366,9 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
 - **Caveat (not a gap in the proofs):** the solver is not executable. It is defined by
   classical choice, and "termination" is the finite-set potential argument above, not a
   run-time bound on an algorithm. A polynomial-time step count is not formalized.
+
+**A15. End-to-end corollaries with the concrete LLL solver (`LLLCorollaries.lean`).**
+- **Prime order + LLL.** `regev_qft_recover_prime_lll`: `regev_qft_recover_lllC` with
+  `d_min = |im φ|` (from `|im φ|` prime). `regev_qft_recover_prime_lll16` (`n = 16`, `K = 160`,
+  `λ = 16`, `δ₀ = 2^{−11}`, `M_s = 2^{103}`): `P[success] ≥ 0.937` from only `|im φ|` prime,
+  `2^{11} ≤ |im φ|` and `ShortBasisLe a x g 16` (plus finite order of `aᵢ`, `g` and `x ∈ ⟨g⟩`).
