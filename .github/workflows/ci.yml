@@ -14,30 +14,22 @@ jobs:
       # Installs the toolchain pinned by `lean-toolchain` (leanprover/lean4:v4.36.0-rc2),
       # fetches the mathlib cache (`lake exe cache get`; mathlib is inherited
       # transitively through the pinned QECLean require), then runs `lake build`
-      # of the default target `QWEEG`.
-      - name: build QWEEG
+      # of the default targets `QWEEG` and `Semaev`.
+      - name: build QWEEG and Semaev
         uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: "true"
 
       # Axiom discipline: every `#print axioms` report in scripts/Axioms.lean
-      # must use only {propext, Classical.choice, Quot.sound}.
-      - name: kernel axiom check
-        run: |
-          set -euo pipefail
-          lake env lean scripts/Axioms.lean | tee axioms.txt
-          reports=$(grep -cE "^'.+' (depends on axioms:|does not depend on any axioms)" axioms.txt || true)
-          expected=$(grep -c '^#print axioms' scripts/Axioms.lean)
-          if [ "$reports" -lt "$expected" ]; then
-            echo "only $reports axiom reports for $expected '#print axioms' commands"
-            exit 1
-          fi
-          if grep -E "^'.+' depends on axioms:" axioms.txt \
-             | sed -E "s/^'.+' depends on axioms: \[([^]]*)\]$/\1/" \
-             | tr ',' '\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' \
-             | grep -v '^$' \
-             | grep -vxE 'propext|Classical\.choice|Quot\.sound'; then
-            echo "nonstandard axioms listed above"
-            exit 1
-          fi
-          echo "axiom check ok ($reports declarations; only propext, Classical.choice, Quot.sound)"
+      # (QWEEG and Semaev declarations) must use only
+      # {propext, Classical.choice, Quot.sound}. The logic lives in
+      # scripts/check_axioms.sh so the self-test below exercises the same code.
+      - name: kernel axiom check (QWEEG and Semaev)
+        run: bash scripts/check_axioms.sh scripts/Axioms.lean
+
+      # Negative self-test: temporary scratch files using `sorry`, a custom
+      # `axiom`, or `native_decide` must make scripts/check_axioms.sh exit
+      # non-zero, while a clean scratch file passes. Guards against the axiom
+      # check passing vacuously.
+      - name: axiom check self-test (negative cases must fail)
+        run: bash scripts/test_axiom_check.sh
