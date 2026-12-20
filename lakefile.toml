@@ -1,6 +1,6 @@
 name = "QWEEG"
 version = "0.1.0"
-defaultTargets = ["QWEEG"]
+defaultTargets = ["QWEEG", "Semaev"]
 
 [leanOptions]
 autoImplicit = false
@@ -23,3 +23,8 @@ rev = "47876ae4e0e204e850ae30993d12a3c22c6e4511"
 
 [[lean_lib]]
 name = "QWEEG"
+
+# Semaev summation-polynomial degree wall (Barrier 2 of ECDLP index calculus).
+# Zero external dependencies: imports only Lean core, not Mathlib.
+[[lean_lib]]
+name = "Semaev"

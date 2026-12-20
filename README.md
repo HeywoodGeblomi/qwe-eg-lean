@@ -1398,3 +1398,29 @@ the register frequency `a = D·B^{-T}reps_j ∈ ℝⁿ`, which is off-grid unles
 - **Remaining hypotheses** for the end-to-end results: `ShortBasisLe` (a short basis of the relation
   lattice exists, `λ` bound), the `d_min` / primality condition, finite order (or `aᵢ ∈ ⟨g⟩`),
   `x ∈ ⟨g⟩`. The solver is non-executable (A14).
+
+## Semaev summation-polynomial degree wall (`Semaev/`, library `Semaev`)
+
+A separate library formalizing the **exact per-variable degree** of Semaev's summation
+polynomials `S_n` for a short Weierstrass curve `y² = x³ + A x + B`, the degree wall behind
+Barrier 2 of the ECDLP index-calculus analysis (`ecdlp-barriers`). It imports only Lean core
+(no Mathlib): multivariate polynomials (`Semaev/MvPoly.lean`) and the Sylvester resultant
+(`Semaev/Resultant.lean`) are built from scratch on `Lean.Grind.CommRing`.
+
+- **Setting.** Over any integral domain `R` (`Semaev.IsDomain R`). `S₂(X₀,X₁) = X₀ − X₁`,
+  `S₃` is the standard short-Weierstrass formula, and for `n ≥ 3`,
+  `S_{n+1} = Res_U(S_n(…, U), S₃(X_{n-1}, X_n, U))`.
+- **Leading coefficient.** `S_degInLe_and_topCoeff`: for `n ≥ 3`, `i < n`,
+  `deg_{X_i}(S_n) ≤ 2^(n−2)` and `[X_i^(2^(n−2))] S_n = (S_{n−1} with X_i omitted)²`.
+- **Exact degree wall.** `S_degIn_eq`: `deg_{X_i}(S_n) = 2^(n − 2)` for all `n ≥ 3`, `i < n`;
+  concrete cases `S3_degIn_eq` (2), `S4_degIn_eq` (4), `S5_degIn_eq` (8).
+- **Barrier 2 corollaries (`Semaev/DegreeWall.lean`).** `decomposition_var_deg_eq`,
+  `semaev_degree_doubling` (`deg(S_{n+1}) = 2·deg(S_n)`), `semaev_degree_strict_mono`,
+  `bezout_degree_wall` (`= 2^(m−1)·fbSize^m`) and `macaulay_degree_wall`
+  (`= 2^(m−1) + m·(fbSize − 1)`).
+- **Non-claims.** This proves the degree statement only. It does not prove anything about the
+  solvability, complexity, or hardness of ECDLP, nor that the Semaev system is solved by
+  Gröbner/XL methods at the Bézout or Macaulay bounds (those bounds are stated as definitions).
+- **Check.** `lake build` builds both `QWEEG` and `Semaev` (both are default targets);
+  `lake env lean scripts/Axioms.lean` now also prints the 20 `Semaev.*` theorems, which CI's
+  axiom check covers. Expected: only `propext`, `Classical.choice`, `Quot.sound`.
