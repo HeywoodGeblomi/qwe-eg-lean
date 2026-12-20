@@ -1,4 +1,5 @@
 import QWEEG
+import Semaev
 open QWEEG
 
 -- M1 / T5: encoding soundness and its evaluation lemma.
@@ -874,3 +875,27 @@ open QWEEG
 #print axioms QWEEG.regev_qft_recover_cyclic_lllN
 #print axioms QWEEG.lllN_example_bound
 #print axioms QWEEG.lllN_example_kS
+
+-- ---------------------------------------------------------------------------
+-- Semaev summation-polynomial degree wall (Semaev/, zero Mathlib dependencies).
+-- ---------------------------------------------------------------------------
+#print axioms Semaev.S2_antisymm
+#print axioms Semaev.S3_swap01
+#print axioms Semaev.S3_swap12
+#print axioms Semaev.S3_swap02
+#print axioms Semaev.det_HMat_eq_pow_mul_sylvesterDet
+#print axioms Semaev.quadRes_mul
+#print axioms Semaev.quadRes_sq_linear
+#print axioms Semaev.S_degInLe_and_topCoeff
+#print axioms Semaev.S_ne_zero
+#print axioms Semaev.S_hasDegIn
+#print axioms Semaev.S_degIn_eq
+#print axioms Semaev.S3_degIn_eq
+#print axioms Semaev.S4_degIn_eq
+#print axioms Semaev.S5_degIn_eq
+#print axioms Semaev.decomposition_var_deg_eq
+#print axioms Semaev.semaev_degree_doubling
+#print axioms Semaev.semaev_degree_strict_mono
+#print axioms Semaev.bezout_degree_wall
+#print axioms Semaev.macaulay_degree_wall
+#print axioms Semaev.macaulay_wall_lower_bounds
