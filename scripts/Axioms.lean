@@ -931,3 +931,31 @@ open QWEEG
 #print axioms Semaev.R68_ker_trivial_int
 #print axioms Semaev.R_ker_radical_eq_span_w_ker
 #print axioms Semaev.R_ker_radical_eq_span_w_ker_int
+
+-- Semaev S₄ relation lattice completion: Gap 2 (uniqueness), Gap 5 (ζ₃ equivariance), Gap 6 (degree-wall non-escape).
+#print axioms Semaev.Q4_vec_dot_veronese4_int
+#print axioms Semaev.Q4_vec_vanishes_on_s4Veronese4_int
+#print axioms Semaev.V69_inv_mul_V69_mod13
+#print axioms Semaev.V69_ker_mod13
+#print axioms Semaev.padic_descent_int
+#print axioms Semaev.V69_ker_trivial_int
+#print axioms Semaev.Q4_unique_on_sampleTriples
+#print axioms Semaev.Q4_unique_over_int
+#print axioms Semaev.Q4_relation_lattice_iff
+#print axioms Semaev.S3_eval_eq_s4v2
+#print axioms Semaev.S3_zeta_equivariant
+#print axioms Semaev.s4v2_zeta_equivariant
+#print axioms Semaev.s4v1_zeta_equivariant
+#print axioms Semaev.s4v0_zeta_invariant
+#print axioms Semaev.s4Pi_zeta_invariant
+#print axioms Semaev.s4a0_zeta_weight
+#print axioms Semaev.s4a1_zeta_weight
+#print axioms Semaev.s4a2_zeta_weight
+#print axioms Semaev.s4a3_zeta_weight
+#print axioms Semaev.s4a4_zeta_weight
+#print axioms Semaev.S4_zeta_invariant
+#print axioms Semaev.veronese4_zeta_weight
+#print axioms Semaev.s4Veronese4_zeta_weight
+#print axioms Semaev.Q4_zeta_equivariant
+#print axioms Semaev.semaev_j0_relation_and_degree_wall
+#print axioms Semaev.semaev_b7_relation_lattice_and_degree_wall
