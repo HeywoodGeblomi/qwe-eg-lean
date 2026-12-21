@@ -899,3 +899,35 @@ open QWEEG
 #print axioms Semaev.bezout_degree_wall
 #print axioms Semaev.macaulay_degree_wall
 #print axioms Semaev.macaulay_wall_lower_bounds
+
+-- Semaev S₄ relation lattice, self-isotropy, and unimodular rank-68 certificate.
+#print axioms Semaev.Q4_of_completion
+#print axioms Semaev.sylvesterDet_two
+#print axioms Semaev.S4_res2_completion
+#print axioms Semaev.S4_eq_completion_poly
+#print axioms Semaev.S4_coeffIn_eq
+#print axioms Semaev.Q4_vanishes_on_S4_eval
+#print axioms Semaev.Q4_vanishes_on_S4_int_b7
+#print axioms Semaev.Q4_vanishes_on_S4
+#print axioms Semaev.Q4_vanishes_on_S4_b7
+#print axioms Semaev.monom4_deg_eq_four
+#print axioms Semaev.weight4_class_counts
+#print axioms Semaev.Q4_vec_support_size
+#print axioms Semaev.Q4_vec_weight2
+#print axioms Semaev.w_vec_support_size
+#print axioms Semaev.w_vec_weight0
+#print axioms Semaev.M_Bez_symm
+#print axioms Semaev.M_Bez_weight_graded
+#print axioms Semaev.M_Bez_mul_w
+#print axioms Semaev.Q4_dot_w
+#print axioms Semaev.w_in_radical_of_ker_Q4
+#print axioms Semaev.KB_in_ker_Q4
+#print axioms Semaev.R_ker_eq_pairing
+#print axioms Semaev.w_ker_ne_zero
+#print axioms Semaev.R_ker_mul_w_ker
+#print axioms Semaev.R68_inv_mul_R68
+#print axioms Semaev.R68_mul_R68_inv
+#print axioms Semaev.R68_ker_trivial
+#print axioms Semaev.R68_ker_trivial_int
+#print axioms Semaev.R_ker_radical_eq_span_w_ker
+#print axioms Semaev.R_ker_radical_eq_span_w_ker_int
