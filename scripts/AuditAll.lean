@@ -1,11 +1,14 @@
-import Lean
+module
+public import Lean
+import all Lean.Util.CollectAxioms
 
 open Lean
 
 /-- Audit every compiled declaration in the given modules, including private
     and generated declarations. Arguments before "--" are roots to import;
-    arguments after "--" are the modules to audit. -/
-def main (args : List String) : IO UInt32 := do
+    arguments after "--" are the modules to audit.
+    Shares one traversal cache across declarations to avoid repeated walks. -/
+public def main (args : List String) : IO UInt32 := do
   let roots := args.takeWhile (· != "--")
   let mods := (args.dropWhile (· != "--")).drop 1
   if roots.isEmpty || mods.isEmpty then
@@ -14,6 +17,8 @@ def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
   let env ← importModules (roots.toArray.map fun m => { module := m.toName }) {}
   let allowed : List Name := ["propext".toName, "Classical.choice".toName, "Quot.sound".toName]
+  let exported := exportedAxiomsExt.getState env
+  let mut cache : CollectAxioms.State := {}
   let mut checked := 0
   let mut bad := 0
   for m in mods do
@@ -25,7 +30,8 @@ def main (args : List String) : IO UInt32 := do
       if (env.find? c).isNone then
         IO.eprintln s!"full axiom audit failed: cannot read declaration {c} in {m}"
         return 1
-      let axs ← Lean.Core.CoreM.toIO' (collectAxioms c) { fileName := "AuditAll.lean", fileMap := default } { env := env }
+      let (axs, next) := (CollectAxioms.collectAndGet exported.find? c).run env |>.run cache
+      cache := next
       checked := checked + 1
       let disallowed := axs.filter fun a => !allowed.contains a
       unless disallowed.isEmpty do
