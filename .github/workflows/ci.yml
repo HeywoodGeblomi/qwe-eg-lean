@@ -4,19 +4,25 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: lake build and axiom check
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       # Installs the toolchain pinned by `lean-toolchain` (leanprover/lean4:v4.36.0-rc2),
       # fetches the mathlib cache (`lake exe cache get`; mathlib is inherited
       # transitively through the pinned QECLean require), then runs `lake build`
       # of the default targets `QWEEG` and `Semaev`.
       - name: build QWEEG and Semaev
-        uses: leanprover/lean-action@v1
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
         with:
           use-mathlib-cache: "true"
 
@@ -33,3 +39,12 @@ jobs:
       # check passing vacuously.
       - name: axiom check self-test (negative cases must fail)
         run: bash scripts/test_axiom_check.sh
+
+      # Extend the selected-declaration check to every compiled declaration,
+      # including private and generated ones, and require every library file
+      # to be reachable from the default targets.
+      - name: full axiom audit (all QWEEG and Semaev declarations)
+        run: bash scripts/check_all_axioms.sh
+
+      - name: full axiom audit self-test (negative cases must fail)
+        run: bash scripts/test_full_axiom_audit.sh
